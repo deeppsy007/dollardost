@@ -493,3 +493,91 @@ test("unknown special-rate provision is surfaced as invalid", () => {
   assert.equal(result.taxCreditsAppliedRupees, null);
   assert.equal(result.balanceTaxPayableRupees, null);
 });
+
+test("invalid presumptive links produce invalid_input through the public engine", () => {
+  const result = calculateIndiaTax({
+    period: {
+      kind: "tax_year",
+      act: "income_tax_act_2025",
+      taxYear: "2026-27",
+      financialYear: "2026-27",
+    },
+    taxpayer: {
+      entity: "individual",
+      residentialStatus: "resident",
+      taxRegime: "new",
+    },
+    income: [],
+    presumptiveCalculations: "invalid-links",
+    deductions: [],
+    payments: {
+      tdsRupees: 0,
+      tcsRupees: 0,
+      advanceTaxRupees: 0,
+      selfAssessmentTaxRupees: 0,
+    },
+    ruleSetId: "india-ty-2026-27-new-act",
+  });
+
+  assert.equal(result.inputValidation.valid, true);
+  assert.equal(result.incomeAggregation.status, "invalid");
+  assert.equal(result.status, "invalid_input");
+  assert.equal(result.calculationPerformed, false);
+  assert.equal(result.slabEstimate, null);
+  assert.equal(result.normalRateTaxableIncomeCandidateRupees, null);
+});
+
+test("deduction total overflow produces invalid_input through the public engine", () => {
+  const result = calculateIndiaTax({
+    period: {
+      kind: "tax_year",
+      act: "income_tax_act_2025",
+      taxYear: "2026-27",
+      financialYear: "2026-27",
+    },
+    taxpayer: {
+      entity: "individual",
+      residentialStatus: "resident",
+      taxRegime: "new",
+    },
+    income: [],
+    deductions: [
+      {
+        id: "overflow-deduction-1",
+        provision: "Unknown provision",
+        description: "Overflow test claim one",
+        amountRupees: Number.MAX_VALUE,
+        userConfirmed: false,
+      },
+      {
+        id: "overflow-deduction-2",
+        provision: "Unknown provision",
+        description: "Overflow test claim two",
+        amountRupees: Number.MAX_VALUE,
+        userConfirmed: false,
+      },
+    ],
+    payments: {
+      tdsRupees: 0,
+      tcsRupees: 0,
+      advanceTaxRupees: 0,
+      selfAssessmentTaxRupees: 0,
+    },
+    ruleSetId: "india-ty-2026-27-new-act",
+  });
+
+  assert.equal(result.inputValidation.valid, true);
+  assert.equal(result.incomeAggregation.status, "calculated");
+  assert.equal(result.deductionAssessment.status, "invalid");
+  assert.ok(
+    result.deductionAssessment.issues.some(
+      (issue) => issue.code === "DEDUCTION_TOTAL_OVERFLOW",
+    ),
+    "Expected deduction aggregate overflow to be detected",
+  );
+
+  assert.equal(result.status, "invalid_input");
+  assert.equal(result.calculationPerformed, false);
+  assert.equal(result.slabEstimate, null);
+  assert.equal(result.normalRateTaxableIncomeCandidateRupees, null);
+});

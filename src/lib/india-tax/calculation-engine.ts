@@ -256,6 +256,8 @@ export function calculateIndiaTax(
 
   if (
     !validation.valid ||
+    incomeAggregation.status === "invalid" ||
+    deductionAssessment.status === "invalid" ||
     specialRateAssessment.status === "invalid"
   ) {
     status = "invalid_input";

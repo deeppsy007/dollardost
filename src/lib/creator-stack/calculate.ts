@@ -1,5 +1,7 @@
 import type {
   AlternativeRoute,
+  BusinessExpense,
+  BusinessExpenseResult,
   ComplianceItem,
   ComplianceRule,
   CreatorStackInput,
@@ -55,6 +57,23 @@ function roundMoney(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 
+function validateDate(value: string, label: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    fail(`${label} must use YYYY-MM-DD format.`);
+  }
+
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+
+  if (
+    Number.isNaN(parsed.getTime()) ||
+    parsed.toISOString().slice(0, 10) !== value
+  ) {
+    fail(`${label} must be a valid calendar date.`);
+  }
+
+  return value;
+}
+
 function rateToReporting(
   currency: string,
   reportingCurrency: string,
@@ -96,6 +115,24 @@ function validateRoute(route: PaymentRoute, sourceCurrency: string): void {
 
   // Validate the source currency even when a fee model is empty.
   currencyCode(sourceCurrency, "Income source currency");
+}
+function resolveRouteRates(
+  route: PaymentRoute,
+  sourceCurrency: string,
+): { referenceRate: number; providerRate: number } {
+  const sameCurrency =
+    sourceCurrency.toUpperCase() === route.payoutCurrency.toUpperCase();
+
+  if (sameCurrency) {
+    return { referenceRate: 1, providerRate: 1 };
+  }
+
+  const referenceRate = route.referenceExchangeRate;
+
+  return {
+    referenceRate,
+    providerRate: referenceRate * (1 - route.fxMarkupPercent / 100),
+  };
 }
 
 function validatePercent(percent: number, label: string): void {
@@ -197,8 +234,10 @@ function calculateRoute(
 ): RouteCalculation {
   validateRoute(route, sourceCurrency);
 
-  const referenceRate = route.referenceExchangeRate;
-  const providerRate = referenceRate * (1 - route.fxMarkupPercent / 100);
+  const { referenceRate, providerRate } = resolveRouteRates(
+    route,
+    sourceCurrency,
+  );
 
   positive(providerRate, `${route.providerName} effective FX rate`);
 
@@ -510,6 +549,9 @@ function calculateSource(
     return {
       sourceId: source.id,
       sourceName: source.name,
+      platformFeePresetLabel: source.platformFeePreset?.label,
+      platformFeePresetId: source.platformFeePreset?.presetId,
+      platformFeePresetVerificationStatus: source.platformFeePreset?.verificationStatus,
       category: source.category,
       amountStage: source.amountStage,
       originalAmount: source.amount,
@@ -540,8 +582,7 @@ function calculateSource(
   const route = source.paymentRoute;
   validateRoute(route, sourceCurrency);
 
-  const providerRate =
-    route.referenceExchangeRate * (1 - route.fxMarkupPercent / 100);
+  const { providerRate } = resolveRouteRates(route, sourceCurrency);
 
   const routePayoutRate = rateToReporting(
     route.payoutCurrency,
@@ -616,6 +657,9 @@ function calculateSource(
   return {
     sourceId: source.id,
     sourceName: source.name,
+    platformFeePresetLabel: source.platformFeePreset?.label,
+    platformFeePresetId: source.platformFeePreset?.presetId,
+    platformFeePresetVerificationStatus: source.platformFeePreset?.verificationStatus,
     category: source.category,
     amountStage: source.amountStage,
     originalAmount: source.amount,
@@ -655,6 +699,83 @@ function calculateSource(
   };
 }
 
+function calculateBusinessExpense(
+  expense: BusinessExpense,
+  input: CreatorStackInput,
+  reportingCurrency: string,
+  incomeSourceIds: Set<string>,
+): BusinessExpenseResult {
+  if (!expense.id.trim()) {
+    fail("Every business expense needs an ID.");
+  }
+
+  if (!expense.description.trim()) {
+    fail("Every business expense needs a description.");
+  }
+
+  nonNegative(expense.amount, `${expense.description} amount`);
+  if (expense.amount === 0) {
+    fail(`${expense.description} amount must be greater than zero.`);
+  }
+  const expenseCurrency = currencyCode(
+    expense.currency,
+    `${expense.description} currency`,
+  );
+
+  validateDate(expense.date, `${expense.description} date`);
+
+  if (expense.status !== "paid" && expense.status !== "unpaid") {
+    fail(`${expense.description} has an invalid payment status.`);
+  }
+
+  if (
+    expense.linkedIncomeSourceId &&
+    !incomeSourceIds.has(expense.linkedIncomeSourceId)
+  ) {
+    fail(
+      `${expense.description} links to an income source that does not exist.`,
+    );
+  }
+
+  if (input.reportingPeriod) {
+    const startDate = validateDate(
+      input.reportingPeriod.startDate,
+      "Reporting period start date",
+    );
+    const endDate = validateDate(
+      input.reportingPeriod.endDate,
+      "Reporting period end date",
+    );
+
+    if (startDate > endDate) {
+      fail("Reporting period start date must not be after its end date.");
+    }
+
+    if (expense.date < startDate || expense.date > endDate) {
+      fail(`${expense.description} date must fall within the reporting period.`);
+    }
+  }
+
+  const conversion = rateToReporting(
+    expenseCurrency,
+    reportingCurrency,
+    input.fxRatesToReporting,
+  );
+
+  return {
+    expenseId: expense.id,
+    description: expense.description,
+    category: expense.category,
+    status: expense.status,
+    date: expense.date,
+    amount: expense.amount,
+    currency: expenseCurrency,
+    reportingAmount: roundMoney(expense.amount * conversion.rate),
+    isEstimate: conversion.isEstimate,
+    linkedIncomeSourceId: expense.linkedIncomeSourceId,
+  };
+}
+
 export function calculateCreatorStack(
   input: CreatorStackInput,
 ): CreatorStackResult {
@@ -666,6 +787,44 @@ export function calculateCreatorStack(
     input.reportingCurrency,
     "Reporting currency",
   );
+
+  let reportingPeriodStart: string | undefined;
+  let reportingPeriodEnd: string | undefined;
+
+  if (input.reportingPeriod) {
+    reportingPeriodStart = validateDate(
+      input.reportingPeriod.startDate,
+      "Reporting period start date",
+    );
+    reportingPeriodEnd = validateDate(
+      input.reportingPeriod.endDate,
+      "Reporting period end date",
+    );
+
+    if (reportingPeriodStart > reportingPeriodEnd) {
+      fail("Reporting period start date must not be after its end date.");
+    }
+
+    for (const source of input.incomeSources) {
+      if (!source.cashDate) {
+        fail(
+          `${source.name} needs a cash receipt date when a reporting period is selected.`,
+        );
+      }
+
+      const cashDate = validateDate(
+        source.cashDate,
+        `${source.name} cash receipt date`,
+      );
+
+      if (
+        cashDate < reportingPeriodStart ||
+        cashDate > reportingPeriodEnd
+      ) {
+        fail(`${source.name} cash receipt date must fall within the reporting period.`);
+      }
+    }
+  }
 
   const ids = new Set<string>();
 
@@ -681,6 +840,64 @@ export function calculateCreatorStack(
 
     validatePercent(source.platformFeePercent, `${source.name} platform fee`);
     nonNegative(source.platformFixedFee, `${source.name} platform fixed fee`);
+  }
+
+  const businessExpenses = input.businessExpenses ?? [];
+
+  if (!Array.isArray(businessExpenses)) {
+    fail("Business expenses must be provided as a list.");
+  }
+
+  const expenseIds = new Set<string>();
+  const validExpenseCategories = new Set([
+    "software",
+    "equipment",
+    "contractor",
+    "marketing",
+    "internet",
+    "workspace",
+    "travel",
+    "banking",
+    "other",
+  ]);
+
+  for (const expense of businessExpenses) {
+    if (!expense || typeof expense !== "object") {
+      fail("Every business expense must be a valid object.");
+    }
+
+    if (typeof expense.id !== "string" || !expense.id.trim()) {
+      fail("Every business expense needs a valid ID.");
+    }
+
+    if (
+      typeof expense.description !== "string" ||
+      !expense.description.trim()
+    ) {
+      fail("Every business expense needs a description.");
+    }
+
+    if (expenseIds.has(expense.id)) {
+      fail(`Duplicate business expense ID: ${expense.id}`);
+    }
+
+    expenseIds.add(expense.id);
+
+    if (!validExpenseCategories.has(expense.category)) {
+      fail(`${expense.description} has an invalid category.`);
+    }
+
+    if (
+      expense.linkedIncomeSourceId &&
+      (
+        typeof expense.linkedIncomeSourceId !== "string" ||
+        !ids.has(expense.linkedIncomeSourceId)
+      )
+    ) {
+      fail(
+        `${expense.description} links to an income source that does not exist.`,
+      );
+    }
   }
 
   const allContractAmounts = input.incomeSources.every(
@@ -720,6 +937,20 @@ export function calculateCreatorStack(
     calculateSource(source, input),
   );
 
+  const expenseResults = businessExpenses.map((expense) =>
+    calculateBusinessExpense(expense, input, reportingCurrency, ids),
+  );
+
+  const sumExpenses = (status: "paid" | "unpaid") =>
+    expenseResults.reduce(
+      (total, expense) =>
+        total + (expense.status === status ? expense.reportingAmount : 0),
+      0,
+    );
+
+  const totalPaidExpensesReporting = sumExpenses("paid");
+  const totalUnpaidExpensesReporting = sumExpenses("unpaid");
+
   const sum = (selector: (result: IncomeSourceResult) => number) =>
     sourceResults.reduce((total, result) => total + selector(result), 0);
 
@@ -746,6 +977,18 @@ export function calculateCreatorStack(
     : 0;
 
   const estimatedTakeHome = amountBeforeTaxReserve - estimatedTaxReserve;
+
+  const cashAfterPaidExpenses =
+    amountBeforeTaxReserve - totalPaidExpensesReporting;
+
+  const estimatedAvailableCash =
+    cashAfterPaidExpenses - estimatedTaxReserve;
+
+  const projectedCashAfterAllExpensesAndReserve =
+    amountBeforeTaxReserve -
+    totalPaidExpensesReporting -
+    totalUnpaidExpensesReporting -
+    estimatedTaxReserve;
 
   if (estimatedTaxReserve > amountBeforeTaxReserve + EPSILON) {
     fail("Tax reserve exceeds the amount received.");
@@ -860,6 +1103,17 @@ export function calculateCreatorStack(
     taxReserveBaseAmount: roundMoney(taxReserveBaseAmount),
     estimatedTaxReserve: roundMoney(estimatedTaxReserve),
     estimatedTakeHome: roundMoney(estimatedTakeHome),
+    totalPaidExpensesReporting: roundMoney(totalPaidExpensesReporting),
+    totalUnpaidExpensesReporting: roundMoney(totalUnpaidExpensesReporting),
+    cashAfterPaidExpenses: roundMoney(cashAfterPaidExpenses),
+    estimatedAvailableCash: roundMoney(estimatedAvailableCash),
+    projectedCashAfterAllExpensesAndReserve: roundMoney(
+      projectedCashAfterAllExpensesAndReserve,
+    ),
+    expenseResults: expenseResults.map((expense) => ({
+      ...expense,
+      reportingAmount: roundMoney(expense.reportingAmount),
+    })),
     totalDeductions: roundMoney(totalDeductions),
     sourceResults: sourceResults.map((r) => ({
       ...r,

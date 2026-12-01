@@ -82,6 +82,50 @@ const description =
         border: 1px solid var(--border); border-radius: 14px;
         padding: 20px; margin: 16px 0; background: #fff;
       }
+      /* Visually separate the supporting details within each income source. */
+      .source-card .platform-fees,
+      .source-card .route-fields,
+      .source-card .source-country {
+        margin-top: 18px;
+        padding: 16px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: #f8fafc;
+      }
+
+      .source-card .platform-fees .section-title,
+      .source-card .route-fields .section-title,
+      .source-card .source-country .section-title {
+        margin-top: 0;
+        font-size: 15px;
+      }
+
+      .source-card .source-country + .source-country {
+        margin-top: 12px;
+      }
+      .source-card .source-details > summary {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 800;
+        list-style-position: outside;
+      }
+
+      .source-card .source-details > summary::marker {
+        color: var(--accent);
+      }
+
+      .source-card .source-details[open] > summary {
+        margin-bottom: 16px;
+      }
+
+      .source-card .source-details > summary:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 4px;
+        border-radius: 4px;
+      }
       .source-heading {
         display: flex; justify-content: space-between; align-items: center;
         gap: 12px; margin-bottom: 16px;
@@ -128,6 +172,12 @@ const description =
       .error {
         display: none; padding: 13px; margin: 15px 0; border-radius: 10px;
         border: 1px solid #fecaca; background: #fef2f2; color: #991b1b;
+      }
+      .field-validation-error {
+        margin: 6px 0 0;
+        color: #991b1b;
+        font-size: 12px;
+        font-weight: 600;
       }
       #results { display: none; }
       .result-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
@@ -342,7 +392,7 @@ const description =
     </section>
 
     <main class="container">
-      <form id="creator-stack-form" class="panel">
+      <form id="creator-stack-form" class="panel" novalidate>
         <h2>1. Your income sources</h2>
         <p class="sub">
           Add each platform, client, affiliate or product income stream separately.
@@ -354,21 +404,22 @@ const description =
             <label for="reporting-currency">Reporting currency</label>
             <select id="reporting-currency" required>
               <option value="" selected disabled>Select reporting currency</option>
-              <option value="INR">INR — Indian Rupee</option>
-              <option value="USD">USD — US Dollar</option>
-              <option value="EUR">EUR — Euro</option>
-              <option value="GBP">GBP — British Pound</option>
-              <option value="PHP">PHP — Philippine Peso</option>
-              <option value="NGN">NGN — Nigerian Naira</option>
-              <option value="PKR">PKR — Pakistani Rupee</option>
-              <option value="BDT">BDT — Bangladeshi Taka</option>
-              <option value="CAD">CAD — Canadian Dollar</option>
-              <option value="AUD">AUD — Australian Dollar</option>
+              <option value="INR">INR  -  Indian Rupee</option>
+              <option value="USD">USD  -  US Dollar</option>
+              <option value="EUR">EUR  -  Euro</option>
+              <option value="GBP">GBP  -  British Pound</option>
+              <option value="PHP">PHP  -  Philippine Peso</option>
+              <option value="NGN">NGN  -  Nigerian Naira</option>
+              <option value="PKR">PKR  -  Pakistani Rupee</option>
+              <option value="BDT">BDT  -  Bangladeshi Taka</option>
+              <option value="CAD">CAD  -  Canadian Dollar</option>
+              <option value="AUD">AUD  -  Australian Dollar</option>
             </select>
           </div>
         </div>
 
         <div id="income-sources"></div>
+
 
         <template id="income-source-template">
           <article class="source-card">
@@ -415,6 +466,11 @@ const description =
                   <option value="AUD">AUD</option>
                 </select>
               </div>
+                            <div class="field" data-cash-date-field hidden>
+                <label>Income receipt date</label>
+                <input data-field="cashDate" type="date" />
+                <p class="hint">When this income was received in your account.</p>
+              </div>
               <div class="field">
                 <label>What does this amount represent?</label>
                 <select data-field="amountStage" required>
@@ -436,7 +492,7 @@ const description =
             </div>
 
             <div class="youtube-question warning" hidden>
-              <strong>YouTube revenue stage — required:</strong>
+              <strong>YouTube revenue stage - required:</strong>
               <p>Is this amount before YouTube share, or YouTube Studio estimated revenue?</p>
               <div class="check-row">
                 <input type="radio" data-field="youtubeStage" value="before_share" />
@@ -450,6 +506,23 @@ const description =
             </div>
 
             <div class="platform-fees">
+              <div class="form-grid">
+                <div class="field">
+                  <label>Platform fee preset</label>
+                  <select data-field="platformPreset">
+                    <option value="manual" selected>Manual / other platform</option>
+                    <option value="youtube">YouTube</option>
+                    <option value="upwork">Upwork</option>
+                    <option value="fiverr">Fiverr</option>
+                    <option value="gumroad">Gumroad</option>
+                    <option value="kofi">Ko-fi</option>
+                  </select>
+                </div>
+                <div class="field" data-platform-variant-field hidden>
+                  <label>Platform fee type</label>
+                  <select data-field="platformVariant"></select>
+                </div>
+              </div>
               <div class="section-title">Platform fee</div>
               <div class="warning">
                 <strong>Enter your fee.</strong> No verified fee is being assumed
@@ -475,8 +548,19 @@ const description =
               </div>
             </div>
 
-            <div class="route-fields">
-              <div class="section-title">Payment and payout route</div>
+            <details class="route-fields source-details">
+              <div class="field">
+                <label>Payment route preset</label>
+                <select data-field="paymentRoutePreset">
+                  <option value="manual" selected>Manual / other provider</option>
+                  <option value="wise">Wise</option>
+                  <option value="paypal_india">PayPal India</option>
+                  <option value="payoneer">Payoneer</option>
+                  <option value="skydo">Skydo</option>
+                </select>
+                <p class="hint">Presets identify the provider and its published information. They do not fill unverified rates or fees.</p>
+              </div>
+              <summary>Payment and payout route</summary>
               <div class="warning">
                 <strong>Enter your own route details.</strong> Provider names are
                 not fee or rate confirmations. Reference rate, FX markup and
@@ -502,7 +586,7 @@ const description =
                   </select>
                 </div>
                 <div class="field">
-                  <label>Reference exchange rate (source → payout)</label>
+                  <label>Reference exchange rate (source currency to payout currency)</label>
                   <input data-field="referenceExchangeRate" type="number" min="0.0000001" step="any" required placeholder="Enter rate from your source" />
                 </div>
                 <div class="field">
@@ -537,10 +621,10 @@ const description =
                 <label>I checked my route and confirmed there is no processing fee.</label>
               </div>
               <p class="hint">If you do not know the processing fee, do not check this box. Find the current fee first.</p>
-            </div>
+            </details>
 
-            <div class="field source-country">
-              <div class="section-title">Client and source details</div>
+            <details class="field source-country source-details">
+              <summary>Client and source details</summary>
               <div class="form-grid">
                 <div class="field">
                   <label>Client / payer country code</label>
@@ -565,17 +649,45 @@ const description =
                 </div>
               </div>
               <p class="hint">Do not infer US-source status from the payer's country alone. Establish it from the applicable tax documentation.</p>
-            </div>
+            </details>
+
+            <details class="source-country source-details">
+              <summary>GST supply information</summary>
+              <div class="form-grid">
+                <div class="field">
+                  <label>Recipient legal type</label>
+                  <select data-field="gstRecipientType">
+                    <option value="unknown" selected>Unknown / not confirmed</option>
+                    <option value="business">Business</option>
+                    <option value="individual">Individual</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Is an intermediary involved in this supply?</label>
+                  <select data-field="gstIntermediary">
+                    <option value="unknown" selected>Unknown / not confirmed</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label>Description of the service or supply</label>
+                  <input data-field="gstSupplyDescription" maxlength="500"
+                    placeholder="Describe what you provide for this income" />
+                </div>
+              </div>
+              <p class="hint">Record the actual recipient and supply facts. Client country, platform category and payer relationship do not establish GST treatment.</p>
+            </details>
 
             <div class="section-title">Reporting-currency conversion</div>
             <div class="form-grid">
               <div class="field">
-                <label>Source currency → reporting currency rate</label>
+                <label>Source currency to reporting currency rate</label>
                 <input data-field="sourceReportingRate" type="number" min="0.0000001" step="any" placeholder="Enter rate; not needed for same currency" />
                 <p class="hint">Use the rate for 1 unit of source currency in your reporting currency.</p>
               </div>
               <div class="field payout-reporting-field">
-                <label>Payout currency → reporting currency rate</label>
+                <label>Payout currency to reporting currency rate</label>
                 <input data-field="payoutReportingRate" type="number" min="0.0000001" step="any" placeholder="Enter rate; not needed for same currency" />
                 <p class="hint">Use the rate for 1 unit of payout currency in your reporting currency.</p>
               </div>
@@ -587,7 +699,149 @@ const description =
           <button type="button" class="secondary" id="add-income-source">+ Add another income source</button>
         </div>
 
-        <div class="section-title">2. Optional tax reserve planning</div>
+<section class="source-card" id="reporting-period-panel">
+          <h3>Optional reporting period</h3>
+          <p class="hint">Use this to calculate income and expenses for a specific period. Leave disabled for an unrestricted calculation.</p>
+          <div class="check-row">
+            <input id="reporting-period-enabled" type="checkbox" />
+            <label for="reporting-period-enabled">Calculate for a specific reporting period</label>
+          </div>
+          <div id="reporting-period-fields" class="form-grid" hidden>
+            <div class="field">
+              <label for="period-start">Period start date</label>
+              <input id="period-start" type="date" />
+            </div>
+            <div class="field">
+              <label for="period-end">Period end date</label>
+              <input id="period-end" type="date" />
+            </div>
+          </div>
+        </section>
+
+
+        <section id="gst-readiness-input" class="source-card">
+          <h2>2. GST information for your business</h2>
+          <p class="sub">
+            Provide basic supplier and registration information for a separate
+            GST information-readiness review. This does not calculate GST or
+            determine your registration obligation.
+          </p>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="gst-supplier-country">Country where your business is established</label>
+              <input id="gst-supplier-country" maxlength="2" pattern="[A-Za-z]{2}"
+                placeholder="e.g. IN" autocomplete="off" />
+              <p class="hint">Enter a two-letter country code, such as IN. This is your supplier country, not your client's country.</p>
+            </div>
+            <div class="field">
+              <label for="gst-supplier-state">Indian state / union territory</label>
+              <input id="gst-supplier-state" maxlength="100"
+                placeholder="Enter state or union territory" />
+              <p class="hint">Complete this when your supplier country is India.</p>
+            </div>
+            <div class="field">
+              <label for="gst-registration-status">Your GST registration status</label>
+              <select id="gst-registration-status">
+                <option value="unknown" selected>Unknown / not confirmed</option>
+                <option value="registered">Registered</option>
+                <option value="not_registered">Not registered</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <section id="business-expenses" class="source-card">
+          <h2>3. Business expenses</h2>
+          <p class="sub">
+            Track business-related costs separately from platform and payment fees.
+            Expenses are for cash-flow planning and are not automatically tax-deductible.
+          </p>
+
+          <div id="expense-list"></div>
+
+          <template id="expense-template">
+            <article class="source-card expense-card">
+              <div class="source-heading">
+                <h3>Business expense</h3>
+                <button type="button" class="remove">Remove</button>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label>Expense description</label>
+                  <input data-field="description" required maxlength="120" placeholder="e.g. Editing software subscription" />
+                </div>
+                <div class="field">
+                  <label>Category</label>
+                  <select data-field="category" required>
+                    <option value="" selected disabled>Select category</option>
+                    <option value="software">Software</option>
+                    <option value="equipment">Equipment</option>
+                    <option value="contractor">Contractor</option>
+                    <option value="marketing">Marketing</option>
+                    <option value="internet">Internet</option>
+                    <option value="workspace">Workspace</option>
+                    <option value="travel">Travel</option>
+                    <option value="banking">Banking</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Amount</label>
+                  <input data-field="amount" type="number" min="0.01" step="any" required placeholder="Enter expense amount" />
+                </div>
+                <div class="field">
+                  <label>Currency</label>
+                  <select data-field="currency" required>
+                    <option value="" selected disabled>Select currency</option>
+                    <option value="USD">USD</option>
+                    <option value="INR">INR</option>
+                    <option value="EUR">EUR</option>
+                    <option value="GBP">GBP</option>
+                    <option value="PHP">PHP</option>
+                    <option value="NGN">NGN</option>
+                    <option value="PKR">PKR</option>
+                    <option value="BDT">BDT</option>
+                    <option value="CAD">CAD</option>
+                    <option value="AUD">AUD</option>
+                  </select>
+                </div>
+                <div class="field" data-expense-fx-field hidden>
+                  <label>Exchange rate to reporting currency</label>
+                  <input data-field="fxRate" type="number" min="0.00000001" step="any" placeholder="Enter rate" />
+                  <p class="hint">How much one unit of this expense currency is worth in your reporting currency. This is a user-entered estimate, not a verified live rate.</p>
+                </div>
+                <div class="field">
+                  <label>Expense date</label>
+                  <input data-field="date" type="date" required />
+                </div>
+                <div class="field">
+                  <label>Payment status</label>
+                  <select data-field="status" required>
+                    <option value="paid">Paid</option>
+                    <option value="unpaid">Unpaid / outstanding</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label>Related income source (optional)</label>
+                  <select data-field="linkedIncomeSourceId">
+                    <option value="">Not linked to a specific source</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label>Note (optional)</label>
+                  <input data-field="note" maxlength="250" placeholder="Optional note" />
+                </div>
+              </div>
+            </article>
+          </template>
+
+          <div class="button-row">
+            <button type="button" class="secondary" id="add-business-expense">+ Add business expense</button>
+          </div>
+                </section>
+
+        <div class="section-title">4. Optional tax reserve planning</div>
         <div class="info">
           This is an optional user-entered planning reserve, not a tax calculation
           or tax payable amount. Do not use a tax reference preset unless its
@@ -625,15 +879,23 @@ const description =
       </form>
 
       <section id="results" class="panel" aria-live="polite">
-        <h2>3. Your estimated Creator Stack</h2>
+        <h2>5. Your estimated Creator Stack</h2>
         <p class="sub">Calculated from the information and assumptions you entered.</p>
         <div id="result-metrics" class="result-grid"></div>
         <h3 class="section-title">Income source breakdown</h3>
         <div id="source-breakdown"></div>
+        <h3 class="section-title">Business expenses and cash flow</h3>
+        <div id="expense-breakdown"></div>
         <h3 class="section-title">Where money is leaking</h3>
         <div id="leak-breakdown"></div>
         <h3 class="section-title">Compliance checklist</h3>
         <div id="compliance-breakdown"></div>
+
+        <h3 class="section-title">GST information readiness</h3>
+        <div id="gst-readiness-result" aria-live="polite">
+          <p class="hint">GST information readiness is assessed separately from your financial calculation.</p>
+        </div>
+
         <p class="disabled-features">
           What-if comparisons: not available yet. Export: not available yet.
           These features remain disabled.
@@ -655,7 +917,7 @@ const description =
         </ul>
         <p>
           If an amount is already after platform fees, select that stage. If it
-          has already reached your account, select “Already received” so the
+          has already reached your account, select "Already received" so the
           calculator does not deduct payout fees or convert it again.
         </p>
       </section>
@@ -1092,16 +1354,24 @@ const description =
 
     <footer>
       <div class="container">
-        DollarDost · Creator income tools ·
+        DollarDost | Creator income tools |
         <a href="/">Back to DollarDost</a>
       </div>
     </footer>
 
     <script>
       import { calculateCreatorStack } from "../../lib/creator-stack/calculate";
+      import { assessGstReadiness } from "../../lib/creator-stack/gst-readiness";
+      import {
+        platformPresets,
+        paymentRoutePresets,
+        toEnginePlatformPreset,
+        toEnginePaymentRoute,
+      } from "../../lib/creator-stack/presets";
       import type {
         CreatorStackInput,
         IncomeSource,
+        BusinessExpense,
         FxRate,
         TaxReserve,
       } from "../../lib/creator-stack/types";
@@ -1110,11 +1380,19 @@ const description =
       const sourcesContainer = document.querySelector<HTMLDivElement>("#income-sources")!;
       const sourceTemplate = document.querySelector<HTMLTemplateElement>("#income-source-template")!;
       const addSourceButton = document.querySelector<HTMLButtonElement>("#add-income-source")!;
+      const expenseContainer = document.querySelector<HTMLDivElement>("#expense-list")!;
+      const expenseTemplate = document.querySelector<HTMLTemplateElement>("#expense-template")!;
+      const addExpenseButton = document.querySelector<HTMLButtonElement>("#add-business-expense")!;
+      const reportingPeriodEnabled = document.querySelector<HTMLInputElement>("#reporting-period-enabled")!;
+      const reportingPeriodFields = document.querySelector<HTMLDivElement>("#reporting-period-fields")!;
+      const periodStart = document.querySelector<HTMLInputElement>("#period-start")!;
+      const periodEnd = document.querySelector<HTMLInputElement>("#period-end")!;
       const errorBox = document.querySelector<HTMLDivElement>("#form-error")!;
       const results = document.querySelector<HTMLElement>("#results")!;
       const taxEnabled = document.querySelector<HTMLInputElement>("#tax-enabled")!;
       const taxFields = document.querySelector<HTMLDivElement>("#tax-fields")!;
       let sourceCounter = 0;
+      let expenseCounter = 0;
 
       const value = (root: ParentNode, field: string): string => {
         const element = root.querySelector<HTMLInputElement | HTMLSelectElement>(`[data-field="${field}"]`);
@@ -1133,7 +1411,7 @@ const description =
         const category = value(card, "category");
         const isYouTube = category === "youtube";
         const youtubeQuestion = card.querySelector<HTMLElement>(".youtube-question")!;
-      
+
         const receivedCurrency = card.querySelector<HTMLElement>("[data-received-currency]")!;
         const platformFees = card.querySelector<HTMLElement>(".platform-fees")!;
         const routeFields = card.querySelector<HTMLElement>(".route-fields")!;
@@ -1184,6 +1462,31 @@ if (selectedStage === "net_received") {
         });
       }
 
+      function refreshPlatformPreset(card: HTMLElement) {
+        const presetSelect = card.querySelector<HTMLSelectElement>('[data-field="platformPreset"]')!;
+        const variantSelect = card.querySelector<HTMLSelectElement>('[data-field="platformVariant"]')!;
+        const variantField = card.querySelector<HTMLElement>("[data-platform-variant-field]")!;
+
+        const presetId = presetSelect.value;
+        variantSelect.replaceChildren();
+
+        const draft = presetId === "manual"
+          ? undefined
+          : platformPresets[presetId as keyof typeof platformPresets];
+
+        if (!draft?.variants?.length) {
+          variantField.hidden = true;
+          return;
+        }
+
+        draft.variants.forEach((variant) => {
+          variantSelect.add(new Option(variant.label, variant.id));
+        });
+
+        variantField.hidden = false;
+      }
+
+
       function addSource() {
         sourceCounter += 1;
         const fragment = sourceTemplate.content.cloneNode(true) as DocumentFragment;
@@ -1192,10 +1495,17 @@ if (selectedStage === "net_received") {
         card.querySelector<HTMLHeadingElement>("h3")!.textContent = `Income source ${sourceCounter}`;
 
         card.querySelector<HTMLButtonElement>(".remove")!.addEventListener("click", () => {
+          const removedSourceId = card.dataset.sourceId;
           card.remove();
+
+          expenseContainer.querySelectorAll<HTMLSelectElement>('[data-field="linkedIncomeSourceId"]').forEach((select) => {
+            if (select.value === removedSourceId) select.value = "";
+          });
           [...sourcesContainer.querySelectorAll<HTMLElement>(".source-card")].forEach((item, index) => {
             item.querySelector("h3")!.textContent = `Income source ${index + 1}`;
           });
+          refreshExpenseSourceOptions();
+          renderGstReadiness();
         });
 
         const categorySelect = card.querySelector<HTMLSelectElement>('[data-field="category"]')!;
@@ -1235,14 +1545,119 @@ if (selectedStage === "net_received") {
             selectedYoutubeRadio = radio;
           });
         });
+        card.querySelector<HTMLSelectElement>('[data-field="platformPreset"]')!.addEventListener("change", () => {
+          refreshPlatformPreset(card);
+        });
+
+        card.querySelector<HTMLSelectElement>('[data-field="paymentRoutePreset"]')!.addEventListener("change", () => {
+          const routeId = value(card, "paymentRoutePreset");
+
+          if (routeId !== "manual") {
+            const routeDraft = paymentRoutePresets[routeId as keyof typeof paymentRoutePresets];
+
+            if (routeDraft) {
+              card.querySelector<HTMLInputElement>('[data-field="providerName"]')!.value = routeDraft.provider;
+              card.querySelector<HTMLInputElement>('[data-field="payoutCountryCode"]')!.value =
+                routeDraft.corridor.payoutCountryCode;
+              card.querySelector<HTMLSelectElement>('[data-field="payoutCurrency"]')!.value =
+                routeDraft.corridor.toCurrency;
+            }
+          }
+        });
+
+
+
         card.querySelector<HTMLInputElement>('[data-field="noProcessingFee"]')!.addEventListener("change", () => updateSourceCard(card));
         sourcesContainer.append(fragment);
         updateSourceCard(card);
+
+        const cashDate = card.querySelector<HTMLInputElement>('[data-field="cashDate"]')!;
+        cashDate.required = reportingPeriodEnabled.checked;
+        cashDate.closest<HTMLElement>("[data-cash-date-field]")!.hidden = !reportingPeriodEnabled.checked;
+
+        refreshExpenseSourceOptions();
+        renderGstReadiness();
       }
 
+      function updateExpenseCard(card: HTMLElement) {
+        const currency = value(card, "currency").toUpperCase();
+        const reportingCurrency = document.querySelector<HTMLSelectElement>("#reporting-currency")!.value;
+        const fxField = card.querySelector<HTMLElement>("[data-expense-fx-field]")!;
+        const fxInput = card.querySelector<HTMLInputElement>('[data-field="fxRate"]')!;
+        const needsRate = currency !== "" && currency !== reportingCurrency;
+
+        fxField.hidden = !needsRate;
+        fxInput.required = needsRate;
+        fxInput.disabled = !needsRate;
+
+        if (!needsRate) fxInput.value = "";
+      }
+
+      function refreshExpenseSourceOptions() {
+        const sources = [...sourcesContainer.querySelectorAll<HTMLElement>(".source-card")];
+
+        expenseContainer.querySelectorAll<HTMLSelectElement>('[data-field="linkedIncomeSourceId"]').forEach((select) => {
+          const previousValue = select.value;
+          select.replaceChildren(new Option("Not linked to a specific source", ""));
+
+          sources.forEach((source, index) => {
+            select.add(new Option(
+              value(source, "name") || `Income source ${index + 1}`,
+              source.dataset.sourceId || "",
+            ));
+          });
+
+          select.value = sources.some((source) => source.dataset.sourceId === previousValue)
+            ? previousValue
+            : "";
+        });
+      }
+
+      function addExpense() {
+        expenseCounter += 1;
+
+        const fragment = expenseTemplate.content.cloneNode(true) as DocumentFragment;
+        const card = fragment.querySelector<HTMLElement>(".expense-card")!;
+        card.dataset.expenseId = `expense-${expenseCounter}`;
+        card.querySelector<HTMLHeadingElement>("h3")!.textContent = `Business expense ${expenseCounter}`;
+
+        card.querySelector<HTMLButtonElement>(".remove")!.addEventListener("click", () => {
+          card.remove();
+
+          [...expenseContainer.querySelectorAll<HTMLElement>(".expense-card")].forEach((item, index) => {
+            item.querySelector("h3")!.textContent = `Business expense ${index + 1}`;
+          });
+        });
+
+        card.querySelector<HTMLSelectElement>('[data-field="currency"]')!.addEventListener("change", () => {
+          updateExpenseCard(card);
+        });
+
+        expenseContainer.append(fragment);
+        updateExpenseCard(card);
+        refreshExpenseSourceOptions();
+      }
+
+      addExpenseButton.addEventListener("click", addExpense);
+
+      reportingPeriodEnabled.addEventListener("change", () => {
+        const enabled = reportingPeriodEnabled.checked;
+        reportingPeriodFields.hidden = !enabled;
+        periodStart.required = enabled;
+        periodEnd.required = enabled;
+
+        sourcesContainer.querySelectorAll<HTMLElement>(".source-card").forEach((card) => {
+          const cashDate = card.querySelector<HTMLInputElement>('[data-field="cashDate"]');
+          if (cashDate) {
+            cashDate.required = enabled;
+            cashDate.closest<HTMLElement>("[data-cash-date-field]")!.hidden = !enabled;
+          }
+        });
+      });
       addSourceButton.addEventListener("click", addSource);
       document.querySelector<HTMLSelectElement>("#reporting-currency")!.addEventListener("change", () => {
         sourcesContainer.querySelectorAll<HTMLElement>(".source-card").forEach(updateSourceCard);
+        expenseContainer.querySelectorAll<HTMLElement>(".expense-card").forEach(updateExpenseCard);
       });
       taxEnabled.addEventListener("change", () => {
         taxFields.hidden = !taxEnabled.checked;
@@ -1276,7 +1691,7 @@ if (selectedStage === "net_received") {
       function renderResults(result: ReturnType<typeof calculateCreatorStack>) {
         const metrics = document.querySelector<HTMLDivElement>("#result-metrics")!;
         metrics.replaceChildren(
-          metric("Estimated take-home", result.estimatedTakeHome, result.reportingCurrency, true),
+          metric("After fees & reserve (before expenses)", result.estimatedTakeHome, result.reportingCurrency, true),
           metric("Income entered", result.totalEnteredIncome, result.reportingCurrency),
           metric("Total modeled deductions", result.totalDeductions, result.reportingCurrency),
           metric("Platform fees", result.totalPlatformFees, result.reportingCurrency),
@@ -1285,13 +1700,18 @@ if (selectedStage === "net_received") {
           metric("Tax reserve estimate", result.estimatedTaxReserve, result.reportingCurrency),
           metric("Before tax reserve", result.amountBeforeTaxReserve, result.reportingCurrency),
           metric("Payment-route costs", result.totalPaymentRouteCosts, result.reportingCurrency),
+          metric("Total paid business expenses", result.totalPaidExpensesReporting, result.reportingCurrency),
+          metric("Outstanding business expenses", result.totalUnpaidExpensesReporting, result.reportingCurrency),
+          metric("Cash after paid expenses (before reserve)", result.cashAfterPaidExpenses, result.reportingCurrency),
+          metric("Estimated available cash (after reserve)", result.estimatedAvailableCash, result.reportingCurrency),
+          metric("Projected cash after all expenses and reserve", result.projectedCashAfterAllExpensesAndReserve, result.reportingCurrency),
         );
 
         const breakdown = document.querySelector<HTMLDivElement>("#source-breakdown")!;
         breakdown.replaceChildren();
         const table = document.createElement("table");
         table.className = "result-table";
-        const headings = ["Income source", "Entered", "Platform fee", "FX cost", "Processing", "Received"];
+        const headings = ["Income source", "Platform fee preset", "Preset status", "Entered", "Platform fee", "FX cost", "Processing", "Received"];
         const head = document.createElement("tr");
         headings.forEach((heading) => {
           const th = document.createElement("th");
@@ -1305,6 +1725,16 @@ if (selectedStage === "net_received") {
           const row = document.createElement("tr");
           const cells = [
             source.sourceName,
+            source.platformFeePresetLabel ?? "-",
+            source.platformFeePresetVerificationStatus === "verified"
+              ? "Verified"
+              : source.platformFeePresetVerificationStatus === "user_entered"
+                ? "User-entered"
+                : source.platformFeePresetVerificationStatus === "estimate"
+                  ? "Estimate"
+                  : source.platformFeePresetVerificationStatus === "unverified"
+                    ? "Unverified"
+                    : "-",
             formatMoney(source.originalAmount, source.currency),
             formatMoney(source.platformFee, source.currency),
             formatMoney(source.fxCost, source.payoutCurrency),
@@ -1320,6 +1750,57 @@ if (selectedStage === "net_received") {
         });
         table.append(thead, tbody);
         breakdown.append(table);
+        const expenseBox = document.querySelector<HTMLDivElement>("#expense-breakdown")!;
+        expenseBox.replaceChildren();
+
+        if (result.expenseResults.length === 0) {
+          expenseBox.textContent = "No business expenses entered.";
+        } else {
+          const expenseTable = document.createElement("table");
+          expenseTable.className = "result-table";
+
+          const expenseHeadings = ["Expense", "Category", "Status", "Date", "Entered amount", "Reporting amount", "Conversion"];
+          const expenseHead = document.createElement("tr");
+
+          expenseHeadings.forEach((heading) => {
+            const th = document.createElement("th");
+            th.textContent = heading;
+            expenseHead.append(th);
+          });
+
+          const expenseThead = document.createElement("thead");
+          expenseThead.append(expenseHead);
+
+          const expenseTbody = document.createElement("tbody");
+
+          result.expenseResults.forEach((expense) => {
+            const row = document.createElement("tr");
+            const cells = [
+              expense.description,
+              expense.category,
+              expense.status === "paid" ? "Paid" : "Unpaid",
+              expense.date,
+              formatMoney(expense.amount, expense.currency),
+              formatMoney(expense.reportingAmount, result.reportingCurrency),
+              expense.currency.toUpperCase() === result.reportingCurrency.toUpperCase()
+                ? "No FX conversion"
+                : expense.isEstimate
+                  ? "User-entered FX estimate"
+                  : "Verified FX rate",
+            ];
+
+            cells.forEach((content) => {
+              const td = document.createElement("td");
+              td.textContent = content;
+              row.append(td);
+            });
+
+            expenseTbody.append(row);
+          });
+
+          expenseTable.append(expenseThead, expenseTbody);
+          expenseBox.append(expenseTable);
+        }
 
         const leakBox = document.querySelector<HTMLDivElement>("#leak-breakdown")!;
         leakBox.replaceChildren();
@@ -1331,7 +1812,7 @@ if (selectedStage === "net_received") {
           result.leakReport.forEach((leak) => {
             const item = document.createElement("li");
             item.textContent =
-              `${leak.sourceName}: ${leak.leakType} — ${formatMoney(leak.costReporting, result.reportingCurrency)}. ${leak.action}` +
+              `${leak.sourceName}: ${leak.leakType} - ${formatMoney(leak.costReporting, result.reportingCurrency)}. ${leak.action}` +
               (leak.isEstimate ? " (Estimate / unverified input)" : "");
             list.append(item);
           });
@@ -1347,7 +1828,7 @@ if (selectedStage === "net_received") {
           list.className = "result-list";
           result.complianceChecklist.forEach((entry) => {
             const item = document.createElement("li");
-            item.textContent = `${entry.label}: ${entry.appliesComputed ? "Potentially applies — review" : "Not matched by the entered conditions"} (${entry.jurisdiction}). ${entry.why}`;
+            item.textContent = `${entry.label}: ${entry.appliesComputed ? "Potentially applies - review" : "Not matched by the entered conditions"} (${entry.jurisdiction}). ${entry.why}`;
             list.append(item);
           });
           complianceBox.append(list);
@@ -1368,7 +1849,15 @@ if (selectedStage === "net_received") {
           if (!rawRate) throw new Error(`Enter the ${currency} to ${reportingCurrency} reporting exchange rate.`);
           const rate = Number(rawRate);
           if (!Number.isFinite(rate) || rate <= 0) throw new Error(`The ${currency} to ${reportingCurrency} rate must be greater than zero.`);
-          fxRatesToReporting[`${currency}_${reportingCurrency}`] = {
+
+          const key = `${currency}_${reportingCurrency}`;
+          const existing = fxRatesToReporting[key];
+
+          if (existing && Math.abs(existing.rate - rate) > 1e-12) {
+            throw new Error(`Use the same ${currency} to ${reportingCurrency} exchange rate for income and expenses.`);
+          }
+
+          fxRatesToReporting[key] = existing ?? {
             rate,
             verificationStatus: "user_entered",
             note: "Exchange rate entered by the user.",
@@ -1410,6 +1899,53 @@ if (selectedStage === "net_received") {
             clientType: value(card, "clientType") as IncomeSource["clientType"],
             isUsSource,
           };
+          if (amountStage === "contract_amount") {
+            const platformPresetId = value(card, "platformPreset");
+
+            if (platformPresetId !== "manual") {
+              const platformDraft = platformPresets[
+                platformPresetId as keyof typeof platformPresets
+              ];
+
+              if (!platformDraft) {
+                throw new Error("Select a valid platform preset.");
+              }
+
+              let effectiveDraft = platformDraft;
+
+              if (platformDraft.variants?.length) {
+                const variantId = value(card, "platformVariant");
+                const variant = platformDraft.variants.find((item) => item.id === variantId);
+
+                if (!variant) {
+                  throw new Error(`Select a fee type for ${platformDraft.provider}.`);
+                }
+
+                effectiveDraft = {
+                  ...platformDraft,
+                  id: `${platformDraft.id}_${variant.id}`,
+                  fee: variant.fee,
+                  note: `${platformDraft.note} ${variant.note}`,
+                };
+              }
+
+              const enteredPlatformFee = {
+                percent: numberValue(card, "platformFeePercent"),
+                fixedAmount: numberValue(card, "platformFixedFee"),
+                fixedCurrency: value(card, "platformFixedFeeCurrency") as "source" | "payout",
+              };
+
+              source.platformFeePreset = toEnginePlatformPreset(
+                effectiveDraft,
+                enteredPlatformFee,
+              );
+            }
+          }
+
+
+          if (reportingPeriodEnabled.checked) {
+            source.cashDate = value(card, "cashDate");
+          }
 
           if (amountStage === "net_received") {
             const receivedCurrency = value(card, "receivedCurrency").toUpperCase() || currency;
@@ -1441,23 +1977,91 @@ if (selectedStage === "net_received") {
               };
             }
 
-            source.paymentRoute = {
-              providerName: value(card, "providerName"),
-              payoutCountryCode: value(card, "payoutCountryCode").toUpperCase(),
-              payoutCurrency,
-              referenceExchangeRate: numberValue(card, "referenceExchangeRate"),
-              fxMarkupPercent: numberValue(card, "fxMarkupPercent"),
-              processingFee,
-              availability: "unknown",
-              availabilityNote: "Availability has not been independently confirmed.",
-              verificationStatus: "user_entered",
-              note: "Payment route values entered by the user; not provider-verified.",
-            };
+            const routePresetId = value(card, "paymentRoutePreset");
+
+            if (routePresetId !== "manual") {
+              const routeDraft = paymentRoutePresets[
+                routePresetId as keyof typeof paymentRoutePresets
+              ];
+
+              if (!routeDraft) {
+                throw new Error("Select a valid payment-route preset.");
+              }
+
+              if (
+                currency !== routeDraft.corridor.fromCurrency ||
+                payoutCurrency !== routeDraft.corridor.toCurrency ||
+                value(card, "payoutCountryCode").toUpperCase() !== routeDraft.corridor.payoutCountryCode
+              ) {
+                throw new Error(
+                  `${routeDraft.provider} preset currently represents the ${routeDraft.corridor.fromCurrency} to ${routeDraft.corridor.toCurrency} route for ${routeDraft.corridor.payoutCountryCode}. Adjust the source and payout currencies/country or choose Manual.`
+                );
+              }
+
+              source.paymentRoute = toEnginePaymentRoute(
+                routeDraft,
+                numberValue(card, "referenceExchangeRate"),
+                numberValue(card, "fxMarkupPercent"),
+                processingFee,
+              );
+            } else {
+                source.paymentRoute = {
+                  providerName: value(card, "providerName"),
+                  payoutCountryCode: value(card, "payoutCountryCode").toUpperCase(),
+                  payoutCurrency,
+                  referenceExchangeRate: numberValue(card, "referenceExchangeRate"),
+                  fxMarkupPercent: numberValue(card, "fxMarkupPercent"),
+                  processingFee,
+                  availability: "unknown",
+                  availabilityNote: "Availability has not been independently confirmed.",
+                  verificationStatus: "user_entered",
+                  note: "Payment route values entered by the user; not provider-verified.",
+                };
+            }
           }
 
           return source;
         });
 
+        const reportingPeriod = reportingPeriodEnabled.checked
+          ? {
+              startDate: periodStart.value,
+              endDate: periodEnd.value,
+            }
+          : undefined;
+
+        const businessExpenses: BusinessExpense[] = [
+          ...expenseContainer.querySelectorAll<HTMLElement>(".expense-card"),
+        ].map((card, index) => {
+          const currency = value(card, "currency").toUpperCase();
+
+          if (currency !== reportingCurrency) {
+            addReportingRate(currency, value(card, "fxRate"));
+          }
+
+          const linkedIncomeSourceId = value(card, "linkedIncomeSourceId");
+          const note = value(card, "note");
+
+          const expense: BusinessExpense = {
+            id: card.dataset.expenseId || `expense-${index + 1}`,
+            description: value(card, "description"),
+            category: value(card, "category") as BusinessExpense["category"],
+            amount: numberValue(card, "amount"),
+            currency,
+            date: value(card, "date"),
+            status: value(card, "status") as BusinessExpense["status"],
+          };
+
+          if (linkedIncomeSourceId) {
+            expense.linkedIncomeSourceId = linkedIncomeSourceId;
+          }
+
+          if (note) {
+            expense.note = note;
+          }
+
+          return expense;
+        });
         const taxIsEnabled = taxEnabled.checked;
         const taxPercentInput = document.querySelector<HTMLInputElement>("#tax-percent")!;
         const eligibilityConfirmed = document.querySelector<HTMLInputElement>("#tax-eligibility-confirmed")!.checked;
@@ -1480,6 +2084,8 @@ if (selectedStage === "net_received") {
 
         return {
           incomeSources,
+          ...(reportingPeriod ? { reportingPeriod } : {}),
+          businessExpenses,
           reportingCurrency,
           taxReserve,
           fxRatesToReporting,
@@ -1490,16 +2096,199 @@ if (selectedStage === "net_received") {
         };
       }
 
-      form.addEventListener("submit", (event) => {
-        event.preventDefault();
-        errorBox.style.display = "none";
-        results.style.display = "none";
+      function buildGstReadinessInput() {
+        const supplierCountryCode =
+          document.querySelector<HTMLInputElement>("#gst-supplier-country")!.value;
+
+        const supplierState =
+          document.querySelector<HTMLInputElement>("#gst-supplier-state")!.value;
+
+        const registrationStatus =
+          document.querySelector<HTMLSelectElement>("#gst-registration-status")!.value;
+
+        const cards = [
+          ...sourcesContainer.querySelectorAll<HTMLElement>(".source-card"),
+        ];
+
+        const incomeSources = cards.map((card, index) => {
+          const read = (field: string) =>
+            card.querySelector<HTMLInputElement | HTMLSelectElement>(
+              `[data-field="${field}"]`
+            )?.value ?? "";
+
+          return {
+            name: read("name").trim() || `Income source ${index + 1}`,
+            recipientType: read("gstRecipientType"),
+            intermediary: read("gstIntermediary"),
+            supplyDescription: read("gstSupplyDescription"),
+          };
+        });
+
+        return {
+          supplierCountryCode,
+          supplierState,
+          registrationStatus,
+          incomeSources,
+        };
+      }
+
+      function renderGstReadiness() {
+        const container =
+          document.querySelector<HTMLDivElement>("#gst-readiness-result");
+
+        if (!container) return;
+
+        container.replaceChildren();
 
         try {
+          const assessment = assessGstReadiness(buildGstReadinessInput());
+
+          const status = document.createElement("p");
+          status.className = "check-row";
+          status.textContent =
+            assessment.status === "ready_for_review"
+              ? "Information status: Ready for review"
+              : assessment.status === "out_of_scope"
+                ? "Information status: Outside Indian GST scope"
+                : "Information status: Incomplete";
+
+          container.append(status);
+
+          const message = document.createElement("p");
+          message.textContent = assessment.message;
+          container.append(message);
+
+          if (assessment.missingFields.length > 0) {
+            const heading = document.createElement("p");
+            heading.textContent = "Information still needed:";
+            container.append(heading);
+
+            const list = document.createElement("ul");
+            list.className = "result-list";
+
+            assessment.missingFields.forEach((field) => {
+              const item = document.createElement("li");
+              item.textContent = field;
+              list.append(item);
+            });
+
+            container.append(list);
+          }
+
+          const disclaimer = document.createElement("p");
+          disclaimer.className = "hint";
+          disclaimer.textContent =
+            "This is an information-readiness check only. It does not determine GST registration obligations, taxability, place of supply, export status, zero-rating, reverse charge, GST rates or GST liability. Obtain a qualified review before making GST decisions.";
+
+          container.append(disclaimer);
+        } catch {
+          const message = document.createElement("p");
+          message.className = "warning";
+          message.textContent =
+            "GST information readiness could not be assessed. Your financial calculation is separate and has not been changed by this assessment.";
+          container.append(message);
+        }
+      }
+
+      const clearFieldValidationMessage = (event: Event) => {
+        const control = event.target;
+
+        if (
+          !(control instanceof HTMLInputElement) &&
+          !(control instanceof HTMLSelectElement) &&
+          !(control instanceof HTMLTextAreaElement)
+        ) {
+          return;
+        }
+
+        const field = control.closest<HTMLElement>(".field");
+        const message = field?.querySelector<HTMLElement>("[data-validation-error]");
+
+        if (!message) return;
+
+        if (control.validity.valid) {
+          message.remove();
+          return;
+        }
+
+        const label = field?.querySelector("label")?.textContent?.trim();
+        const validationMessage =
+          control.validationMessage || "Please complete this field.";
+
+        message.textContent = label
+          ? `${label}: ${validationMessage}`
+          : validationMessage;
+      };
+
+      form.addEventListener("input", clearFieldValidationMessage);
+      form.addEventListener("change", clearFieldValidationMessage);
+
+      const refreshGstReadinessFromEvent = (event: Event) => {
+        const target = event.target;
+
+        if (!(target instanceof Element)) return;
+
+        if (
+          target.matches(
+            '#gst-supplier-country, #gst-supplier-state, #gst-registration-status, [data-field="gstRecipientType"], [data-field="gstIntermediary"], [data-field="gstSupplyDescription"]'
+          )
+        ) {
+          renderGstReadiness();
+        }
+      };
+
+      form.addEventListener("input", refreshGstReadinessFromEvent);
+      form.addEventListener("change", refreshGstReadinessFromEvent);
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        renderGstReadiness();
+        errorBox.style.display = "none";
+        errorBox.textContent = "";
+
+        try {
+          // Remove messages from the previous submission.
+          form.querySelectorAll<HTMLElement>("[data-validation-error]").forEach((message) => {
+            message.remove();
+          });
+
+          const invalidControls = form.querySelectorAll<
+            HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+          >("input:invalid, select:invalid, textarea:invalid");
+
+          invalidControls.forEach((control) => {
+            const collapsedSection = control.closest("details");
+            if (collapsedSection) collapsedSection.open = true;
+
+            const field = control.closest<HTMLElement>(".field");
+            const validationMessage =
+              control.validationMessage || "Please complete this field.";
+
+            if (field) {
+              const message = document.createElement("p");
+              message.className = "field-validation-error";
+              message.dataset.validationError = "true";
+              message.setAttribute("role", "alert");
+
+              const label = field.querySelector("label")?.textContent?.trim();
+              message.textContent = label
+                ? `${label}: ${validationMessage}`
+                : validationMessage;
+
+              field.append(message);
+            } else if (!errorBox.textContent) {
+              errorBox.textContent = validationMessage;
+              errorBox.style.display = "block";
+            }
+          });
+
+          // Keep the previous results visible if validation fails.
           if (!form.reportValidity()) return;
+
+          results.style.display = "none";
           const input = buildInput();
           const result = calculateCreatorStack(input);
           renderResults(result);
+          renderGstReadiness();
         } catch (error) {
           errorBox.textContent = error instanceof Error ? error.message : "Something went wrong. Check your entries and try again.";
           errorBox.style.display = "block";
@@ -1511,4 +2300,3 @@ if (selectedStage === "net_received") {
     </script>
   </body>
 </html>
-

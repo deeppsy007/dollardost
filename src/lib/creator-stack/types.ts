@@ -105,6 +105,8 @@ export interface AlternativeRoute {
 }
 
 export interface IncomeSource {
+  // Actual or expected cash receipt date (YYYY-MM-DD).
+  cashDate?: string;
   id: string;
   name: string;
   category: IncomeCategory;
@@ -194,10 +196,48 @@ export interface ComplianceItem {
   lastChecked?: string;
 }
 
+export interface ReportingPeriod {
+  startDate: string;
+  endDate: string;
+}
+
+export type BusinessExpenseCategory =
+  | "software"
+  | "equipment"
+  | "contractor"
+  | "marketing"
+  | "internet"
+  | "workspace"
+  | "travel"
+  | "banking"
+  | "other";
+
+export type ExpensePaymentStatus = "paid" | "unpaid";
+
+export interface BusinessExpense {
+  id: string;
+  description: string;
+  category: BusinessExpenseCategory;
+  amount: number;
+  currency: string;
+
+  // Actual payment date when paid; expected payment date when unpaid.
+  date: string;
+  status: ExpensePaymentStatus;
+
+  // Optional organisational link; does not change expense treatment.
+  linkedIncomeSourceId?: string;
+  note?: string;
+}
+
 export interface CreatorStackInput {
   incomeSources: IncomeSource[];
   reportingCurrency: string;
   taxReserve: TaxReserve;
+
+  // Optional during the backward-compatible workspace rollout.
+  reportingPeriod?: ReportingPeriod;
+  businessExpenses?: BusinessExpense[];
 
   // Key format: SOURCE_REPORTING, e.g. USD_INR.
   // Same-currency conversions do not require a map entry.
@@ -228,6 +268,9 @@ export type BiggestPaymentLeak =
 export interface IncomeSourceResult {
   sourceId: string;
   sourceName: string;
+  platformFeePresetLabel?: string;
+  platformFeePresetId?: string;
+  platformFeePresetVerificationStatus?: DataVerificationStatus;
   category: IncomeCategory;
   amountStage: AmountStage;
 
@@ -289,6 +332,19 @@ export interface LeakItem {
   isEstimate: boolean;
 }
 
+export interface BusinessExpenseResult {
+  expenseId: string;
+  description: string;
+  category: BusinessExpenseCategory;
+  status: ExpensePaymentStatus;
+  date: string;
+  amount: number;
+  currency: string;
+  reportingAmount: number;
+  isEstimate: boolean;
+  linkedIncomeSourceId?: string;
+}
+
 export interface CreatorStackResult {
   reportingCurrency: string;
 
@@ -308,6 +364,13 @@ export interface CreatorStackResult {
   taxReserveBaseAmount: number;
   estimatedTaxReserve: number;
   estimatedTakeHome: number;
+
+  totalPaidExpensesReporting: number;
+  totalUnpaidExpensesReporting: number;
+  cashAfterPaidExpenses: number;
+  estimatedAvailableCash: number;
+  projectedCashAfterAllExpensesAndReserve: number;
+  expenseResults: BusinessExpenseResult[];
 
   totalDeductions: number;
   effectiveDeductionPercent?: number;

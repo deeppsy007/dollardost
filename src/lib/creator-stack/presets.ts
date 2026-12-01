@@ -518,7 +518,9 @@ export function toEnginePlatformPreset(
     fixedCurrency: FeeCurrency;
   },
 ): PlatformFeePreset {
-  assertVerifiedProvenance(draft);
+  if (userFee === undefined) {
+    assertVerifiedProvenance(draft);
+  }
 
   const draftFeeComplete =
     draft.fee.percent !== null &&
@@ -572,7 +574,15 @@ export function toEnginePaymentRoute(
   userMarkup?: number,
   userFee?: PaymentFeeModel,
 ): PaymentRoute {
-  assertVerifiedProvenance(draft);
+  // Preset-supplied values require verified provenance.
+  // Fully user-entered rate, markup and processing fee do not.
+  if (
+    userRate === undefined ||
+    userMarkup === undefined ||
+    userFee === undefined
+  ) {
+    assertVerifiedProvenance(draft);
+  }
 
   const usingUserRate = userRate !== undefined;
   const usingUserMarkup = userMarkup !== undefined;
