@@ -143,6 +143,33 @@ const description =
       input:focus, select:focus { outline: 2px solid #86efac; border-color: var(--accent); }
       input::placeholder { color: #94a3b8; }
       .hint { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+      .workspace-standalone-cta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+        box-sizing: border-box;
+        min-height: 48px;
+        padding: 12px 16px;
+        margin: 14px 0 18px;
+        border: 1px solid #86efac;
+        border-radius: 12px;
+        background: #f0fdf4;
+        color: #14532d;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background .15s ease, border-color .15s ease;
+      }
+      .workspace-standalone-cta:hover {
+        background: #dcfce7;
+        border-color: #4ade80;
+      }
+      .workspace-standalone-cta:focus-visible {
+        outline: 3px solid #166534;
+        outline-offset: 3px;
+      }
       .warning {
         padding: 11px 13px; margin: 13px 0; border-radius: 10px;
         border: 1px solid var(--warning-border); background: var(--warning-bg);
@@ -977,7 +1004,7 @@ const description =
 <section id="gst-readiness-workspace" class="panel" hidden style="display:none">
   <h2>GST Readiness</h2>
   <p class="sub">Review your business and supplier information separately from your Creator Stack cash-flow calculation.</p>
-        <p class="hint">Open the complete standalone workspace: <a href="/india/gst-readiness/">India GST Readiness</a>.</p>
+        <a class="workspace-standalone-cta" href="/india/gst-readiness/">India GST Readiness<span aria-hidden="true">&#8594;</span></a>
   <section id="gst-readiness-input" class="source-card">
           <h2>GST information for your business</h2>
           <p class="sub">
@@ -1072,7 +1099,7 @@ const description =
           Enter tax-period income, taxpayer details, deductions and tax credits
           separately from your Creator Stack cash-flow figures.
         </p>
-        <p class="hint">Open the complete standalone workspace: <a href="/india/income-tax-calculator/">India Income Tax Estimator</a>.</p>
+        <a class="workspace-standalone-cta" href="/india/income-tax-calculator/">India Income Tax Estimator<span aria-hidden="true">&#8594;</span></a>
 
         <div class="warning">
           This is a readiness assessment, not a tax calculation. The registered
@@ -1194,7 +1221,7 @@ const description =
       <section id="india-44ada-readiness" class="panel" hidden style="display:none">
         <h2>44ADA Assessment</h2>
         <p class="sub">Assess the available eligibility conditions for presumptive professional income. This assessment does not determine final tax liability.</p>
-        <p class="hint">Open the complete standalone workspace: <a href="/india/44ada-calculator/">India 44ADA Assessment</a>.</p>
+        <a class="workspace-standalone-cta" href="/india/44ada-calculator/">India 44ADA Assessment<span aria-hidden="true">&#8594;</span></a>
 
         <div class="warning">
           Eligibility and profession classification are assessed through the existing period-aware engine. A presumptive-income amount is not calculated unless a matching, verified statutory rate rule and source are available. No rate is assumed here.

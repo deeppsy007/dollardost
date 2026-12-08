@@ -99,6 +99,14 @@ const currencyCategoryTools = tools.filter(
   (tool) => tool.category === "currency-calculators"
 );
 
+// Automatically discover live country-specific Creator Stack pages.
+// The global Creator Stack remains in its existing flagship section.
+const countryCreatorStacks = tools.filter(
+  (tool) =>
+    tool.category === "creator-stack" &&
+    tool.link !== "/creator-stack-calculator/"
+);
+
 const groupedTools = categoryConfig
   .map((category) => ({
     ...category,
@@ -333,6 +341,36 @@ const groupedTools = categoryConfig
     </div>
   </div>
 </section>
+
+<!-- COUNTRY-SPECIFIC CREATOR STACKS -->
+{countryCreatorStacks.length > 0 && (
+  <section class="tools-section country-creator-stacks" id="country-creator-stacks">
+    <div class="section-heading tools-heading">
+      <div>
+        <div class="section-eyebrow">COUNTRY-SPECIFIC WORKSPACES</div>
+        <h2>Creator Stack calculators by country.</h2>
+        <p>
+          Explore creator income, payment routes, cash flow and country-specific
+          financial readiness for your location.
+        </p>
+      </div>
+    </div>
+
+    <div class="tools-grid">
+      {countryCreatorStacks.map((tool) => (
+        <a href={tool.link} class="tool-card">
+          <div class="tool-card-top">
+            <span class="tool-icon">{tool.icon}</span>
+            <span class="tool-tag">COUNTRY WORKSPACE</span>
+          </div>
+          <h3>{tool.title}</h3>
+          <p>{tool.description}</p>
+          <span class="tool-link">Open country Creator Stack →</span>
+        </a>
+      ))}
+    </div>
+  </section>
+)}
 
       <!-- GLOBAL CALCULATOR -->
 <section class="calculator-section" id="calculator">
