@@ -22,6 +22,14 @@ import {
   assessSpecialRateIncome,
 } from "./special-rate-assessment.ts";
 
+import {
+  calculateSpecialRateCapitalGains,
+} from "./special-rate-calculation.ts";
+
+import {
+  assessPresumptiveLowerProfit,
+} from "./presumptive-lower-profit.ts";
+
 function isRecord(
   value: unknown,
 ): value is Record<string, unknown> {
@@ -71,6 +79,12 @@ export interface IndiaTaxCalculationEngineResult {
     typeof assessSpecialRateIncome
   >;
 
+  // Optional detailed capital-gain calculation. This remains a provisional
+  // estimate and never contributes to final tax liability.
+  specialRateCapitalGainCalculation: ReturnType<
+    typeof calculateSpecialRateCapitalGains
+  > | null;
+
   normalRateTaxableIncomeCandidateRupees: number | null;
 
   slabEstimate: ReturnType<
@@ -78,6 +92,9 @@ export interface IndiaTaxCalculationEngineResult {
   > | null;
 
   warnings: string[];
+  presumptiveLowerProfitAssessments: ReturnType<
+    typeof assessPresumptiveLowerProfit
+  >[];
 }
 
 function aggregateIndiaTaxIncomeSafe(
@@ -111,6 +128,7 @@ function getWarnings(
   income: ReturnType<typeof aggregateIndiaIncome>,
   deductions: ReturnType<typeof assessIndiaDeductions>,
   specialRates: ReturnType<typeof assessSpecialRateIncome>,
+  specialRateCapitalGains: ReturnType<typeof calculateSpecialRateCapitalGains> | null,
   slab: ReturnType<typeof calculateIndiaSlabTax> | null,
   ruleVerificationStatus?: string,
 ): string[] {
@@ -130,6 +148,16 @@ function getWarnings(
 
   for (const issue of specialRates.issues) {
     warnings.push(issue.message);
+  }
+
+  if (specialRateCapitalGains) {
+    warnings.push(...specialRateCapitalGains.warnings);
+    if (specialRateCapitalGains.status === "requires_information") {
+      warnings.push("Special-rate capital gains are incomplete; confirm the unresolved transaction facts.");
+    }
+    if (specialRateCapitalGains.status === "needs_review") {
+      warnings.push("Special-rate capital-gain amounts are provisional only because the catalogue rules are not verified.");
+    }
   }
 
   if (slab) {
@@ -190,9 +218,12 @@ export function calculateIndiaTax(
 
   const incomeAggregation = aggregateIndiaIncome({
     period,
+    ruleSetId,
     incomeLines: inputRecord?.income,
     presumptiveCalculations:
       inputRecord?.presumptiveCalculations,
+    housePropertyAssessments:
+      inputRecord?.housePropertyAssessments,
   });
 
   const deductionAssessment = assessIndiaDeductions({
@@ -208,32 +239,48 @@ export function calculateIndiaTax(
     inputRecord?.income,
   );
 
+  const lowerProfitInputs = Array.isArray(
+    inputRecord?.presumptiveLowerProfitAssessments,
+  )
+    ? inputRecord.presumptiveLowerProfitAssessments
+    : [];
+
+  // These are independent legal-condition assessments. They are deliberately
+  // not passed into income aggregation or used to derive taxable income.
+  const presumptiveLowerProfitAssessments =
+    lowerProfitInputs.map(assessPresumptiveLowerProfit);
+
+  const specialRateCapitalGainInput = inputRecord?.specialRateCapitalGains;
+  const specialRateCapitalGainCalculation =
+    isRecord(specialRateCapitalGainInput)
+      ? calculateSpecialRateCapitalGains({
+          period: period as Parameters<typeof calculateSpecialRateCapitalGains>[0]["period"],
+          taxpayer: taxpayer as Parameters<typeof calculateSpecialRateCapitalGains>[0]["taxpayer"],
+          lines: specialRateCapitalGainInput.lines as Parameters<typeof calculateSpecialRateCapitalGains>[0]["lines"],
+        })
+      : null;
+
   let taxableIncomeCandidate: number | null = null;
   let slabEstimate: ReturnType<
     typeof calculateIndiaSlabTax
   > | null = null;
 
-  const incomeReady =
-    incomeAggregation.status === "calculated" &&
-    typeof incomeAggregation.normalRateIncomeRupees === "number" &&
-    Number.isFinite(incomeAggregation.normalRateIncomeRupees);
-
-  const deductionsReady =
-    deductionAssessment.status === "calculated" &&
-    typeof deductionAssessment.assessedAllowableDeductionTotalRupees === "number" &&
-    Number.isFinite(
-      deductionAssessment.assessedAllowableDeductionTotalRupees,
-    );
+  const normalRateIncome = incomeAggregation.normalRateIncomeRupees;
+  const allowableDeductions =
+    deductionAssessment.assessedAllowableDeductionTotalRupees;
 
   if (
     validation.valid &&
-    incomeReady &&
-    deductionsReady
+    incomeAggregation.status === "calculated" &&
+    deductionAssessment.status === "calculated" &&
+    typeof normalRateIncome === "number" &&
+    Number.isFinite(normalRateIncome) &&
+    typeof allowableDeductions === "number" &&
+    Number.isFinite(allowableDeductions)
   ) {
     taxableIncomeCandidate = Math.max(
       0,
-      incomeAggregation.normalRateIncomeRupees -
-        deductionAssessment.assessedAllowableDeductionTotalRupees,
+      normalRateIncome - allowableDeductions,
     );
 
     slabEstimate = calculateIndiaSlabTax(
@@ -248,9 +295,33 @@ export function calculateIndiaTax(
     incomeAggregation,
     deductionAssessment,
     specialRateAssessment,
+    specialRateCapitalGainCalculation,
     slabEstimate,
     ruleSet?.verificationStatus,
   );
+
+  for (const assessment of presumptiveLowerProfitAssessments) {
+    warnings.push(...assessment.reasons.map(
+      (reason) => `Presumptive lower-profit assessment: ${reason}`,
+    ));
+
+    warnings.push(
+      `Presumptive lower-profit source: ${assessment.source.provision}. ` +
+      `Threshold basis: ${assessment.source.thresholdBasis}. ` +
+      "This assessment is provisional; verify the applicable legislation, " +
+      "thresholds, and all statutory conditions before relying on it.",
+    );
+
+    if (
+      assessment.booksStatus === "required_under_section_62" ||
+      assessment.booksStatus === "requires_separate_section_44AA_review"
+    ) {
+      warnings.push(
+        `Independent books obligation: ${assessment.booksStatus}. ` +
+        "This is separate from the lower-profit audit trigger.",
+      );
+    }
+  }
 
   let status: IndiaTaxEngineStatus;
 
@@ -258,21 +329,33 @@ export function calculateIndiaTax(
     !validation.valid ||
     incomeAggregation.status === "invalid" ||
     deductionAssessment.status === "invalid" ||
-    specialRateAssessment.status === "invalid"
+    specialRateAssessment.status === "invalid" ||
+    specialRateCapitalGainCalculation?.status === "invalid_input"
   ) {
     status = "invalid_input";
   } else if (
     validation.requiresInformation ||
     incomeAggregation.status === "requires_information" ||
+    presumptiveLowerProfitAssessments.some(
+      (assessment) => assessment.status === "needs_information",
+    ) ||
     deductionAssessment.status === "requires_information" ||
-    specialRateAssessment.status === "requires_information"
+    specialRateAssessment.status === "requires_information" ||
+    specialRateCapitalGainCalculation?.status === "requires_information"
   ) {
     status = "requires_information";
   } else if (
     validation.requiresProfessionalReview ||
     incomeAggregation.status === "requires_review" ||
+    presumptiveLowerProfitAssessments.some(
+      (assessment) =>
+        assessment.status === "requires_review" ||
+        assessment.status === "audit_triggered" ||
+        assessment.status === "threshold_not_exceeded",
+    ) ||
     deductionAssessment.status === "requires_review" ||
     specialRateAssessment.status === "needs_review" ||
+    specialRateCapitalGainCalculation?.status === "needs_review" ||
     slabEstimate?.status === "requires_professional_review" ||
     ruleSet?.verificationStatus !== "verified"
   ) {
@@ -307,11 +390,14 @@ export function calculateIndiaTax(
     incomeAggregation,
     deductionAssessment,
     specialRateAssessment,
+    specialRateCapitalGainCalculation,
 
     normalRateTaxableIncomeCandidateRupees:
       taxableIncomeCandidate,
 
     slabEstimate,
+
+    presumptiveLowerProfitAssessments,
 
     warnings,
   };

@@ -402,26 +402,45 @@ test("engine assesses registered special-rate income separately", () => {
     ),
   );
 
-  // Special-rate income must remain separate from normal-rate income.
+  // The business line is calculated, but uncomputed capital gains
+  // must block complete aggregation and all downstream tax estimation.
+  assert.equal(
+    result.incomeAggregation.status,
+    "requires_information",
+  );
+  assert.equal(result.incomeAggregation.calculatedLineCount, 1);
+
+  assert.equal(
+    result.incomeAggregation.calculatedNormalRateIncomeRupees,
+    75000,
+  );
+  assert.equal(
+    result.incomeAggregation.calculatedSpecialRateIncomeRupees,
+    0,
+  );
+
   assert.equal(
     result.incomeAggregation.normalRateIncomeRupees,
-    75000,
+    null,
   );
-
   assert.equal(
     result.incomeAggregation.specialRateIncomeRupees,
-    100000,
+    null,
+  );
+  assert.equal(
+    result.incomeAggregation.computedIncomeBeforeDeductionsRupees,
+    null,
   );
 
   assert.equal(
-    result.normalRateTaxableIncomeCandidateRupees,
-    75000,
+    result.deductionAssessment.status,
+    "requires_information",
   );
+  assert.equal(result.normalRateTaxableIncomeCandidateRupees, null);
+  assert.equal(result.slabEstimate, null);
 
-  assert.ok(result.slabEstimate);
-
-  // The overall engine remains review-only.
-  assert.equal(result.status, "needs_review");
+  // Missing required income computation takes precedence over review status.
+  assert.equal(result.status, "requires_information");
   assert.equal(result.finalTaxLiabilityCalculated, false);
   assert.equal(result.finalTaxLiabilityRupees, null);
   assert.equal(result.rebateRupees, null);
@@ -580,4 +599,177 @@ test("deduction total overflow produces invalid_input through the public engine"
   assert.equal(result.calculationPerformed, false);
   assert.equal(result.slabEstimate, null);
   assert.equal(result.normalRateTaxableIncomeCandidateRupees, null);
+});
+
+test("house-property special-rate assessment cannot produce a slab estimate", () => {
+  const result = calculateIndiaTax({
+    period: {
+      kind: "assessment_year",
+      act: "income_tax_act_1961",
+      assessmentYear: "2026-27",
+      previousYear: "2025-26",
+    },
+    taxpayer: {
+      entity: "individual",
+      residentialStatus: "resident",
+      taxRegime: "new",
+    },
+    income: [
+      {
+        id: "property-income-special-rate",
+        description: "Residential property",
+        head: "house_property",
+        grossAmountRupees: 120000,
+        treatment: "special_rate",
+        specialRateId: "ay-2026-27-1961-111a",
+        housePropertyDetails: {
+          propertyId: "property-1",
+          propertyType: "residential",
+          address: "Example property address",
+          ownership: {
+            taxpayerSharePercent: 50,
+            coOwners: [
+              {
+                id: "co-owner-1",
+                name: "Example co-owner",
+                relationship: "Co-owner",
+                ownershipSharePercent: 50,
+              },
+            ],
+            ownershipFullyAllocated: true,
+          },
+          occupancyPeriods: [
+            {
+              id: "occupancy-1",
+              status: "let_out",
+              startDate: "2025-04-01",
+              endDate: "2026-03-31",
+            },
+          ],
+          rentalFacts: {
+            expectedAnnualRentRupees: 150000,
+            actualRentReceivedRupees: 120000,
+            actualRentReceivableRupees: 120000,
+            unrealisedRentRupees: 0,
+            arrearsRecoveredRupees: 0,
+            vacancyPeriods: [],
+          },
+          municipalTaxes: {
+            amountAssessedRupees: 10000,
+            amountPaidByOwnerRupees: 10000,
+            paymentReference: "municipal-receipt-1",
+          },
+          loans: [
+            {
+              id: "loan-1",
+              lenderName: "Example Bank",
+              loanReference: "loan-reference-1",
+              purpose: "acquisition",
+              interestPaidRupees: 30000,
+              interestAccruedRupees: 30000,
+              preConstructionInterestRupees: 0,
+              loanStartDate: "2024-01-01",
+              completionOrPossessionDate: "2025-01-01",
+              sourceReference: "interest-certificate-1",
+            },
+          ],
+          grossAnnualValue: {
+            amountRupees: 120000,
+            basis: "source_document",
+            sourceReference: "rental-statement-1",
+          },
+        },
+      },
+    ],
+    deductions: [],
+    payments: {
+      tdsRupees: 0,
+      tcsRupees: 0,
+      advanceTaxRupees: 0,
+      selfAssessmentTaxRupees: 0,
+    },
+    ruleSetId: "india-ay-2026-27-old-act",
+  });
+
+  assert.equal(result.inputValidation.valid, true);
+
+  assert.equal(result.specialRateAssessment.status, "needs_review");
+  assert.equal(result.specialRateAssessment.assessedLineCount, 1);
+  assert.equal(
+    result.specialRateAssessment.lines[0].lineId,
+    "property-income-special-rate",
+  );
+  assert.equal(
+    result.specialRateAssessment.lines[0].status,
+    "needs_review",
+  );
+  assert.ok(
+    result.specialRateAssessment.issues.some(
+      (issue) =>
+        issue.code === "SPECIAL_RATE_REQUIRES_STATUTORY_REVIEW",
+    ),
+  );
+
+  assert.equal(
+    result.incomeAggregation.status,
+    "requires_information",
+  );
+  assert.equal(result.incomeAggregation.calculatedLineCount, 0);
+  assert.equal(result.incomeAggregation.normalRateIncomeRupees, null);
+  assert.equal(result.incomeAggregation.specialRateIncomeRupees, null);
+  assert.equal(
+    result.incomeAggregation.computedIncomeBeforeDeductionsRupees,
+    null,
+  );
+  assert.ok(
+    result.incomeAggregation.issues.some(
+      (issue) =>
+        issue.code === "MISSING_HOUSE_PROPERTY_ASSESSMENT" &&
+        issue.incomeLineId === "property-income-special-rate",
+    ),
+  );
+
+  assert.equal(result.normalRateTaxableIncomeCandidateRupees, null);
+  assert.equal(result.slabEstimate, null);
+  assert.equal(result.calculationPerformed, false);
+
+  assert.equal(result.status, "requires_information");
+  assert.equal(result.finalTaxLiabilityCalculated, false);
+  assert.equal(result.finalTaxLiabilityRupees, null);
+});
+
+test("public engine forwards malformed house-property assessment links", () => {
+  const result = calculateIndiaTax({
+    period: {
+      kind: "tax_year",
+      act: "income_tax_act_2025",
+      taxYear: "2026-27",
+      financialYear: "2026-27",
+    },
+    taxpayer: {
+      entity: "individual",
+      residentialStatus: "resident",
+      taxRegime: "new",
+    },
+    income: [],
+    deductions: [],
+    payments: {
+      tdsRupees: 0,
+      tcsRupees: 0,
+      advanceTaxRupees: 0,
+      selfAssessmentTaxRupees: 0,
+    },
+    ruleSetId: "india-ty-2026-27-new-act",
+    housePropertyAssessments: {},
+  });
+
+  assert.equal(result.inputValidation.valid, true);
+  assert.equal(result.incomeAggregation.status, "invalid");
+  assert.ok(
+    result.incomeAggregation.issues.some(
+      (issue) => issue.code === "HOUSE_PROPERTY_LINKS_NOT_ARRAY",
+    ),
+  );
+  assert.equal(result.slabEstimate, null);
+  assert.equal(result.calculationPerformed, false);
 });

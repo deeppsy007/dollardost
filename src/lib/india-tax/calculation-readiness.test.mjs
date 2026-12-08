@@ -1,4 +1,4 @@
-﻿import test from "node:test";
+import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
@@ -244,9 +244,12 @@ test("presumptive eligibility is checked using explicit supplied inputs", () => 
   const assessment = result.presumptiveAssessments[0];
 
   assert.equal(assessment.status, "eligible");
-  assert.equal(assessment.eligibilityResult.status, "eligible");
+  assert.equal(assessment.assessmentResult.eligibilityStatus, "eligible");
+  assert.equal(assessment.assessmentResult.status, "requires_information");
+  assert.equal(assessment.calculationStatus, "requires_information");
   assert.equal(assessment.calculationPerformed, false);
-  assert.match(assessment.message, /not implemented/i);
+  assert.equal(assessment.presumptiveIncomeRupees, null);
+  assert.match(assessment.message, /explicit rate rule/i);
 
   assert.equal(result.calculationPerformed, false);
   assert.equal(result.taxLiabilityCalculated, false);

@@ -1,4 +1,4 @@
-﻿import type { IndiaTaxPeriod } from "./types";
+import type { IndiaTaxPeriod } from "./types";
 import { validateIndiaTaxPeriod } from "./period.ts";
 
 export type ProfessionId =
@@ -11,6 +11,7 @@ export type ProfessionId =
   | "interior_decoration"
   | "information_technology"
   | "company_secretary"
+  | "company_secretary_in_practice"
   | "other_notified_profession"
   | "film_artist"
   | "authorised_representative"
@@ -47,6 +48,8 @@ const OLD_ACT_CORE = new Set<ProfessionId>([
   "accountancy",
   "technical_consultancy",
   "interior_decoration",
+  "information_technology",
+  "company_secretary_in_practice",
 ]);
 
 const NEW_ACT_CORE = new Set<ProfessionId>([
@@ -71,6 +74,7 @@ const VALID_PROFESSIONS = new Set<string>([
   "interior_decoration",
   "information_technology",
   "company_secretary",
+  "company_secretary_in_practice",
   "other_notified_profession",
   "film_artist",
   "authorised_representative",
@@ -211,7 +215,11 @@ export function classifySpecifiedProfession(
       sourceUrl,
       checkedOn: CHECKED_ON,
       explanation:
-        "This profession appears in the statutory core list for the selected Act. This classification alone does not establish every other eligibility condition.",
+        professionId === "information_technology" && isOldAct
+          ? "Information technology is notified under Section 44AA(1) by CBDT Notification No. 385(E), dated 4 May 2001. This classification alone does not establish every other eligibility condition."
+          : professionId === "company_secretary_in_practice" && isOldAct
+            ? "Company secretary is notified under Section 44AA(1) by CBDT Notification No. S.O. 2675, dated 25 September 1992. This category is limited to an ICSI member in practice. This classification alone does not establish every other eligibility condition."
+            : "This profession appears in the statutory core list for the selected Act. This classification alone does not establish every other eligibility condition.",
     };
   }
 

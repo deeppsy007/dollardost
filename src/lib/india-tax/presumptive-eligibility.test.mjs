@@ -1,4 +1,4 @@
-﻿import test from "node:test";
+import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
@@ -223,6 +223,48 @@ test("rejects Section 58 profession receipts above the higher threshold", () => 
   assert.equal(result.status, "ineligible");
 });
 
+test("rejects LLP under new Section 58 specified-profession route", () => {
+  const result = checkPresumptiveEligibility({
+    period: newPeriod,
+    scheme: "new_section_58_profession",
+    taxpayerEntity: "llp",
+    residentialStatus: "resident",
+    activity: "specified_profession",
+    grossReceiptsRupees: 2000000,
+    isSpecifiedProfession: "yes",
+  });
+
+  assert.equal(result.status, "ineligible");
+});
+
+test("rejects non-resident under new Section 58 specified-profession route", () => {
+  const result = checkPresumptiveEligibility({
+    period: newPeriod,
+    scheme: "new_section_58_profession",
+    taxpayerEntity: "individual",
+    residentialStatus: "non_resident",
+    activity: "specified_profession",
+    grossReceiptsRupees: 2000000,
+    isSpecifiedProfession: "yes",
+  });
+
+  assert.equal(result.status, "ineligible");
+});
+
+test("rejects Section 58 profession higher threshold when cash receipts exceed five percent", () => {
+  const result = checkPresumptiveEligibility({
+    period: newPeriod,
+    scheme: "new_section_58_profession",
+    taxpayerEntity: "individual",
+    residentialStatus: "resident",
+    activity: "specified_profession",
+    grossReceiptsRupees: 6000000,
+    cashLikeReceiptsRupees: 300001,
+    isSpecifiedProfession: "yes",
+  });
+
+  assert.equal(result.status, "ineligible");
+});
 test("accepts Section 58 profession receipts within the higher threshold and cash limit", () => {
   const result = checkPresumptiveEligibility({
     period: newPeriod,

@@ -50,7 +50,7 @@ function presumptiveLine(overrides = {}) {
   });
 }
 
-test("aggregates ordinary income", () => {
+test("blocks ordinary income until a head-specific calculation exists", () => {
   const result = aggregateIndiaIncome({
     period,
     incomeLines: [
@@ -62,14 +62,63 @@ test("aggregates ordinary income", () => {
     ],
   });
 
-  assert.equal(result.status, "calculated");
-  assert.equal(result.calculationPerformed, true);
-  assert.equal(result.normalRateIncomeRupees, 125000);
-  assert.equal(result.specialRateIncomeRupees, 0);
-  assert.equal(result.exemptIncomeRupees, 0);
-  assert.equal(
-    result.computedIncomeBeforeDeductionsRupees,
-    125000
+  assert.equal(result.status, "requires_information");
+  assert.equal(result.calculationPerformed, false);
+  assert.equal(result.normalRateIncomeRupees, null);
+  assert.equal(result.specialRateIncomeRupees, null);
+  assert.equal(result.exemptIncomeRupees, null);
+  assert.equal(result.computedIncomeBeforeDeductionsRupees, null);
+  assert.ok(
+    result.issues.some((issue) => issue.code === "MISSING_HEAD_CALCULATION")
+  );
+});
+
+test("retains calculated subtotals while complete aggregation is blocked", () => {
+  const result = aggregateIndiaIncome({
+    period,
+    incomeLines: [
+      incomeLine({
+        id: "business-known",
+        description: "Calculated business income",
+        head: "business_profession",
+        grossAmountRupees: 75000,
+        businessMethod: "actual_accounts",
+        allowableExpensesRupees: 0,
+        treatment: "normal_rates",
+      }),
+      incomeLine({
+        id: "capital-gains-uncomputed",
+        description: "Capital gains requiring a head-specific calculation",
+        head: "capital_gains",
+        grossAmountRupees: 100000,
+        treatment: "special_rate",
+        specialRateId: "ay-2026-27-1961-111a",
+      }),
+    ],
+  });
+
+  assert.equal(result.status, "requires_information");
+  assert.equal(result.calculationPerformed, false);
+  assert.equal(result.incomeLineCount, 2);
+  assert.equal(result.calculatedLineCount, 1);
+
+  // Partial subtotals include only successfully calculated income lines.
+  assert.equal(result.calculatedNormalRateIncomeRupees, 75000);
+  assert.equal(result.calculatedSpecialRateIncomeRupees, 0);
+  assert.equal(result.calculatedExemptIncomeRupees, 0);
+
+  // Partial subtotals must never be exposed as complete income totals.
+  assert.equal(result.normalRateIncomeRupees, null);
+  assert.equal(result.specialRateIncomeRupees, null);
+  assert.equal(result.exemptIncomeRupees, null);
+  assert.equal(result.computedIncomeBeforeDeductionsRupees, null);
+
+  assert.ok(
+    result.issues.some(
+      (issue) =>
+        issue.code === "MISSING_HEAD_CALCULATION" &&
+        issue.incomeLineId === "capital-gains-uncomputed"
+    )
   );
 });
 
@@ -245,7 +294,7 @@ test("rejects mismatched presumptive receipts", () => {
   );
 });
 
-test("keeps special-rate income separate", () => {
+test("blocks special-rate income pending a verified head-specific calculation", () => {
   const result = aggregateIndiaIncome({
     period,
     incomeLines: [
@@ -263,16 +312,18 @@ test("keeps special-rate income separate", () => {
     ],
   });
 
-  assert.equal(result.status, "calculated");
-  assert.equal(result.normalRateIncomeRupees, 100000);
-  assert.equal(result.specialRateIncomeRupees, 50000);
-  assert.equal(
-    result.computedIncomeBeforeDeductionsRupees,
-    150000
+  assert.equal(result.status, "requires_information");
+  assert.equal(result.calculationPerformed, false);
+  assert.equal(result.normalRateIncomeRupees, null);
+  assert.equal(result.specialRateIncomeRupees, null);
+  assert.equal(result.exemptIncomeRupees, null);
+  assert.equal(result.computedIncomeBeforeDeductionsRupees, null);
+  assert.ok(
+    result.issues.some((issue) => issue.code === "MISSING_HEAD_CALCULATION")
   );
 });
 
-test("keeps exempt income separate and excludes it from computed income", () => {
+test("blocks exempt income pending verified head-specific classification", () => {
   const result = aggregateIndiaIncome({
     period,
     incomeLines: [
@@ -288,12 +339,14 @@ test("keeps exempt income separate and excludes it from computed income", () => 
     ],
   });
 
-  assert.equal(result.status, "calculated");
-  assert.equal(result.normalRateIncomeRupees, 100000);
-  assert.equal(result.exemptIncomeRupees, 50000);
-  assert.equal(
-    result.computedIncomeBeforeDeductionsRupees,
-    100000
+  assert.equal(result.status, "requires_information");
+  assert.equal(result.calculationPerformed, false);
+  assert.equal(result.normalRateIncomeRupees, null);
+  assert.equal(result.specialRateIncomeRupees, null);
+  assert.equal(result.exemptIncomeRupees, null);
+  assert.equal(result.computedIncomeBeforeDeductionsRupees, null);
+  assert.ok(
+    result.issues.some((issue) => issue.code === "MISSING_HEAD_CALCULATION")
   );
 });
 
@@ -434,4 +487,229 @@ test("empty income array produces zero income totals", () => {
 test("malformed input does not throw", () => {
   assert.doesNotThrow(() => aggregateIndiaIncome(null));
   assert.doesNotThrow(() => aggregateIndiaIncome({}));
+});
+
+test("house-property gross annual value cannot enter special-rate aggregation", () => {
+  const result = aggregateIndiaIncome({
+    period,
+    incomeLines: [
+      {
+        id: "property-income-special-rate",
+        description: "Residential property",
+        head: "house_property",
+        grossAmountRupees: 120000,
+        treatment: "special_rate",
+        specialRateId: "ay-2026-27-1961-111a",
+        housePropertyDetails: {
+          propertyId: "property-1",
+          propertyType: "residential",
+          address: "Example property address",
+          ownership: {
+            taxpayerSharePercent: 50,
+            coOwners: [
+              {
+                id: "co-owner-1",
+                name: "Example co-owner",
+                relationship: "Co-owner",
+                ownershipSharePercent: 50,
+              },
+            ],
+            ownershipFullyAllocated: true,
+          },
+          occupancyPeriods: [
+            {
+              id: "occupancy-1",
+              status: "let_out",
+              startDate: "2025-04-01",
+              endDate: "2026-03-31",
+            },
+          ],
+          rentalFacts: {
+            expectedAnnualRentRupees: 150000,
+            actualRentReceivedRupees: 120000,
+            actualRentReceivableRupees: 120000,
+            unrealisedRentRupees: 0,
+            arrearsRecoveredRupees: 0,
+            vacancyPeriods: [],
+          },
+          municipalTaxes: {
+            amountAssessedRupees: 10000,
+            amountPaidByOwnerRupees: 10000,
+            paymentReference: "municipal-receipt-1",
+          },
+          loans: [
+            {
+              id: "loan-1",
+              lenderName: "Example Bank",
+              loanReference: "loan-reference-1",
+              purpose: "acquisition",
+              interestPaidRupees: 30000,
+              interestAccruedRupees: 30000,
+              preConstructionInterestRupees: 0,
+              loanStartDate: "2024-01-01",
+              completionOrPossessionDate: "2025-01-01",
+              sourceReference: "interest-certificate-1",
+            },
+          ],
+          grossAnnualValue: {
+            amountRupees: 120000,
+            basis: "source_document",
+            sourceReference: "rental-statement-1",
+          },
+        },
+      },
+    ],
+  });
+
+  assert.equal(result.status, "requires_information");
+  assert.equal(result.calculationPerformed, false);
+  assert.equal(result.incomeLineCount, 1);
+  assert.equal(result.calculatedLineCount, 0);
+
+  assert.equal(result.normalRateIncomeRupees, null);
+  assert.equal(result.specialRateIncomeRupees, null);
+  assert.equal(result.computedIncomeBeforeDeductionsRupees, null);
+  assert.equal(result.taxableIncomeRupees, null);
+  assert.equal(result.taxLiabilityRupees, null);
+
+  assert.equal(result.lines[0].grossAmountRupees, 120000);
+  assert.equal(result.lines[0].computedIncomeRupees, null);
+
+  assert.ok(
+    result.issues.some(
+      (issue) =>
+        issue.code === "MISSING_HOUSE_PROPERTY_ASSESSMENT" &&
+        issue.incomeLineId === "property-income-special-rate",
+    ),
+  );
+});
+
+
+test("rejects house-property assessments with malformed rule source metadata", () => {
+  const ruleSetId = "india-ay-2026-27-old-act";
+  const ruleReference = {
+    ruleId: "house-property-rule-1",
+    ruleSetId,
+    act: period.act,
+    applicablePeriod: period,
+    verificationStatus: "verified",
+    sourceReferences: [
+      {
+        title: "",
+        authority: "Example authority",
+        url: "https://example.gov.in/rule",
+        checkedOn: "2026-11-27",
+      },
+    ],
+  };
+
+  const assessment = {
+    status: "calculated",
+    calculationPerformed: true,
+    incomeLineId: "property-income-1",
+    period,
+    act: period.act,
+    ruleSetId,
+    ruleVerificationStatus: "verified",
+    propertyCount: 1,
+    calculatedPropertyCount: 1,
+    appliedRuleReferences: [ruleReference],
+    computedHousePropertyIncomeRupees: 1000,
+    properties: [
+      {
+        propertyId: "property-1",
+        incomeLineId: "property-income-1",
+        status: "calculated",
+        computedPropertyIncomeRupees: 1000,
+        allocationToTaxpayerRupees: 1000,
+        appliedRuleReferences: [ruleReference],
+      },
+    ],
+  };
+
+  const result = aggregateIndiaIncome({
+    period,
+    ruleSetId,
+    incomeLines: [
+      incomeLine({
+        id: "property-income-1",
+        head: "house_property",
+        grossAmountRupees: 120000,
+        treatment: "normal_rates",
+          housePropertyDetails: {
+  propertyId: "property-1",
+  propertyType: "residential",
+  address: "Example property address",
+  ownership: {
+    taxpayerSharePercent: 50,
+    coOwners: [
+      {
+        id: "co-owner-1",
+        name: "Example co-owner",
+        relationship: "Co-owner",
+        ownershipSharePercent: 50,
+      },
+    ],
+    ownershipFullyAllocated: true,
+  },
+  occupancyPeriods: [
+    {
+      id: "occupancy-1",
+      status: "let_out",
+      startDate: "2025-04-01",
+      endDate: "2026-03-31",
+    },
+  ],
+  rentalFacts: {
+    expectedAnnualRentRupees: 150000,
+    actualRentReceivedRupees: 120000,
+    actualRentReceivableRupees: 120000,
+    unrealisedRentRupees: 0,
+    arrearsRecoveredRupees: 0,
+    vacancyPeriods: [],
+  },
+  municipalTaxes: {
+    amountAssessedRupees: 10000,
+    amountPaidByOwnerRupees: 10000,
+    paymentReference: "municipal-receipt-1",
+  },
+  loans: [
+    {
+      id: "loan-1",
+      lenderName: "Example Bank",
+      loanReference: "loan-reference-1",
+      purpose: "acquisition",
+      interestPaidRupees: 30000,
+      interestAccruedRupees: 30000,
+      preConstructionInterestRupees: 0,
+      loanStartDate: "2024-01-01",
+      completionOrPossessionDate: "2025-01-01",
+      sourceReference: "interest-certificate-1",
+    },
+  ],
+  grossAnnualValue: {
+    amountRupees: 120000,
+    basis: "source_document",
+    sourceReference: "rental-statement-1",
+  },
+},
+      }),
+    ],
+    housePropertyAssessments: [
+      {
+        incomeLineId: "property-income-1",
+        result: assessment,
+      },
+    ],
+  });
+
+  assert.notEqual(result.status, "calculated");
+  assert.equal(result.calculationPerformed, false);
+  assert.ok(
+    result.issues.some(
+      (issue) =>
+        issue.code === "HOUSE_PROPERTY_RULE_SOURCE_INVALID" &&
+        issue.incomeLineId === "property-income-1",
+    ),
+  );
 });

@@ -1,0 +1,858 @@
+---
+const title = "India Section 44ADA Assessment | DollarDost";
+const description = "Review Section 44ADA presumptive-profession eligibility, profession classification and lower-profit, books and audit considerations for Indian taxpayers. No unverified presumptive rate is applied.";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://dollardost.pages.dev/india/44ada-calculator/" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content="https://dollardost.pages.dev/india/44ada-calculator/" />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0f172a" />
+    <style>
+      :root {
+        --primary: #0f172a;
+        --accent: #16a34a;
+        --accent-dark: #15803d;
+        --text: #172033;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --background: #f8fafc;
+        --white: #fff;
+        --warning-bg: #fff7ed;
+        --warning-border: #fed7aa;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        color: var(--text);
+        background: var(--background);
+        font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        line-height: 1.6;
+      }
+      a { color: var(--accent-dark); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      .container { width: min(1120px, calc(100% - 32px)); margin: auto; }
+      header { background: var(--white); border-bottom: 1px solid var(--border); }
+      .header-inner {
+        min-height: 68px; display: flex; align-items: center;
+        justify-content: space-between; gap: 20px;
+      }
+      .logo { color: var(--primary); font-size: 23px; font-weight: 850; letter-spacing: -1px; }
+      .logo span { color: var(--accent); }
+      nav { display: flex; gap: 22px; font-size: 14px; font-weight: 650; }
+      nav a { color: var(--text); }
+      .hero { padding: 48px 0 28px; text-align: center; }
+      .eyebrow {
+        display: inline-block; padding: 6px 13px; border-radius: 999px;
+        background: #dcfce7; color: var(--accent-dark);
+        font-size: 12px; font-weight: 800; letter-spacing: .06em;
+      }
+      h1 {
+        max-width: 850px; margin: 15px auto 12px;
+        font-size: clamp(32px, 5vw, 49px); line-height: 1.12; letter-spacing: -1.7px;
+      }
+      .hero p { max-width: 760px; margin: auto; color: var(--muted); font-size: 17px; }
+      .trust-note {
+        max-width: 900px; margin: 22px auto 0; padding: 13px 16px;
+        border: 1px solid var(--warning-border); border-radius: 12px;
+        background: var(--warning-bg); color: #7c2d12; font-size: 13px; text-align: left;
+      }
+      main { padding-bottom: 60px; }
+      .panel {
+        background: var(--white); border: 1px solid var(--border);
+        border-radius: 18px; padding: 24px; margin: 18px auto;
+        box-shadow: 0 8px 28px rgba(15, 23, 42, .045);
+      }
+      .panel h2 { margin: 0 0 6px; font-size: 23px; letter-spacing: -.5px; }
+      .sub { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+      .source-card {
+        border: 1px solid var(--border); border-radius: 14px;
+        padding: 20px; margin: 16px 0; background: #fff;
+      }
+      /* Visually separate the supporting details within each income source. */
+      .source-card .platform-fees,
+      .source-card .route-fields,
+      .source-card .source-country {
+        margin-top: 18px;
+        padding: 16px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: #f8fafc;
+      }
+
+      .source-card .platform-fees .section-title,
+      .source-card .route-fields .section-title,
+      .source-card .source-country .section-title {
+        margin-top: 0;
+        font-size: 15px;
+      }
+
+      .source-card .source-country + .source-country {
+        margin-top: 12px;
+      }
+      .source-card .source-details > summary {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 800;
+        list-style-position: outside;
+      }
+
+      .source-card .source-details > summary::marker {
+        color: var(--accent);
+      }
+
+      .source-card .source-details[open] > summary {
+        margin-bottom: 16px;
+      }
+
+      .source-card .source-details > summary:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 4px;
+        border-radius: 4px;
+      }
+      .source-heading {
+        display: flex; justify-content: space-between; align-items: center;
+        gap: 12px; margin-bottom: 16px;
+      }
+      .source-heading h3 { margin: 0; font-size: 18px; }
+      .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+      .field { min-width: 0; }
+      .field.full { grid-column: 1 / -1; }
+      label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; }
+      input, select {
+        width: 100%; min-height: 44px; padding: 10px 12px;
+        border: 1px solid #cbd5e1; border-radius: 9px;
+        background: #fff; color: var(--text); font: inherit; font-size: 14px;
+      }
+      input:focus, select:focus { outline: 2px solid #86efac; border-color: var(--accent); }
+      input::placeholder { color: #94a3b8; }
+      .hint { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+      .warning {
+        padding: 11px 13px; margin: 13px 0; border-radius: 10px;
+        border: 1px solid var(--warning-border); background: var(--warning-bg);
+        color: #7c2d12; font-size: 13px;
+      }
+      .info {
+        padding: 11px 13px; margin: 13px 0; border-radius: 10px;
+        border: 1px solid #bfdbfe; background: #eff6ff; color: #1e40af;
+        font-size: 13px;
+      }
+      .section-title { margin: 23px 0 12px; font-size: 16px; font-weight: 800; }
+      .check-row { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0; }
+      .check-row input { width: 18px; min-height: 18px; margin-top: 3px; }
+      .check-row label { margin: 0; font-weight: 550; }
+      .button-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+      button {
+        min-height: 44px; padding: 10px 17px; border: 0; border-radius: 9px;
+        background: var(--accent); color: #fff; font: inherit; font-weight: 750;
+        cursor: pointer;
+      }
+      button:hover { background: var(--accent-dark); }
+      button.secondary { background: #e2e8f0; color: var(--text); }
+      button.secondary:hover { background: #cbd5e1; }
+      button.remove { min-height: 34px; padding: 6px 10px; background: #fee2e2; color: #991b1b; font-size: 12px; }
+      button:disabled { cursor: not-allowed; opacity: .55; }
+      .primary-button { width: 100%; min-height: 52px; font-size: 16px; margin-top: 18px; }
+      .error {
+        display: none; padding: 13px; margin: 15px 0; border-radius: 10px;
+        border: 1px solid #fecaca; background: #fef2f2; color: #991b1b;
+      }
+      .field-validation-error {
+        margin: 6px 0 0;
+        color: #991b1b;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      #results { display: none; }
+      .result-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+      .metric { padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+      .metric span { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
+      .metric strong { display: block; margin-top: 5px; font-size: clamp(18px, 3vw, 25px); overflow-wrap: anywhere; }
+      .metric.highlight { border-color: #86efac; background: #f0fdf4; }
+      .result-list { padding-left: 20px; }
+      .result-list li { margin: 7px 0; }
+      .result-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      .result-table th, .result-table td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+      .result-table th { color: var(--muted); }
+      .disabled-features { color: var(--muted); font-size: 13px; }
+            .content-section {
+        max-width: 900px;
+        margin: 30px auto;
+        padding: 28px 30px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, 0.04);
+      }
+
+      .content-section h2 {
+        margin: 0 0 18px;
+        padding-bottom: 14px;
+        border-bottom: 2px solid #e2e8f0;
+        color: #0f172a;
+        font-size: 25px;
+        line-height: 1.3;
+      }
+
+      .content-section h3 {
+        margin: 26px 0 12px;
+        color: #1e293b;
+        font-size: 19px;
+        line-height: 1.4;
+      }
+
+      .content-section p,
+      .content-section li {
+        color: #475569;
+        line-height: 1.75;
+      }
+
+      .content-section ul {
+        padding-left: 22px;
+      }
+
+      .content-section li {
+        margin: 7px 0;
+      }
+
+      .content-section .table-wrap {
+        overflow-x: auto;
+        margin: 18px 0 26px;
+        border: 1px solid #dbe3ed;
+        border-radius: 12px;
+        background: #ffffff;
+      }
+
+      .content-section table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .content-section th,
+      .content-section td {
+        padding: 14px 16px;
+        border: 1px solid #e2e8f0;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      .content-section th {
+        background: #eff6ff;
+        color: #1e3a8a;
+        font-weight: 700;
+      }
+
+      .content-section tbody tr:nth-child(even) {
+        background: #f8fafc;
+      }
+
+      .content-section tbody tr:hover {
+        background: #f1f5f9;
+      }
+
+      .content-section details {
+        margin: 10px 0;
+        padding: 16px 18px;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: #f8fafc;
+      }
+
+      .content-section summary {
+        cursor: pointer;
+        color: #1e40af;
+        font-weight: 650;
+        line-height: 1.6;
+      }
+
+      .content-section details[open] {
+        background: #ffffff;
+        border-color: #bfdbfe;
+      }
+
+      .content-section details p {
+              .direct-answer {
+        margin: 28px 0;
+        padding: 22px 24px;
+        border: 1px solid #bfdbfe;
+        border-left: 5px solid #2563eb;
+        border-radius: 12px;
+        background: #eff6ff;
+      }
+
+      .direct-answer h3 {
+        margin: 0 0 12px;
+        color: #1e3a8a;
+        font-size: 19px;
+      }
+
+      .direct-answer p,
+      .direct-answer li {
+        color: #334155;
+      }
+
+      .direct-answer p:last-child {
+        margin-bottom: 0;
+      }
+
+      .direct-answer ol {
+        padding-left: 22px;
+      }
+
+      .direct-answer li {
+        margin: 7px 0;
+        line-height: 1.7;
+      }
+
+      @media (max-width: 700px) {
+        .direct-answer {
+          padding: 18px 16px;
+        }
+      }
+        margin: 12px 0 0;
+      }
+
+      @media (max-width: 700px) {
+        .content-section {
+          padding: 21px 17px;
+          margin: 22px auto;
+          border-radius: 14px;
+        }
+
+        .content-section h2 {
+          font-size: 22px;
+        }
+
+        .content-section th,
+        .content-section td {
+          padding: 11px 12px;
+          min-width: 130px;
+        }
+      }
+      footer { padding: 28px 0; background: var(--primary); color: #cbd5e1; font-size: 13px; }
+      footer a { color: #bbf7d0; }
+      [hidden] { display: none !important; }
+
+      @media (max-width: 700px) {
+        .header-inner { align-items: flex-start; flex-direction: column; padding: 13px 0; }
+        nav { flex-wrap: wrap; gap: 12px 17px; }
+        .hero { padding-top: 34px; }
+        .panel { padding: 17px; }
+        .source-card { padding: 14px; }
+        .form-grid, .result-grid { grid-template-columns: 1fr; }
+        .result-table { display: block; overflow-x: auto; white-space: nowrap; }
+      }
+    /* India Creator Stack workspace switcher */
+.workspace-switcher {
+  margin-top: 24px;
+}
+
+.workspace-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+
+.workspace-tabs .workspace-tab {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  margin-top: 0;
+  padding: 9px 10px;
+  font-size: 14px;
+  line-height: 1.25;
+  white-space: normal;
+}
+
+@media (max-width: 700px) {
+  .workspace-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .workspace-tabs .workspace-tab {
+    min-height: 40px;
+    padding: 8px 4px;
+    font-size: 12px;
+    line-height: 1.2;
+  }
+}
+</style>
+  </head>
+  <body>
+    <header>
+      <div class="container header-inner">
+        <a class="logo" href="/">Dollar<span>Dost</span></a>
+        <nav aria-label="Main navigation">
+          <a href="/">Home</a>
+          <a href="/#tools">Tools</a>
+          <a href="/#about">About</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container">
+      <section class="hero">
+        <span class="eyebrow">INDIA TAX WORKSPACE</span>
+        <h1>Section 44ADA Assessment</h1>
+        <p>Review presumptive-profession eligibility, profession classification and lower-profit, books and audit considerations.</p>
+        <p class="trust-note">Eligibility and configured thresholds require legal verification. A presumptive-income amount is not calculated unless a matching verified statutory rate rule and authoritative source are available. This is not a final tax-liability calculation.</p>
+      </section>
+      <section id="india-44ada-readiness" class="panel">
+        <h2>44ADA Assessment</h2>
+        <p class="sub">Assess the available eligibility conditions for presumptive professional income. This assessment does not determine final tax liability.</p>
+
+        <div class="warning">
+          Eligibility and profession classification are assessed through the existing period-aware engine. A presumptive-income amount is not calculated unless a matching, verified statutory rate rule and source are available. No rate is assumed here.
+        </div>
+
+        <form id="india-44ada-form" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="india-44ada-period">Tax period and legislation</label>
+              <select id="india-44ada-period" required>
+                <option value="assessment_year">AY 2026-27 - Income-tax Act, 1961</option>
+                <option value="tax_year">TY 2026-27 - Income-tax Act, 2025</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="india-44ada-entity">Taxpayer entity</label>
+              <select id="india-44ada-entity" required>
+                <option value="individual">Individual</option>
+                <option value="firm">Partnership firm (not LLP)</option>
+                <option value="llp" disabled>LLP - not eligible under this scheme</option>
+                <option value="company" disabled>Company - not eligible under this scheme</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="india-44ada-residence">Residential status</label>
+              <select id="india-44ada-residence" required>
+                <option value="resident">Resident</option>
+                <option value="resident_not_ordinarily_resident">Resident but not ordinarily resident</option>
+                <option value="non_resident">Non-resident</option>
+                <option value="undetermined">Not yet determined</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="india-44ada-profession">Profession or activity classification</label>
+              <select id="india-44ada-profession" required>
+                <option value="">Select a classification</option>
+                <option value="legal">Legal</option>
+                <option value="medical">Medical</option>
+                <option value="engineering">Engineering</option>
+                <option value="architectural">Architectural</option>
+                <option value="accountancy">Accountancy</option>
+                <option value="technical_consultancy">Technical consultancy</option>
+                <option value="interior_decoration">Interior decoration</option>
+                <option value="information_technology">Information technology</option>
+                <option value="company_secretary">Company secretary</option>
+                <option value="other_notified_profession">Other notified profession</option>
+                <option value="film_artist">Film artist</option>
+                <option value="authorised_representative">Authorised representative</option>
+                <option value="creator">Creator</option>
+                <option value="freelance_creator">Freelance creator</option>
+                <option value="general_consultant">General consultant</option>
+                <option value="other">Other</option>
+                <option value="unknown">Unknown / not classified</option>
+              </select>
+              <p class="hint">Creator and freelance-creator classifications are not automatically treated as specified professions. The catalogue may require notification or activity review.</p>
+            </div>
+
+            <div class="field">
+              <label for="india-44ada-gross">Gross professional receipts (INR)</label>
+              <input id="india-44ada-gross" type="number" min="0" step="0.01" required>
+            </div>
+
+            <div class="field">
+              <label for="india-44ada-cash-like">Cash-like receipts (INR), if applicable</label>
+              <input id="india-44ada-cash-like" type="number" min="0" step="0.01">
+              <p class="hint">Do not enter zero unless that is the actual amount. This information may be required when receipts exceed the standard threshold.</p>
+            </div>
+
+            <div class="field">
+              <label for="india-44ada-regime">Tax regime for threshold assessment</label>
+              <select id="india-44ada-regime" required>
+                <option value="undetermined">Not yet determined</option>
+                <option value="old">Old regime</option>
+                <option value="new">New regime</option>
+              </select>
+              <p class="hint">Used only for the lower-profit threshold assessment. Confirm the applicable regime for this period.</p>
+            </div>
+
+            <div class="field">
+              <label for="india-44ada-age">Age during the tax period (years)</label>
+              <input id="india-44ada-age" type="number" min="0" max="120" step="1" placeholder="Enter age where applicable">
+              <p class="hint">Used to resolve age-based old-regime thresholds where applicable. Leave blank if not applicable.</p>
+            </div>
+
+            <div class="field">
+              <label for="india-44ada-total-income">Total income for the tax period (INR)</label>
+              <input id="india-44ada-total-income" type="number" min="0" step="0.01" placeholder="Enter total income when required">
+              <p class="hint">Needed when actual professional profit is below the configured 50% benchmark. Do not substitute gross receipts for total income.</p>
+            </div>
+
+            <div class="field">
+              <label for="india-44ada-actual-profit">Actual professional profit claimed (INR)</label>
+              <input id="india-44ada-actual-profit" type="number" min="0" step="0.01">
+              <p class="hint">Optional for eligibility review. Required for a presumptive-income calculation if the applicable statutory rate rule is verified. Must not exceed gross professional receipts.</p>
+            </div>
+          </div>
+
+          <div id="india-44ada-error" class="error" role="alert"></div>
+          <button type="submit" class="primary-button">Assess 44ADA eligibility</button>
+        </form>
+
+        <section id="india-44ada-result" class="source-card" hidden aria-live="polite">
+          <h3>Eligibility assessment</h3>
+          <p id="india-44ada-status"></p>
+          <h4>Assessment findings</h4>
+          <div id="india-44ada-reasons"></div>
+          <p class="warning">Presumptive professional income is calculated only when eligibility is established and a matching verified statutory rate rule is available. This workspace does not calculate taxable income, tax payable, rebate, surcharge or cess.</p>
+          <p class="hint">A presumptive-income calculation requires a matching verified rate rule and authoritative source. No unverified rate has been applied.</p>
+        </section>
+      </section>
+    </main>
+    <footer>
+      <div class="container">
+        DollarDost | Creator income tools |
+        <a href="/">Back to DollarDost</a>
+      </div>
+    </footer>
+    <script>
+      import { assessPresumptiveIncome } from "../../../lib/india-tax/presumptive-assessment.ts";
+      import { assessPresumptiveLowerProfit } from "../../../lib/india-tax/presumptive-lower-profit.ts";
+
+// Independent 44ADA eligibility assessment using the existing engine.
+      const presumptiveAssessmentForm =
+        document.querySelector<HTMLFormElement>("#india-44ada-form")!;
+      const presumptiveAssessmentError =
+        document.querySelector<HTMLDivElement>("#india-44ada-error")!;
+      const presumptiveAssessmentResult =
+        document.querySelector<HTMLElement>("#india-44ada-result")!;
+      const presumptiveAssessmentStatus =
+        document.querySelector<HTMLElement>("#india-44ada-status")!;
+      const presumptiveAssessmentReasons =
+        document.querySelector<HTMLDivElement>("#india-44ada-reasons")!;
+
+      presumptiveAssessmentForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        presumptiveAssessmentError.style.display = "none";
+        presumptiveAssessmentError.textContent = "";
+        presumptiveAssessmentResult.hidden = true;
+
+        try {
+          const periodChoice =
+            presumptiveAssessmentForm.querySelector<HTMLSelectElement>("#india-44ada-period")!.value;
+
+          const period = periodChoice === "assessment_year"
+            ? {
+                kind: "assessment_year" as const,
+                act: "income_tax_act_1961" as const,
+                assessmentYear: "2026-27",
+                previousYear: "2025-26",
+              }
+            : {
+                kind: "tax_year" as const,
+                act: "income_tax_act_2025" as const,
+                taxYear: "2026-27",
+                financialYear: "2026-27",
+              };
+
+          const scheme = periodChoice === "assessment_year"
+            ? "old_44ada"
+            : "new_section_58_profession";
+
+          const taxpayerEntity =
+            presumptiveAssessmentForm.querySelector<HTMLSelectElement>("#india-44ada-entity")!.value;
+          const residentialStatus =
+            presumptiveAssessmentForm.querySelector<HTMLSelectElement>("#india-44ada-residence")!.value;
+          const professionId =
+            presumptiveAssessmentForm.querySelector<HTMLSelectElement>("#india-44ada-profession")!.value;
+          const grossRaw =
+            presumptiveAssessmentForm.querySelector<HTMLInputElement>("#india-44ada-gross")!.value.trim();
+          const cashLikeRaw =
+            presumptiveAssessmentForm.querySelector<HTMLInputElement>("#india-44ada-cash-like")!.value.trim();
+          const actualProfitRaw =
+            presumptiveAssessmentForm.querySelector<HTMLInputElement>("#india-44ada-actual-profit")!.value.trim();
+
+          if (!professionId) {
+            throw new Error("Select a profession or activity classification.");
+          }
+
+          if (grossRaw === "") {
+            throw new Error("Enter gross professional receipts in INR.");
+          }
+
+          const grossReceiptsRupees = Number(grossRaw);
+          if (!Number.isFinite(grossReceiptsRupees) || grossReceiptsRupees < 0) {
+            throw new Error("Gross professional receipts must be a non-negative INR amount.");
+          }
+
+          const eligibilityInput: Record<string, unknown> = {
+            period,
+            scheme,
+            taxpayerEntity,
+            residentialStatus,
+            activity: "specified_profession",
+            professionId,
+            grossReceiptsRupees,
+          };
+
+          if (cashLikeRaw !== "") {
+            const cashLikeReceiptsRupees = Number(cashLikeRaw);
+            if (!Number.isFinite(cashLikeReceiptsRupees) || cashLikeReceiptsRupees < 0) {
+              throw new Error("Cash-like receipts must be a non-negative INR amount.");
+            }
+            if (cashLikeReceiptsRupees > grossReceiptsRupees) {
+              throw new Error("Cash-like receipts cannot exceed gross professional receipts.");
+            }
+            eligibilityInput.cashLikeReceiptsRupees = cashLikeReceiptsRupees;
+          }
+
+          let actualProfitRupees: number | undefined;
+
+          if (actualProfitRaw !== "") {
+            actualProfitRupees = Number(actualProfitRaw);
+
+            if (!Number.isFinite(actualProfitRupees) || actualProfitRupees < 0) {
+              throw new Error("Actual professional profit must be a non-negative INR amount.");
+            }
+
+            if (actualProfitRupees > grossReceiptsRupees) {
+              throw new Error("Actual professional profit cannot exceed gross professional receipts.");
+            }
+          }
+
+                    const assessment = assessPresumptiveIncome(
+            eligibilityInput,
+            actualProfitRupees
+          );
+
+          const taxRegime =
+            presumptiveAssessmentForm.querySelector<HTMLSelectElement>("#india-44ada-regime")!.value;
+          const ageRaw =
+            presumptiveAssessmentForm.querySelector<HTMLInputElement>("#india-44ada-age")!.value.trim();
+          const totalIncomeRaw =
+            presumptiveAssessmentForm.querySelector<HTMLInputElement>("#india-44ada-total-income")!.value.trim();
+
+          const lowerProfitEligibilityStatus =
+            assessment.eligibilityStatus === "eligible"
+              ? "eligible"
+              : assessment.eligibilityStatus === "ineligible"
+                ? "ineligible"
+                : "requires_review";
+
+          const lowerProfitInput: Record<string, unknown> = {
+            period,
+            taxpayerEntity,
+            residentialStatus,
+            taxRegime,
+            grossReceiptsRupees,
+            eligibilityStatus: lowerProfitEligibilityStatus,
+            professionId,
+          };
+
+          if (actualProfitRupees !== undefined) {
+            lowerProfitInput.actualProfitRupees = actualProfitRupees;
+          }
+
+          if (ageRaw !== "") {
+            const ageDuringPeriod = Number(ageRaw);
+            if (!Number.isInteger(ageDuringPeriod) || ageDuringPeriod < 0 || ageDuringPeriod > 120) {
+              throw new Error("Age must be a whole number between 0 and 120.");
+            }
+            lowerProfitInput.ageDuringPeriod = ageDuringPeriod;
+          }
+
+          if (totalIncomeRaw !== "") {
+            const totalIncomeRupees = Number(totalIncomeRaw);
+            if (!Number.isFinite(totalIncomeRupees) || totalIncomeRupees < 0) {
+              throw new Error("Total income must be a non-negative INR amount.");
+            }
+            lowerProfitInput.totalIncomeRupees = totalIncomeRupees;
+          }
+
+          const lowerProfitAssessment = assessPresumptiveLowerProfit(
+            lowerProfitInput as Parameters<typeof assessPresumptiveLowerProfit>[0]
+          );
+
+          presumptiveAssessmentStatus.textContent =
+            `Eligibility status: ${String(assessment.eligibilityStatus).replaceAll("_", " ")}. Calculation status: ${String(assessment.status).replaceAll("_", " ")}`;
+
+                    presumptiveAssessmentReasons.replaceChildren();
+
+          const lowerProfitHeading = document.createElement("h4");
+          lowerProfitHeading.textContent = "Lower-profit, books and audit assessment";
+          presumptiveAssessmentReasons.append(lowerProfitHeading);
+
+          const lowerProfitSummary = document.createElement("p");
+          lowerProfitSummary.textContent =
+            `Lower-profit status: ${lowerProfitAssessment.status.replaceAll("_", " ")}. ` +
+            `Condition: ${lowerProfitAssessment.lowerProfitCondition}.`;
+          presumptiveAssessmentReasons.append(lowerProfitSummary);
+
+          const lowerProfitDetails = [
+            `Books status: ${lowerProfitAssessment.booksStatus.replaceAll("_", " ")}.`,
+            `Audit status: ${lowerProfitAssessment.auditStatus.replaceAll("_", " ")}.`,
+            `Threshold: ${lowerProfitAssessment.thresholdRupees == null
+              ? "Not resolved"
+              : new Intl.NumberFormat("en-IN", {
+                  style: "currency",
+                  currency: "INR",
+                  maximumFractionDigits: 0,
+                }).format(lowerProfitAssessment.thresholdRupees)}.`,
+            `Total income exceeds threshold: ${
+              lowerProfitAssessment.totalIncomeExceedsThreshold == null
+                ? "Not determined"
+                : lowerProfitAssessment.totalIncomeExceedsThreshold ? "Yes" : "No"
+            }.`,
+            `Provision: ${lowerProfitAssessment.source.provision}.`,
+            `Threshold basis: ${lowerProfitAssessment.source.thresholdBasis}.`,
+          ];
+
+          const lowerProfitList = document.createElement("ul");
+          lowerProfitList.className = "result-list";
+
+          for (const detail of lowerProfitDetails) {
+            const item = document.createElement("li");
+            item.textContent = detail;
+            lowerProfitList.append(item);
+          }
+
+          for (const reason of lowerProfitAssessment.reasons) {
+            const item = document.createElement("li");
+            item.textContent = reason;
+            lowerProfitList.append(item);
+          }
+
+          presumptiveAssessmentReasons.append(lowerProfitList);
+
+          const lowerProfitCaveat = document.createElement("p");
+          lowerProfitCaveat.className = "warning";
+          lowerProfitCaveat.textContent =
+            "This lower-profit, books and audit assessment is provisional. Its configured 50% benchmark and thresholds have not been legally verified. Confirm the applicable legislation, notifications, taxpayer facts and statutory conditions before relying on the result. Books obligations are assessed independently of the audit trigger.";
+          presumptiveAssessmentReasons.append(lowerProfitCaveat);
+
+          const reasons = [
+            ...(Array.isArray(assessment.eligibilityReasons)
+              ? assessment.eligibilityReasons
+              : []),
+            ...(Array.isArray(assessment.issues)
+              ? assessment.issues
+              : []),
+          ];
+
+          if (assessment.status === "requires_review") {
+            reasons.push(
+              "No presumptive-income amount is available until a matching verified statutory rate rule is registered for this tax period."
+            );
+          }
+
+          if (reasons.length === 0) {
+            reasons.push("The engine did not return additional assessment findings.");
+          }
+
+          const list = document.createElement("ul");
+          list.className = "result-list";
+
+          reasons.forEach((reason: unknown) => {
+            const item = document.createElement("li");
+            item.textContent = String(reason);
+            list.append(item);
+          });
+
+          presumptiveAssessmentReasons.append(list);
+
+          if (
+            assessment.calculationPerformed &&
+            assessment.presumptiveIncomeRupees !== null
+          ) {
+            const currency = new Intl.NumberFormat("en-IN", {
+              style: "currency",
+              currency: "INR",
+              maximumFractionDigits: 0,
+            });
+
+            const amount = document.createElement("p");
+            amount.textContent =
+              `Presumptive professional income: ${currency.format(assessment.presumptiveIncomeRupees)}`;
+            presumptiveAssessmentReasons.append(amount);
+          }
+
+          if (Array.isArray(assessment.breakdown) && assessment.breakdown.length > 0) {
+            const breakdownHeading = document.createElement("h4");
+            breakdownHeading.textContent = "Calculation breakdown";
+            presumptiveAssessmentReasons.append(breakdownHeading);
+
+            const breakdownList = document.createElement("ul");
+            breakdownList.className = "result-list";
+
+            assessment.breakdown.forEach((entry) => {
+              const item = document.createElement("li");
+              item.textContent =
+                `${entry.label}: ${new Intl.NumberFormat("en-IN", {
+                  style: "currency",
+                  currency: "INR",
+                  maximumFractionDigits: 0,
+                }).format(entry.amountRupees)}`;
+              breakdownList.append(item);
+            });
+
+            presumptiveAssessmentReasons.append(breakdownList);
+          }
+
+          if (assessment.source) {
+            const sourceHeading = document.createElement("h4");
+            sourceHeading.textContent = "Statutory rule source";
+            presumptiveAssessmentReasons.append(sourceHeading);
+
+            const sourceDetails = document.createElement("p");
+            sourceDetails.textContent =
+              `${assessment.source.title} - ${assessment.source.authority}`;
+            presumptiveAssessmentReasons.append(sourceDetails);
+
+            if (assessment.source.provision) {
+              const provision = document.createElement("p");
+              provision.textContent = `Provision: ${assessment.source.provision}`;
+              presumptiveAssessmentReasons.append(provision);
+            }
+
+            const sourceLink = document.createElement("a");
+            sourceLink.href = assessment.source.url;
+            sourceLink.target = "_blank";
+            sourceLink.rel = "noopener noreferrer";
+            sourceLink.textContent = "View statutory source";
+            presumptiveAssessmentReasons.append(sourceLink);
+          }
+
+          presumptiveAssessmentResult.hidden = false;
+        } catch (error) {
+          presumptiveAssessmentError.textContent =
+            error instanceof Error ? error.message : "The 44ADA eligibility assessment could not be completed.";
+          presumptiveAssessmentError.style.display = "block";
+        }
+      });
+
+    </script>
+  </body>
+</html>

@@ -60,20 +60,20 @@ export interface SpecialRateCapitalGainResult {
   status: SpecialRateCapitalGainStatus;
   periodValid: boolean;
   section196: {
-    ratePercent: 20;
-    qualifyingGainRupees: number;
-    taxableGainRupees: number;
-    estimatedTaxRupees: number;
+    ratePercent: number | null;
+    qualifyingGainRupees: number | null;
+    taxableGainRupees: number | null;
+    estimatedTaxRupees: number | null;
   };
   section198: {
-    ratePercent: 12.5;
-    thresholdRupees: 125000;
-    qualifyingAggregateGainRupees: number;
-    thresholdAppliedRupees: number;
-    taxableAggregateGainRupees: number;
-    estimatedTaxRupees: number;
+    ratePercent: number | null;
+    thresholdRupees: number | null;
+    qualifyingAggregateGainRupees: number | null;
+    thresholdAppliedRupees: number | null;
+    taxableAggregateGainRupees: number | null;
+    estimatedTaxRupees: number | null;
   };
-  totalEstimatedSpecialRateTaxRupees: number;
+  totalEstimatedSpecialRateTaxRupees: number | null;
   lines: SpecialRateCapitalGainLineResult[];
   warnings: string[];
   finalTaxLiabilityCalculated: false;
@@ -222,20 +222,20 @@ function emptyResult(
     status,
     periodValid,
     section196: {
-      ratePercent: 20,
-      qualifyingGainRupees: 0,
-      taxableGainRupees: 0,
-      estimatedTaxRupees: 0,
+      ratePercent: null,
+      qualifyingGainRupees: null,
+      taxableGainRupees: null,
+      estimatedTaxRupees: null,
     },
     section198: {
-      ratePercent: 12.5,
-      thresholdRupees: SECTION_198_THRESHOLD,
-      qualifyingAggregateGainRupees: 0,
-      thresholdAppliedRupees: 0,
-      taxableAggregateGainRupees: 0,
-      estimatedTaxRupees: 0,
+      ratePercent: null,
+      thresholdRupees: null,
+      qualifyingAggregateGainRupees: null,
+      thresholdAppliedRupees: null,
+      taxableAggregateGainRupees: null,
+      estimatedTaxRupees: null,
     },
-    totalEstimatedSpecialRateTaxRupees: 0,
+    totalEstimatedSpecialRateTaxRupees: null,
     lines,
     warnings,
     finalTaxLiabilityCalculated: false,
@@ -247,7 +247,7 @@ export function calculateSpecialRateCapitalGains(
   input: SpecialRateCapitalGainInput
 ): SpecialRateCapitalGainResult {
   const warnings = [
-    "This is a provisional special-rate calculation, not final tax liability.",
+    "Special-rate tax amounts are withheld pending legal rule verification; this is not a final tax liability.",
     "Rebate, surcharge, cess, tax credits, balance payable, and other special provisions are not calculated.",
     "Basic-exemption adjustments are not calculated or inferred.",
     "Legal rule verification remains pending.",
@@ -359,6 +359,28 @@ export function calculateSpecialRateCapitalGains(
     return result;
   }
 
+  const requiresInformation = assessed.some(
+    (line) => line.status === "requires_information"
+  );
+
+  const rulesVerified =
+    section196Rule.verificationStatus === "verified" &&
+    section198Rule.verificationStatus === "verified";
+
+  if (!rulesVerified || requiresInformation) {
+    return emptyResult(
+      requiresInformation ? "requires_information" : "needs_review",
+      true,
+      [
+        ...warnings,
+        ...(!rulesVerified
+          ? ["Special-rate amounts are withheld because the required catalogue rules are not verified."]
+          : []),
+      ],
+      assessed
+    );
+  }
+
   let section196Qualifying = 0;
   let section198Qualifying = 0;
 
@@ -388,7 +410,15 @@ export function calculateSpecialRateCapitalGains(
 
   const section196Tax = roundRupees(
     assessed
-      .filter((line) => line.status === "qualifying" && line.provision === "section_196")
+      .filter(
+        (
+          line,
+        ): line is typeof line & { estimatedTaxRupees: number } =>
+          line.status === "qualifying" &&
+          line.provision === "section_196" &&
+          typeof line.estimatedTaxRupees === "number" &&
+          Number.isFinite(line.estimatedTaxRupees)
+      )
       .reduce((sum, line) => sum + line.estimatedTaxRupees, 0)
   );
 
@@ -396,9 +426,6 @@ export function calculateSpecialRateCapitalGains(
     Math.max(0, section198Qualifying - SECTION_198_THRESHOLD) * 0.125
   );
 
-  const requiresInformation = assessed.some(
-    (line) => line.status === "requires_information"
-  );
 
   return {
     status: requiresInformation ? "requires_information" : "needs_review",

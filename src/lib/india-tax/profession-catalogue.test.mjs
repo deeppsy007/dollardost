@@ -1,4 +1,4 @@
-﻿import test from "node:test";
+import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
@@ -33,10 +33,35 @@ test("recognises accountancy under the old Act core list", () => {
   assert.equal(result.status, "listed_in_statute");
 });
 
-test("does not automatically include information technology in the old Act core list", () => {
+test("recognises information technology under the old Act through CBDT notification", () => {
   const result = classifySpecifiedProfession(
     oldPeriod,
     "information_technology"
+  );
+
+  assert.equal(result.status, "listed_in_statute");
+  assert.equal(result.specifiedProfessionAnswer, "yes");
+  assert.match(result.provision, /44AA\(1\)/);
+  assert.match(result.explanation, /Notification No\. 385\(E\)/);
+});
+
+test("recognises a practising company secretary under the old Act notification", () => {
+  const result = classifySpecifiedProfession(
+    oldPeriod,
+    "company_secretary_in_practice"
+  );
+
+  assert.equal(result.status, "listed_in_statute");
+  assert.equal(result.specifiedProfessionAnswer, "yes");
+  assert.match(result.provision, /44AA\(1\)/);
+  assert.match(result.explanation, /ICSI member in practice/);
+  assert.match(result.explanation, /S\.O\. 2675/);
+});
+
+test("does not treat an unspecified company secretary as practising under the old Act", () => {
+  const result = classifySpecifiedProfession(
+    oldPeriod,
+    "company_secretary"
   );
 
   assert.equal(

@@ -651,33 +651,7 @@ const description =
               <p class="hint">Do not infer US-source status from the payer's country alone. Establish it from the applicable tax documentation.</p>
             </details>
 
-            <details class="source-country source-details">
-              <summary>GST supply information</summary>
-              <div class="form-grid">
-                <div class="field">
-                  <label>Recipient legal type</label>
-                  <select data-field="gstRecipientType">
-                    <option value="unknown" selected>Unknown / not confirmed</option>
-                    <option value="business">Business</option>
-                    <option value="individual">Individual</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label>Is an intermediary involved in this supply?</label>
-                  <select data-field="gstIntermediary">
-                    <option value="unknown" selected>Unknown / not confirmed</option>
-                    <option value="yes">Yes</option>
-                    <option value="no">No</option>
-                  </select>
-                </div>
-                <div class="field full">
-                  <label>Description of the service or supply</label>
-                  <input data-field="gstSupplyDescription" maxlength="500"
-                    placeholder="Describe what you provide for this income" />
-                </div>
-              </div>
-              <p class="hint">Record the actual recipient and supply facts. Client country, platform category and payer relationship do not establish GST treatment.</p>
-            </details>
+
 
             <div class="section-title">Reporting-currency conversion</div>
             <div class="form-grid">
@@ -719,37 +693,7 @@ const description =
         </section>
 
 
-        <section id="gst-readiness-input" class="source-card">
-          <h2>2. GST information for your business</h2>
-          <p class="sub">
-            Provide basic supplier and registration information for a separate
-            GST information-readiness review. This does not calculate GST or
-            determine your registration obligation.
-          </p>
 
-          <div class="form-grid">
-            <div class="field">
-              <label for="gst-supplier-country">Country where your business is established</label>
-              <input id="gst-supplier-country" maxlength="2" pattern="[A-Za-z]{2}"
-                placeholder="e.g. IN" autocomplete="off" />
-              <p class="hint">Enter a two-letter country code, such as IN. This is your supplier country, not your client's country.</p>
-            </div>
-            <div class="field">
-              <label for="gst-supplier-state">Indian state / union territory</label>
-              <input id="gst-supplier-state" maxlength="100"
-                placeholder="Enter state or union territory" />
-              <p class="hint">Complete this when your supplier country is India.</p>
-            </div>
-            <div class="field">
-              <label for="gst-registration-status">Your GST registration status</label>
-              <select id="gst-registration-status">
-                <option value="unknown" selected>Unknown / not confirmed</option>
-                <option value="registered">Registered</option>
-                <option value="not_registered">Not registered</option>
-              </select>
-            </div>
-          </div>
-        </section>
 
         <section id="business-expenses" class="source-card">
           <h2>3. Business expenses</h2>
@@ -890,11 +834,6 @@ const description =
         <div id="leak-breakdown"></div>
         <h3 class="section-title">Compliance checklist</h3>
         <div id="compliance-breakdown"></div>
-
-        <h3 class="section-title">GST information readiness</h3>
-        <div id="gst-readiness-result" aria-live="polite">
-          <p class="hint">GST information readiness is assessed separately from your financial calculation.</p>
-        </div>
 
         <p class="disabled-features">
           What-if comparisons: not available yet. Export: not available yet.
@@ -1361,7 +1300,6 @@ const description =
 
     <script>
       import { calculateCreatorStack } from "../../lib/creator-stack/calculate";
-      import { assessGstReadiness } from "../../lib/creator-stack/gst-readiness";
       import {
         platformPresets,
         paymentRoutePresets,
@@ -1505,7 +1443,7 @@ if (selectedStage === "net_received") {
             item.querySelector("h3")!.textContent = `Income source ${index + 1}`;
           });
           refreshExpenseSourceOptions();
-          renderGstReadiness();
+
         });
 
         const categorySelect = card.querySelector<HTMLSelectElement>('[data-field="category"]')!;
@@ -1576,7 +1514,7 @@ if (selectedStage === "net_received") {
         cashDate.closest<HTMLElement>("[data-cash-date-field]")!.hidden = !reportingPeriodEnabled.checked;
 
         refreshExpenseSourceOptions();
-        renderGstReadiness();
+
       }
 
       function updateExpenseCard(card: HTMLElement) {
@@ -2096,100 +2034,6 @@ if (selectedStage === "net_received") {
         };
       }
 
-      function buildGstReadinessInput() {
-        const supplierCountryCode =
-          document.querySelector<HTMLInputElement>("#gst-supplier-country")!.value;
-
-        const supplierState =
-          document.querySelector<HTMLInputElement>("#gst-supplier-state")!.value;
-
-        const registrationStatus =
-          document.querySelector<HTMLSelectElement>("#gst-registration-status")!.value;
-
-        const cards = [
-          ...sourcesContainer.querySelectorAll<HTMLElement>(".source-card"),
-        ];
-
-        const incomeSources = cards.map((card, index) => {
-          const read = (field: string) =>
-            card.querySelector<HTMLInputElement | HTMLSelectElement>(
-              `[data-field="${field}"]`
-            )?.value ?? "";
-
-          return {
-            name: read("name").trim() || `Income source ${index + 1}`,
-            recipientType: read("gstRecipientType"),
-            intermediary: read("gstIntermediary"),
-            supplyDescription: read("gstSupplyDescription"),
-          };
-        });
-
-        return {
-          supplierCountryCode,
-          supplierState,
-          registrationStatus,
-          incomeSources,
-        };
-      }
-
-      function renderGstReadiness() {
-        const container =
-          document.querySelector<HTMLDivElement>("#gst-readiness-result");
-
-        if (!container) return;
-
-        container.replaceChildren();
-
-        try {
-          const assessment = assessGstReadiness(buildGstReadinessInput());
-
-          const status = document.createElement("p");
-          status.className = "check-row";
-          status.textContent =
-            assessment.status === "ready_for_review"
-              ? "Information status: Ready for review"
-              : assessment.status === "out_of_scope"
-                ? "Information status: Outside Indian GST scope"
-                : "Information status: Incomplete";
-
-          container.append(status);
-
-          const message = document.createElement("p");
-          message.textContent = assessment.message;
-          container.append(message);
-
-          if (assessment.missingFields.length > 0) {
-            const heading = document.createElement("p");
-            heading.textContent = "Information still needed:";
-            container.append(heading);
-
-            const list = document.createElement("ul");
-            list.className = "result-list";
-
-            assessment.missingFields.forEach((field) => {
-              const item = document.createElement("li");
-              item.textContent = field;
-              list.append(item);
-            });
-
-            container.append(list);
-          }
-
-          const disclaimer = document.createElement("p");
-          disclaimer.className = "hint";
-          disclaimer.textContent =
-            "This is an information-readiness check only. It does not determine GST registration obligations, taxability, place of supply, export status, zero-rating, reverse charge, GST rates or GST liability. Obtain a qualified review before making GST decisions.";
-
-          container.append(disclaimer);
-        } catch {
-          const message = document.createElement("p");
-          message.className = "warning";
-          message.textContent =
-            "GST information readiness could not be assessed. Your financial calculation is separate and has not been changed by this assessment.";
-          container.append(message);
-        }
-      }
-
       const clearFieldValidationMessage = (event: Event) => {
         const control = event.target;
 
@@ -2223,25 +2067,9 @@ if (selectedStage === "net_received") {
       form.addEventListener("input", clearFieldValidationMessage);
       form.addEventListener("change", clearFieldValidationMessage);
 
-      const refreshGstReadinessFromEvent = (event: Event) => {
-        const target = event.target;
-
-        if (!(target instanceof Element)) return;
-
-        if (
-          target.matches(
-            '#gst-supplier-country, #gst-supplier-state, #gst-registration-status, [data-field="gstRecipientType"], [data-field="gstIntermediary"], [data-field="gstSupplyDescription"]'
-          )
-        ) {
-          renderGstReadiness();
-        }
-      };
-
-      form.addEventListener("input", refreshGstReadinessFromEvent);
-      form.addEventListener("change", refreshGstReadinessFromEvent);
       form.addEventListener("submit", (event) => {
         event.preventDefault();
-        renderGstReadiness();
+
         errorBox.style.display = "none";
         errorBox.textContent = "";
 
@@ -2288,7 +2116,7 @@ if (selectedStage === "net_received") {
           const input = buildInput();
           const result = calculateCreatorStack(input);
           renderResults(result);
-          renderGstReadiness();
+
         } catch (error) {
           errorBox.textContent = error instanceof Error ? error.message : "Something went wrong. Check your entries and try again.";
           errorBox.style.display = "block";

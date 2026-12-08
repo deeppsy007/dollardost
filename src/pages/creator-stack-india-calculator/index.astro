@@ -1,0 +1,4068 @@
+---
+const title = "Creator Stack India | Calculate Your Creator Income in India";
+const description =
+  "Calculate creator and freelancer income across platforms, payment providers and currencies. See platform fees, processing costs, FX leakage and estimated take-home income.";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://dollardost.pages.dev/creator-stack-india-calculator/" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content="https://dollardost.pages.dev/creator-stack-india-calculator/" />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0f172a" />
+
+    <style>
+      :root {
+        --primary: #0f172a;
+        --accent: #16a34a;
+        --accent-dark: #15803d;
+        --text: #172033;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --background: #f8fafc;
+        --white: #fff;
+        --warning-bg: #fff7ed;
+        --warning-border: #fed7aa;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        color: var(--text);
+        background: var(--background);
+        font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        line-height: 1.6;
+      }
+      a { color: var(--accent-dark); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      .container { width: min(1120px, calc(100% - 32px)); margin: auto; }
+      header { background: var(--white); border-bottom: 1px solid var(--border); }
+      .header-inner {
+        min-height: 68px; display: flex; align-items: center;
+        justify-content: space-between; gap: 20px;
+      }
+      .logo { color: var(--primary); font-size: 23px; font-weight: 850; letter-spacing: -1px; }
+      .logo span { color: var(--accent); }
+      nav { display: flex; gap: 22px; font-size: 14px; font-weight: 650; }
+      nav a { color: var(--text); }
+      .hero { padding: 48px 0 28px; text-align: center; }
+      .eyebrow {
+        display: inline-block; padding: 6px 13px; border-radius: 999px;
+        background: #dcfce7; color: var(--accent-dark);
+        font-size: 12px; font-weight: 800; letter-spacing: .06em;
+      }
+      h1 {
+        max-width: 850px; margin: 15px auto 12px;
+        font-size: clamp(32px, 5vw, 49px); line-height: 1.12; letter-spacing: -1.7px;
+      }
+      .hero p { max-width: 760px; margin: auto; color: var(--muted); font-size: 17px; }
+      .trust-note {
+        max-width: 900px; margin: 22px auto 0; padding: 13px 16px;
+        border: 1px solid var(--warning-border); border-radius: 12px;
+        background: var(--warning-bg); color: #7c2d12; font-size: 13px; text-align: left;
+      }
+      main { padding-bottom: 60px; }
+      .panel {
+        background: var(--white); border: 1px solid var(--border);
+        border-radius: 18px; padding: 24px; margin: 18px auto;
+        box-shadow: 0 8px 28px rgba(15, 23, 42, .045);
+      }
+      .panel h2 { margin: 0 0 6px; font-size: 23px; letter-spacing: -.5px; }
+      .sub { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+      .source-card {
+        border: 1px solid var(--border); border-radius: 14px;
+        padding: 20px; margin: 16px 0; background: #fff;
+      }
+      /* Visually separate the supporting details within each income source. */
+      .source-card .platform-fees,
+      .source-card .route-fields,
+      .source-card .source-country {
+        margin-top: 18px;
+        padding: 16px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: #f8fafc;
+      }
+
+      .source-card .platform-fees .section-title,
+      .source-card .route-fields .section-title,
+      .source-card .source-country .section-title {
+        margin-top: 0;
+        font-size: 15px;
+      }
+
+      .source-card .source-country + .source-country {
+        margin-top: 12px;
+      }
+      .source-card .source-details > summary {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 800;
+        list-style-position: outside;
+      }
+
+      .source-card .source-details > summary::marker {
+        color: var(--accent);
+      }
+
+      .source-card .source-details[open] > summary {
+        margin-bottom: 16px;
+      }
+
+      .source-card .source-details > summary:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 4px;
+        border-radius: 4px;
+      }
+      .source-heading {
+        display: flex; justify-content: space-between; align-items: center;
+        gap: 12px; margin-bottom: 16px;
+      }
+      .source-heading h3 { margin: 0; font-size: 18px; }
+      .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+      .field { min-width: 0; }
+      .field.full { grid-column: 1 / -1; }
+      label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; }
+      input, select {
+        width: 100%; min-height: 44px; padding: 10px 12px;
+        border: 1px solid #cbd5e1; border-radius: 9px;
+        background: #fff; color: var(--text); font: inherit; font-size: 14px;
+      }
+      input:focus, select:focus { outline: 2px solid #86efac; border-color: var(--accent); }
+      input::placeholder { color: #94a3b8; }
+      .hint { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+      .warning {
+        padding: 11px 13px; margin: 13px 0; border-radius: 10px;
+        border: 1px solid var(--warning-border); background: var(--warning-bg);
+        color: #7c2d12; font-size: 13px;
+      }
+      .info {
+        padding: 11px 13px; margin: 13px 0; border-radius: 10px;
+        border: 1px solid #bfdbfe; background: #eff6ff; color: #1e40af;
+        font-size: 13px;
+      }
+      .section-title { margin: 23px 0 12px; font-size: 16px; font-weight: 800; }
+      .check-row { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0; }
+      .check-row input { width: 18px; min-height: 18px; margin-top: 3px; }
+      .check-row label { margin: 0; font-weight: 550; }
+      .button-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+      button {
+        min-height: 44px; padding: 10px 17px; border: 0; border-radius: 9px;
+        background: var(--accent); color: #fff; font: inherit; font-weight: 750;
+        cursor: pointer;
+      }
+      button:hover { background: var(--accent-dark); }
+      button.secondary { background: #e2e8f0; color: var(--text); }
+      button.secondary:hover { background: #cbd5e1; }
+      button.remove { min-height: 34px; padding: 6px 10px; background: #fee2e2; color: #991b1b; font-size: 12px; }
+      button:disabled { cursor: not-allowed; opacity: .55; }
+      .primary-button { width: 100%; min-height: 52px; font-size: 16px; margin-top: 18px; }
+      .error {
+        display: none; padding: 13px; margin: 15px 0; border-radius: 10px;
+        border: 1px solid #fecaca; background: #fef2f2; color: #991b1b;
+      }
+      .field-validation-error {
+        margin: 6px 0 0;
+        color: #991b1b;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      #results { display: none; }
+      .result-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+      .metric { padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+      .metric span { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
+      .metric strong { display: block; margin-top: 5px; font-size: clamp(18px, 3vw, 25px); overflow-wrap: anywhere; }
+      .metric.highlight { border-color: #86efac; background: #f0fdf4; }
+      .result-list { padding-left: 20px; }
+      .result-list li { margin: 7px 0; }
+      .result-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      .result-table th, .result-table td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+      .result-table th { color: var(--muted); }
+      .disabled-features { color: var(--muted); font-size: 13px; }
+            .content-section {
+        max-width: 900px;
+        margin: 30px auto;
+        padding: 28px 30px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, 0.04);
+      }
+
+      .content-section h2 {
+        margin: 0 0 18px;
+        padding-bottom: 14px;
+        border-bottom: 2px solid #e2e8f0;
+        color: #0f172a;
+        font-size: 25px;
+        line-height: 1.3;
+      }
+
+      .content-section h3 {
+        margin: 26px 0 12px;
+        color: #1e293b;
+        font-size: 19px;
+        line-height: 1.4;
+      }
+
+      .content-section p,
+      .content-section li {
+        color: #475569;
+        line-height: 1.75;
+      }
+
+      .content-section ul {
+        padding-left: 22px;
+      }
+
+      .content-section li {
+        margin: 7px 0;
+      }
+
+      .content-section .table-wrap {
+        overflow-x: auto;
+        margin: 18px 0 26px;
+        border: 1px solid #dbe3ed;
+        border-radius: 12px;
+        background: #ffffff;
+      }
+
+      .content-section table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .content-section th,
+      .content-section td {
+        padding: 14px 16px;
+        border: 1px solid #e2e8f0;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      .content-section th {
+        background: #eff6ff;
+        color: #1e3a8a;
+        font-weight: 700;
+      }
+
+      .content-section tbody tr:nth-child(even) {
+        background: #f8fafc;
+      }
+
+      .content-section tbody tr:hover {
+        background: #f1f5f9;
+      }
+
+      .content-section details {
+        margin: 10px 0;
+        padding: 16px 18px;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: #f8fafc;
+      }
+
+      .content-section summary {
+        cursor: pointer;
+        color: #1e40af;
+        font-weight: 650;
+        line-height: 1.6;
+      }
+
+      .content-section details[open] {
+        background: #ffffff;
+        border-color: #bfdbfe;
+      }
+
+      .content-section details p {
+              .direct-answer {
+        margin: 28px 0;
+        padding: 22px 24px;
+        border: 1px solid #bfdbfe;
+        border-left: 5px solid #2563eb;
+        border-radius: 12px;
+        background: #eff6ff;
+      }
+
+      .direct-answer h3 {
+        margin: 0 0 12px;
+        color: #1e3a8a;
+        font-size: 19px;
+      }
+
+      .direct-answer p,
+      .direct-answer li {
+        color: #334155;
+      }
+
+      .direct-answer p:last-child {
+        margin-bottom: 0;
+      }
+
+      .direct-answer ol {
+        padding-left: 22px;
+      }
+
+      .direct-answer li {
+        margin: 7px 0;
+        line-height: 1.7;
+      }
+
+      @media (max-width: 700px) {
+        .direct-answer {
+          padding: 18px 16px;
+        }
+      }
+        margin: 12px 0 0;
+      }
+
+      @media (max-width: 700px) {
+        .content-section {
+          padding: 21px 17px;
+          margin: 22px auto;
+          border-radius: 14px;
+        }
+
+        .content-section h2 {
+          font-size: 22px;
+        }
+
+        .content-section th,
+        .content-section td {
+          padding: 11px 12px;
+          min-width: 130px;
+        }
+      }
+      footer { padding: 28px 0; background: var(--primary); color: #cbd5e1; font-size: 13px; }
+      footer a { color: #bbf7d0; }
+      [hidden] { display: none !important; }
+
+      @media (max-width: 700px) {
+        .header-inner { align-items: flex-start; flex-direction: column; padding: 13px 0; }
+        nav { flex-wrap: wrap; gap: 12px 17px; }
+        .hero { padding-top: 34px; }
+        .panel { padding: 17px; }
+        .source-card { padding: 14px; }
+        .form-grid, .result-grid { grid-template-columns: 1fr; }
+        .result-table { display: block; overflow-x: auto; white-space: nowrap; }
+      }
+    /* India Creator Stack workspace switcher */
+.workspace-switcher {
+  margin-top: 24px;
+}
+
+.workspace-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+
+.workspace-tabs .workspace-tab {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  margin-top: 0;
+  padding: 9px 10px;
+  font-size: 14px;
+  line-height: 1.25;
+  white-space: normal;
+}
+
+@media (max-width: 700px) {
+  .workspace-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .workspace-tabs .workspace-tab {
+    min-height: 40px;
+    padding: 8px 4px;
+    font-size: 12px;
+    line-height: 1.2;
+  }
+}
+</style>
+  </head>
+
+  <body>
+    <header>
+      <div class="container header-inner">
+        <a class="logo" href="/">Dollar<span>Dost</span></a>
+        <nav aria-label="Main navigation">
+          <a href="/">Home</a>
+          <a href="/#tools">Tools</a>
+          <a href="/#about">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <section class="hero container">
+      <span class="eyebrow">CREATOR STACK INDIA</span>
+      <h1>Creator Stack India Calculator</h1>
+      <p>
+        Combine income from platforms, clients and digital products.
+        Account for platform deductions, payout fees and currency conversion
+        to estimate what reaches you.
+      </p>
+      <div class="trust-note">
+        <strong>Important:</strong> This calculator uses the fees, rates and
+        assumptions you enter. Unverified provider presets are not treated as
+        confirmed prices. Results are estimates, not financial, legal or tax advice.
+      </div>
+    </section>
+
+    <main class="container">
+      <form id="creator-stack-form" class="panel" novalidate>
+        <h2>1. Your income sources</h2>
+        <p class="sub">
+          Add each platform, client, affiliate or product income stream separately.
+          You can combine different currencies and payout routes.
+        </p>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="reporting-currency">Reporting currency</label>
+            <select id="reporting-currency" required>
+              <option value="" selected disabled>Select reporting currency</option>
+              <option value="INR">INR  -  Indian Rupee</option>
+              <option value="USD">USD  -  US Dollar</option>
+              <option value="EUR">EUR  -  Euro</option>
+              <option value="GBP">GBP  -  British Pound</option>
+              <option value="PHP">PHP  -  Philippine Peso</option>
+              <option value="NGN">NGN  -  Nigerian Naira</option>
+              <option value="PKR">PKR  -  Pakistani Rupee</option>
+              <option value="BDT">BDT  -  Bangladeshi Taka</option>
+              <option value="CAD">CAD  -  Canadian Dollar</option>
+              <option value="AUD">AUD  -  Australian Dollar</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="income-sources"></div>
+
+
+        <template id="income-source-template">
+          <article class="source-card">
+            <div class="source-heading">
+              <h3>Income source</h3>
+              <button type="button" class="remove">Remove</button>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label>Platform, client or income name</label>
+                <input data-field="name" required maxlength="100" placeholder="e.g. YouTube, freelance client" />
+              </div>
+              <div class="field">
+                <label>Income category</label>
+                <select data-field="category" required>
+                  <option value="" selected disabled>Select a category</option>
+                  <option value="youtube">YouTube</option>
+                  <option value="sponsorship">Sponsorship</option>
+                  <option value="freelance">Freelance</option>
+                  <option value="affiliate">Affiliate</option>
+                  <option value="digital_product">Digital product</option>
+                  <option value="ugc">UGC</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Amount</label>
+                <input data-field="amount" type="number" min="0.01" step="any" required placeholder="Enter amount" />
+              </div>
+              <div class="field">
+                <label>Currency of this amount</label>
+                <select data-field="currency" required>
+                  <option value="" selected disabled>Select amount currency</option>
+                  <option value="USD">USD</option>
+                  <option value="INR">INR</option>
+                  <option value="EUR">EUR</option>
+                  <option value="GBP">GBP</option>
+                  <option value="PHP">PHP</option>
+                  <option value="NGN">NGN</option>
+                  <option value="PKR">PKR</option>
+                  <option value="BDT">BDT</option>
+                  <option value="CAD">CAD</option>
+                  <option value="AUD">AUD</option>
+                </select>
+              </div>
+                            <div class="field" data-cash-date-field hidden>
+                <label>Income receipt date</label>
+                <input data-field="cashDate" type="date" />
+                <p class="hint">When this income was received in your account.</p>
+              </div>
+              <div class="field">
+                <label>What does this amount represent?</label>
+                <select data-field="amountStage" required>
+                  <option value="contract_amount">Before platform fees / deductions</option>
+                  <option value="after_platform">After platform fees / deductions</option>
+                  <option value="net_received">Already received in my account</option>
+                </select>
+              </div>
+              <div class="field" data-received-currency hidden>
+                <label>Currency already received</label>
+                <select data-field="receivedCurrency">
+                  <option value="USD">USD</option><option value="INR">INR</option>
+                  <option value="EUR">EUR</option><option value="GBP">GBP</option>
+                  <option value="PHP">PHP</option><option value="NGN">NGN</option>
+                  <option value="PKR">PKR</option><option value="BDT">BDT</option>
+                  <option value="CAD">CAD</option><option value="AUD">AUD</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="youtube-question warning" hidden>
+              <strong>YouTube revenue stage - required:</strong>
+              <p>Is this amount before YouTube share, or YouTube Studio estimated revenue?</p>
+              <div class="check-row">
+                <input type="radio" data-field="youtubeStage" value="before_share" />
+                <label>Before YouTube share (gross amount before platform share)</label>
+              </div>
+              <div class="check-row">
+                <input type="radio" data-field="youtubeStage" value="studio_estimate" />
+                <label>YouTube Studio estimated revenue (creator-side estimate after YouTube share)</label>
+              </div>
+              <p class="hint">The second choice prevents the calculator from deducting YouTube's share a second time.</p>
+            </div>
+
+            <div class="platform-fees">
+              <div class="form-grid">
+                <div class="field">
+                  <label>Platform fee preset</label>
+                  <select data-field="platformPreset">
+                    <option value="manual" selected>Manual / other platform</option>
+                    <option value="youtube">YouTube</option>
+                    <option value="upwork">Upwork</option>
+                    <option value="fiverr">Fiverr</option>
+                    <option value="gumroad">Gumroad</option>
+                    <option value="kofi">Ko-fi</option>
+                  </select>
+                </div>
+                <div class="field" data-platform-variant-field hidden>
+                  <label>Platform fee type</label>
+                  <select data-field="platformVariant"></select>
+                </div>
+              </div>
+              <div class="section-title">Platform fee</div>
+              <div class="warning">
+                <strong>Enter your fee.</strong> No verified fee is being assumed
+                for this preset. Check your current contract, account or transaction
+                statement. A blank fee is not zero.
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label>Platform fee (%)</label>
+                  <input data-field="platformFeePercent" type="number" min="0" max="100" step="any" placeholder="Enter your fee percentage" />
+                </div>
+                <div class="field">
+                  <label>Fixed platform fee</label>
+                  <input data-field="platformFixedFee" type="number" min="0" step="any" placeholder="Enter fixed fee (use 0 if none)" />
+                </div>
+                <div class="field">
+                  <label>Fixed fee currency basis</label>
+                  <select data-field="platformFixedFeeCurrency">
+                    <option value="source">Source currency</option>
+                    <option value="payout">Payout currency</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <details class="route-fields source-details">
+              <div class="field">
+                <label>Payment route preset</label>
+                <select data-field="paymentRoutePreset">
+                  <option value="manual" selected>Manual / other provider</option>
+                  <option value="wise">Wise</option>
+                  <option value="paypal_india">PayPal India</option>
+                  <option value="payoneer">Payoneer</option>
+                  <option value="skydo">Skydo</option>
+                </select>
+                <p class="hint">Presets identify the provider and its published information. They do not fill unverified rates or fees.</p>
+              </div>
+              <summary>Payment and payout route</summary>
+              <div class="warning">
+                <strong>Enter your own route details.</strong> Provider names are
+                not fee or rate confirmations. Reference rate, FX markup and
+                processing fees must come from your current account or transaction.
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label>Payment provider</label>
+                  <input data-field="providerName" required placeholder="Enter provider name" />
+                </div>
+                <div class="field">
+                  <label>Payout country code</label>
+                  <input data-field="payoutCountryCode" required minlength="2" maxlength="2" pattern="[A-Za-z]{2}" placeholder="e.g. IN" />
+                </div>
+                <div class="field">
+                  <label>Payout currency</label>
+                  <select data-field="payoutCurrency" required>
+                    <option value="INR" selected>INR</option><option value="USD">USD</option>
+                    <option value="EUR">EUR</option><option value="GBP">GBP</option>
+                    <option value="PHP">PHP</option><option value="NGN">NGN</option>
+                    <option value="PKR">PKR</option><option value="BDT">BDT</option>
+                    <option value="CAD">CAD</option><option value="AUD">AUD</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Reference exchange rate (source currency to payout currency)</label>
+                  <input data-field="referenceExchangeRate" type="number" min="0.0000001" step="any" required placeholder="Enter rate from your source" />
+                </div>
+                <div class="field">
+                  <label>FX markup (%)</label>
+                  <input data-field="fxMarkupPercent" type="number" min="0" max="99.999999" step="any" required placeholder="Enter markup; use 0 if none" />
+                </div>
+                <div class="field">
+                  <label>Processing fee (%)</label>
+                  <input data-field="processingPercent" type="number" min="0" max="100" step="any" placeholder="Enter processing percentage" />
+                </div>
+                <div class="field">
+                  <label>Fixed processing fee</label>
+                  <input data-field="processingFixed" type="number" min="0" step="any" placeholder="Enter fixed fee" />
+                </div>
+                <div class="field">
+                  <label>Fixed processing fee currency</label>
+                  <select data-field="processingFixedCurrency">
+                    <option value="source">Source currency</option>
+                    <option value="payout">Payout currency</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Processing fee basis</label>
+                  <select data-field="processingBasis">
+                    <option value="source_amount">Source amount</option>
+                    <option value="payout_amount">Payout amount</option>
+                  </select>
+                </div>
+              </div>
+              <div class="check-row">
+                <input type="checkbox" data-field="noProcessingFee" />
+                <label>I checked my route and confirmed there is no processing fee.</label>
+              </div>
+              <p class="hint">If you do not know the processing fee, do not check this box. Find the current fee first.</p>
+            </details>
+
+            <details class="field source-country source-details">
+              <summary>Client and source details</summary>
+              <div class="form-grid">
+                <div class="field">
+                  <label>Client / payer country code</label>
+                  <input data-field="clientCountryCode" required minlength="2" maxlength="2" pattern="[A-Za-z]{2}" placeholder="e.g. US" />
+                </div>
+                <div class="field">
+                  <label>Client type</label>
+                  <select data-field="clientType">
+                    <option value="direct_client">Direct client</option>
+                    <option value="platform">Platform</option>
+                    <option value="brand">Brand</option>
+                    <option value="affiliate_network">Affiliate network</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Is this a US-source payment?</label>
+                  <select data-field="isUsSource">
+                    <option value="unknown">Not established / unsure</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                  </select>
+                </div>
+              </div>
+              <p class="hint">Do not infer US-source status from the payer's country alone. Establish it from the applicable tax documentation.</p>
+            </details>
+
+            <details class="source-country source-details">
+              <summary>GST supply information</summary>
+              <div class="form-grid">
+                <div class="field">
+                  <label>Recipient legal type</label>
+                  <select data-field="gstRecipientType">
+                    <option value="unknown" selected>Unknown / not confirmed</option>
+                    <option value="business">Business</option>
+                    <option value="individual">Individual</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Is an intermediary involved in this supply?</label>
+                  <select data-field="gstIntermediary">
+                    <option value="unknown" selected>Unknown / not confirmed</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Recipient country code</label>
+                  <input data-field="gstRecipientCountryCode"
+                    maxlength="2" pattern="[A-Za-z]{2}"
+                    placeholder="e.g. US" />
+                </div>
+
+                <div class="field">
+                  <label>Recipient state / region, if relevant</label>
+                  <input data-field="gstRecipientState"
+                    maxlength="100" placeholder="Enter state or region" />
+                </div>
+
+                <div class="field">
+                  <label>Nature of supply</label>
+                  <select data-field="gstSupplyType">
+                    <option value="unknown" selected>Unknown / not confirmed</option>
+                    <option value="goods">Goods</option>
+                    <option value="services">Services</option>
+                    <option value="mixed">Mixed supply</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label>Consideration amount</label>
+                  <input data-field="gstConsiderationAmount"
+                    type="number" min="0" step="0.01"
+                    placeholder="Enter amount if known" />
+                </div>
+
+                <div class="field">
+                  <label>Consideration currency (3-letter code)</label>
+                  <input data-field="gstConsiderationCurrency"
+                    maxlength="3" pattern="[A-Za-z]{3}"
+                    placeholder="e.g. USD" />
+                </div>
+
+                <div class="field">
+                  <label>Was payment received in foreign currency?</label>
+                  <select data-field="gstForeignCurrencyPayment">
+                    <option value="unknown" selected>Unknown</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label>Is the recipient a related party?</label>
+                  <select data-field="gstRelatedParty">
+                    <option value="unknown" selected>Unknown</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label>Are supplier and recipient distinct establishments?</label>
+                  <select data-field="gstDistinctEstablishments">
+                    <option value="unknown" selected>Unknown</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label>Description of the service or supply</label>
+                  <input data-field="gstSupplyDescription" maxlength="500"
+                    placeholder="Describe what you provide for this income" />
+                </div>
+              </div>
+              <p class="hint">Record the actual recipient and supply facts. Client country, platform category and payer relationship do not establish GST treatment.</p>
+            </details>
+
+            <div class="section-title">Reporting-currency conversion</div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Source currency to reporting currency rate</label>
+                <input data-field="sourceReportingRate" type="number" min="0.0000001" step="any" placeholder="Enter rate; not needed for same currency" />
+                <p class="hint">Use the rate for 1 unit of source currency in your reporting currency.</p>
+              </div>
+              <div class="field payout-reporting-field">
+                <label>Payout currency to reporting currency rate</label>
+                <input data-field="payoutReportingRate" type="number" min="0.0000001" step="any" placeholder="Enter rate; not needed for same currency" />
+                <p class="hint">Use the rate for 1 unit of payout currency in your reporting currency.</p>
+              </div>
+            </div>
+          </article>
+        </template>
+
+        <div class="button-row">
+          <button type="button" class="secondary" id="add-income-source">+ Add another income source</button>
+        </div>
+
+<section class="source-card" id="reporting-period-panel">
+          <h3>Optional reporting period</h3>
+          <p class="hint">Use this to calculate income and expenses for a specific period. Leave disabled for an unrestricted calculation.</p>
+          <div class="check-row">
+            <input id="reporting-period-enabled" type="checkbox" />
+            <label for="reporting-period-enabled">Calculate for a specific reporting period</label>
+          </div>
+          <div id="reporting-period-fields" class="form-grid" hidden>
+            <div class="field">
+              <label for="period-start">Period start date</label>
+              <input id="period-start" type="date" />
+            </div>
+            <div class="field">
+              <label for="period-end">Period end date</label>
+              <input id="period-end" type="date" />
+            </div>
+          </div>
+        </section>
+
+        <section id="business-expenses" class="source-card">
+          <h2>2. Business expenses</h2>
+          <p class="sub">
+            Track business-related costs separately from platform and payment fees.
+            Expenses are for cash-flow planning and are not automatically tax-deductible.
+          </p>
+
+          <div id="expense-list"></div>
+
+          <template id="expense-template">
+            <article class="source-card expense-card">
+              <div class="source-heading">
+                <h3>Business expense</h3>
+                <button type="button" class="remove">Remove</button>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label>Expense description</label>
+                  <input data-field="description" required maxlength="120" placeholder="e.g. Editing software subscription" />
+                </div>
+                <div class="field">
+                  <label>Category</label>
+                  <select data-field="category" required>
+                    <option value="" selected disabled>Select category</option>
+                    <option value="software">Software</option>
+                    <option value="equipment">Equipment</option>
+                    <option value="contractor">Contractor</option>
+                    <option value="marketing">Marketing</option>
+                    <option value="internet">Internet</option>
+                    <option value="workspace">Workspace</option>
+                    <option value="travel">Travel</option>
+                    <option value="banking">Banking</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Amount</label>
+                  <input data-field="amount" type="number" min="0.01" step="any" required placeholder="Enter expense amount" />
+                </div>
+                <div class="field">
+                  <label>Currency</label>
+                  <select data-field="currency" required>
+                    <option value="" selected disabled>Select currency</option>
+                    <option value="USD">USD</option>
+                    <option value="INR">INR</option>
+                    <option value="EUR">EUR</option>
+                    <option value="GBP">GBP</option>
+                    <option value="PHP">PHP</option>
+                    <option value="NGN">NGN</option>
+                    <option value="PKR">PKR</option>
+                    <option value="BDT">BDT</option>
+                    <option value="CAD">CAD</option>
+                    <option value="AUD">AUD</option>
+                  </select>
+                </div>
+                <div class="field" data-expense-fx-field hidden>
+                  <label>Exchange rate to reporting currency</label>
+                  <input data-field="fxRate" type="number" min="0.00000001" step="any" placeholder="Enter rate" />
+                  <p class="hint">How much one unit of this expense currency is worth in your reporting currency. This is a user-entered estimate, not a verified live rate.</p>
+                </div>
+                <div class="field">
+                  <label>Expense date</label>
+                  <input data-field="date" type="date" required />
+                </div>
+                <div class="field">
+                  <label>Payment status</label>
+                  <select data-field="status" required>
+                    <option value="paid">Paid</option>
+                    <option value="unpaid">Unpaid / outstanding</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label>Related income source (optional)</label>
+                  <select data-field="linkedIncomeSourceId">
+                    <option value="">Not linked to a specific source</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label>Note (optional)</label>
+                  <input data-field="note" maxlength="250" placeholder="Optional note" />
+                </div>
+              </div>
+            </article>
+          </template>
+
+          <div class="button-row">
+            <button type="button" class="secondary" id="add-business-expense">+ Add business expense</button>
+          </div>
+                </section>
+
+        <div class="section-title">3. Optional tax reserve planning</div>
+        <div class="info">
+          This is an optional user-entered planning reserve, not a tax calculation
+          or tax payable amount. Do not use a tax reference preset unless its
+          converter returns verified and you have independently confirmed eligibility.
+        </div>
+        <div class="check-row">
+          <input id="tax-enabled" type="checkbox" />
+          <label for="tax-enabled">Include a user-entered tax reserve estimate</label>
+        </div>
+        <div id="tax-fields" class="form-grid" hidden>
+          <div class="field">
+            <label for="tax-percent">My planning reserve (%)</label>
+            <input id="tax-percent" type="number" min="0" max="100" step="any" placeholder="Enter your own reserve percentage" />
+          </div>
+          <div class="field">
+            <label for="tax-base">Apply reserve to</label>
+            <select id="tax-base">
+              <option value="amount_received">Amount received</option>
+              <option value="gross">Gross income (only when gross is known for all sources)</option>
+            </select>
+          </div>
+          <div class="field full">
+            <div class="check-row">
+              <input id="tax-eligibility-confirmed" type="checkbox" />
+              <label for="tax-eligibility-confirmed">
+                I have independently confirmed the tax treatment and my eligibility
+                for the planning assumption I am entering.
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div id="form-error" class="error" role="alert"></div>
+        <button class="primary-button" type="submit">Calculate my Creator Stack</button>
+      </form>
+
+      <section id="results" class="panel" aria-live="polite">
+        <h2>4. Your estimated Creator Stack</h2>
+        <p class="sub">Calculated from the information and assumptions you entered.</p>
+        <div id="result-metrics" class="result-grid"></div>
+        <h3 class="section-title">Income source breakdown</h3>
+        <div id="source-breakdown"></div>
+        <h3 class="section-title">Business expenses and cash flow</h3>
+        <div id="expense-breakdown"></div>
+        <h3 class="section-title">Where money is leaking</h3>
+        <div id="leak-breakdown"></div>
+        <h3 class="section-title">Compliance checklist</h3>
+        <div id="compliance-breakdown"></div>
+
+        <p class="disabled-features">
+          What-if comparisons: not available yet. Export: not available yet.
+          These features remain disabled.
+        </p>
+      </section>
+
+      <section id="india-creator-workspaces" class="panel workspace-switcher">
+        <h2>India Creator Stack workspaces</h2>
+        <p class="sub">Open one workspace at a time. Each assessment is separate from your Creator Stack cash-flow calculation.</p>
+        <div class="workspace-tabs">
+          <button type="button" class="primary-button workspace-tab" data-workspace-target="gst" aria-controls="gst-readiness-workspace" aria-expanded="false">GST Readiness</button>
+          <button type="button" class="primary-button workspace-tab" data-workspace-target="income-tax" aria-controls="india-tax-readiness" aria-expanded="false">Income Tax Estimator</button>
+          <button type="button" class="primary-button workspace-tab" data-workspace-target="presumptive" aria-controls="india-44ada-readiness" aria-expanded="false">44ADA Assessment</button>
+        </div>
+        <p class="hint">All three workspaces start closed. Opening one closes the previously opened workspace.</p>
+      </section>
+
+<section id="gst-readiness-workspace" class="panel" hidden style="display:none">
+  <h2>GST Readiness</h2>
+  <p class="sub">Review your business and supplier information separately from your Creator Stack cash-flow calculation.</p>
+        <p class="hint">Open the complete standalone workspace: <a href="/india/gst-readiness/">India GST Readiness</a>.</p>
+  <section id="gst-readiness-input" class="source-card">
+          <h2>GST information for your business</h2>
+          <p class="sub">
+            Provide basic supplier and registration information for a separate
+            GST information-readiness review. This does not calculate GST or
+            determine your registration obligation.
+          </p>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="gst-supplier-country">Country where your business is established</label>
+              <input id="gst-supplier-country" maxlength="2" pattern="[A-Za-z]{2}"
+                placeholder="e.g. IN" autocomplete="off" />
+              <p class="hint">Enter a two-letter country code, such as IN. This is your supplier country, not your client's country.</p>
+            </div>
+            <div class="field">
+              <label for="gst-supplier-state">Indian state / union territory</label>
+              <input id="gst-supplier-state" maxlength="100"
+                placeholder="Enter state or union territory" />
+              <p class="hint">Complete this when your supplier country is India.</p>
+            </div>
+            <div class="field">
+              <label for="gst-registration-status">Your GST registration status</label>
+              <select id="gst-registration-status">
+                <option value="unknown" selected>Unknown / not confirmed</option>
+                <option value="registered">Registered</option>
+                <option value="not_registered">Not registered</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="gst-business-constitution">Business constitution</label>
+              <select id="gst-business-constitution">
+                <option value="">Select constitution</option>
+                <option value="individual">Individual</option>
+                <option value="sole_proprietorship">Sole proprietorship</option>
+                <option value="partnership">Partnership</option>
+                <option value="llp">Limited liability partnership (LLP)</option>
+                <option value="private_limited">Private limited company</option>
+                <option value="public_limited">Public limited company</option>
+                <option value="huf">HUF</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Aggregate turnover currency: INR</label>
+              <p class="hint">Enter previous-year and current-year aggregate turnover figures in INR only. Foreign-currency transaction consideration is recorded separately for each income source.</p>
+            </div>
+
+            <div class="field">
+              <label for="gst-financial-year">Financial year</label>
+              <input id="gst-financial-year" maxlength="9"
+                placeholder="e.g. 2026-27" />
+            </div>
+
+            <div class="field">
+              <label for="gst-turnover-previous">PAN aggregate turnover - previous financial year (INR)</label>
+              <input id="gst-turnover-previous" type="number" min="0"
+                step="0.01" placeholder="Enter amount if known" />
+            </div>
+
+            <div class="field">
+              <label for="gst-turnover-current">PAN aggregate turnover - current financial year (INR)</label>
+              <input id="gst-turnover-current" type="number" min="0"
+                step="0.01" placeholder="Enter amount if known" />
+            </div>
+
+            <div class="field">
+              <label for="gst-composition-status">Composition scheme status</label>
+              <select id="gst-composition-status">
+                <option value="unknown" selected>Unknown / not confirmed</option>
+                <option value="yes">Under composition scheme</option>
+                <option value="no">Not under composition scheme</option>
+                <option value="not_applicable">Not applicable</option>
+              </select>
+            </div>          </div>
+        </section>
+    <button type="button" id="gst-readiness-calculate" class="primary-button">Calculate GST Readiness</button>
+  <div id="gst-readiness-result-panel">
+          <h3 class="section-title">GST information readiness</h3>
+          <div id="gst-readiness-result" aria-live="polite">
+            <p class="hint">GST information readiness is assessed separately from your financial calculation.</p>
+          </div>
+        </div>
+</section>
+
+
+      <section id="india-tax-readiness" class="panel" hidden style="display:none">
+        <h2>India income-tax readiness</h2>
+        <p class="sub">
+          Enter tax-period income, taxpayer details, deductions and tax credits
+          separately from your Creator Stack cash-flow figures.
+        </p>
+        <p class="hint">Open the complete standalone workspace: <a href="/india/income-tax-calculator/">India Income Tax Estimator</a>.</p>
+
+        <div class="warning">
+          This is a readiness assessment, not a tax calculation. The registered
+          tax rules are currently marked for review. No tax payable, refund,
+          rebate, surcharge or cess amount will be calculated here.
+        </div>
+
+        <form id="india-tax-form" novalidate>
+          <h3 class="section-title">1. Tax period</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label for="india-tax-period">Tax period and legislation</label>
+              <select id="india-tax-period" required>
+                <option value="assessment_year">AY 2026-27 - Income-tax Act, 1961</option>
+                <option value="tax_year">TY 2026-27 - Income-tax Act, 2025</option>
+              </select>
+              <p class="hint">The period determines which registered rule set is assessed.</p>
+            </div>
+          </div>
+
+          <h3 class="section-title">2. Taxpayer profile</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label for="india-tax-entity">Taxpayer entity</label>
+              <select id="india-tax-entity" required>
+                <option value="individual">Individual</option>
+                <option value="huf">HUF</option>
+                <option value="firm">Firm</option>
+                <option value="llp">LLP</option>
+                <option value="company">Company</option>
+                <option value="aop">AOP</option>
+                <option value="boi">BOI</option>
+                <option value="artificial_juridical_person">Artificial juridical person</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="india-tax-residence">Residential status</label>
+              <select id="india-tax-residence" required>
+                <option value="undetermined">Not yet determined</option>
+                <option value="resident">Resident</option>
+                <option value="resident_not_ordinarily_resident">Resident but not ordinarily resident (RNOR)</option>
+                <option value="non_resident">Non-resident</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="india-tax-regime">Tax regime</label>
+              <select id="india-tax-regime" required>
+                <option value="undetermined">Not yet determined</option>
+                <option value="new">New regime</option>
+                <option value="old">Old regime</option>
+                <option value="not_applicable">Not applicable</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="india-tax-age">Age at end of tax period (optional)</label>
+              <input id="india-tax-age" type="number" min="0" step="1" placeholder="Enter age if relevant" />
+              <p class="hint">Age may affect certain old-regime slab assessments.</p>
+            </div>
+          </div>
+
+          <h3 class="section-title">3. Income for this tax period</h3>
+          <p class="hint">
+            Enter gross amounts in INR. Do not copy payout or cash-received
+            figures unless they represent the correct amount for this tax head.
+          </p>
+          <div id="india-tax-income-rows"></div>
+          <div class="button-row">
+            <button id="india-tax-add-income" class="secondary" type="button">Add income entry</button>
+          </div>
+
+          <h3 class="section-title">4. Deductions (optional)</h3>
+          <p class="hint">
+            Add only deductions you want assessed. Each entry must be explicitly
+            confirmed; regime and legal eligibility still require review.
+          </p>
+          <div id="india-tax-deduction-rows"></div>
+          <div class="button-row">
+            <button id="india-tax-add-deduction" class="secondary" type="button">Add deduction</button>
+          </div>
+
+          <h3 class="section-title">5. Tax payments and credits</h3>
+          <p class="hint">
+            Enter all four amounts explicitly. Enter 0 where there is no credit;
+            blank fields are not treated as zero.
+          </p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="india-tax-tds">TDS (INR)</label>
+              <input id="india-tax-tds" type="number" min="0" step="0.01" required />
+            </div>
+            <div class="field">
+              <label for="india-tax-tcs">TCS (INR)</label>
+              <input id="india-tax-tcs" type="number" min="0" step="0.01" required />
+            </div>
+            <div class="field">
+              <label for="india-tax-advance">Advance tax paid (INR)</label>
+              <input id="india-tax-advance" type="number" min="0" step="0.01" required />
+            </div>
+            <div class="field">
+              <label for="india-tax-self-assessment">Self-assessment tax paid (INR)</label>
+              <input id="india-tax-self-assessment" type="number" min="0" step="0.01" required />
+            </div>
+          </div>
+
+          <div id="india-tax-error" class="error" role="alert"></div>
+          <button class="primary-button" type="submit">Assess India tax readiness</button>
+        </form>
+
+        <section id="india-tax-result" class="source-card" hidden aria-live="polite">
+          <h3>Tax readiness assessment</h3>
+          <p id="india-tax-status"></p>
+          <p id="india-tax-rule-status"></p>
+          <p id="india-tax-disclaimer" class="warning"></p>
+          <h4>Assessment details</h4>
+          <div id="india-tax-details" class="tax-assessment-details"></div>
+        </section>
+      </section>
+      <section id="india-44ada-readiness" class="panel" hidden style="display:none">
+        <h2>44ADA Assessment</h2>
+        <p class="sub">Assess the available eligibility conditions for presumptive professional income. This assessment does not determine final tax liability.</p>
+        <p class="hint">Open the complete standalone workspace: <a href="/india/44ada-calculator/">India 44ADA Assessment</a>.</p>
+
+        <div class="warning">
+          Eligibility and profession classification are assessed through the existing period-aware engine. A presumptive-income amount is not calculated unless a matching, verified statutory rate rule and source are available. No rate is assumed here.
+        </div>
+
+        <form id="india-44ada-form" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="india-44ada-period">Tax period and legislation</label>
+              <select id="india-44ada-period" required>
+                <option value="assessment_year">AY 2026-27 - Income-tax Act, 1961</option>
+                <option value="tax_year">TY 2026-27 - Income-tax Act, 2025</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="india-44ada-entity">Taxpayer entity</label>
+              <select id="india-44ada-entity" required>
+                <option value="individual">Individual</option>
+                <option value="firm">Partnership firm (not LLP)</option>
+                <option value="llp" disabled>LLP - not eligible under this scheme</option>
+                <option value="company" disabled>Company - not eligible under this scheme</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="india-44ada-residence">Residential status</label>
+              <select id="india-44ada-residence" required>
+                <option value="resident">Resident</option>
+                <option value="resident_not_ordinarily_resident">Resident but not ordinarily resident</option>
+                <option value="non_resident">Non-resident</option>
+                <option value="undetermined">Not yet determined</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="india-44ada-profession">Profession or activity classification</label>
+              <select id="india-44ada-profession" required>
+                <option value="">Select a classification</option>
+                <option value="legal">Legal</option>
+                <option value="medical">Medical</option>
+                <option value="engineering">Engineering</option>
+                <option value="architectural">Architectural</option>
+                <option value="accountancy">Accountancy</option>
+                <option value="technical_consultancy">Technical consultancy</option>
+                <option value="interior_decoration">Interior decoration</option>
+                <option value="information_technology">Information technology</option>
+                <option value="company_secretary">Company secretary</option>
+                <option value="other_notified_profession">Other notified profession</option>
+                <option value="film_artist">Film artist</option>
+                <option value="authorised_representative">Authorised representative</option>
+                <option value="creator">Creator</option>
+                <option value="freelance_creator">Freelance creator</option>
+                <option value="general_consultant">General consultant</option>
+                <option value="other">Other</option>
+                <option value="unknown">Unknown / not classified</option>
+              </select>
+              <p class="hint">Creator and freelance-creator classifications are not automatically treated as specified professions. The catalogue may require notification or activity review.</p>
+            </div>
+
+            <div class="field">
+              <label for="india-44ada-gross">Gross professional receipts (INR)</label>
+              <input id="india-44ada-gross" type="number" min="0" step="0.01" required>
+            </div>
+
+            <div class="field">
+              <label for="india-44ada-cash-like">Cash-like receipts (INR), if applicable</label>
+              <input id="india-44ada-cash-like" type="number" min="0" step="0.01">
+              <p class="hint">Do not enter zero unless that is the actual amount. This information may be required when receipts exceed the standard threshold.</p>
+            </div>
+
+            <div class="field">
+              <label for="india-44ada-regime">Tax regime for threshold assessment</label>
+              <select id="india-44ada-regime" required>
+                <option value="undetermined">Not yet determined</option>
+                <option value="old">Old regime</option>
+                <option value="new">New regime</option>
+              </select>
+              <p class="hint">Used only for the lower-profit threshold assessment. Confirm the applicable regime for this period.</p>
+            </div>
+
+            <div class="field">
+              <label for="india-44ada-age">Age during the tax period (years)</label>
+              <input id="india-44ada-age" type="number" min="0" max="120" step="1" placeholder="Enter age where applicable">
+              <p class="hint">Used to resolve age-based old-regime thresholds where applicable. Leave blank if not applicable.</p>
+            </div>
+
+            <div class="field">
+              <label for="india-44ada-total-income">Total income for the tax period (INR)</label>
+              <input id="india-44ada-total-income" type="number" min="0" step="0.01" placeholder="Enter total income when required">
+              <p class="hint">Needed when actual professional profit is below the configured 50% benchmark. Do not substitute gross receipts for total income.</p>
+            </div>
+
+            <div class="field">
+              <label for="india-44ada-actual-profit">Actual professional profit claimed (INR)</label>
+              <input id="india-44ada-actual-profit" type="number" min="0" step="0.01">
+              <p class="hint">Optional for eligibility review. Required for a presumptive-income calculation if the applicable statutory rate rule is verified. Must not exceed gross professional receipts.</p>
+            </div>
+          </div>
+
+          <div id="india-44ada-error" class="error" role="alert"></div>
+          <button type="submit" class="primary-button">Assess 44ADA eligibility</button>
+        </form>
+
+        <section id="india-44ada-result" class="source-card" hidden aria-live="polite">
+          <h3>Eligibility assessment</h3>
+          <p id="india-44ada-status"></p>
+          <h4>Assessment findings</h4>
+          <div id="india-44ada-reasons"></div>
+          <p class="warning">Presumptive professional income is calculated only when eligibility is established and a matching verified statutory rate rule is available. This workspace does not calculate taxable income, tax payable, rebate, surcharge or cess.</p>
+          <p class="hint">A presumptive-income calculation requires a matching verified rate rule and authoritative source. No unverified rate has been applied.</p>
+        </section>
+      </section>
+
+<section class="content-section">
+        <h2>How the Creator Stack India works</h2>
+        <p>
+          Creator income can pass through several separate deductions before it
+          reaches your bank account. This calculator keeps platform fees,
+          payment processing fees and foreign-exchange costs separate.
+        </p>
+        <ul>
+          <li><strong>Platform fees:</strong> deductions applied before the payout route when your entered amount is a contract or gross amount.</li>
+          <li><strong>Payment processing:</strong> fees charged by the payment provider or payout route.</li>
+          <li><strong>FX cost:</strong> the difference between the reference exchange rate and the rate after your entered markup.</li>
+          <li><strong>Estimated take-home:</strong> the amount remaining after the modeled deductions and any optional planning reserve.</li>
+        </ul>
+        <p>
+          If an amount is already after platform fees, select that stage. If it
+          has already reached your account, select "Already received" so the
+          calculator does not deduct payout fees or convert it again.
+        </p>
+      </section>
+
+      <section class="content-section">
+        <h2>What is the Creator Stack India?</h2>
+        <p>
+          The Creator Stack India helps you understand your income as
+          one combined picture instead of treating every platform or client
+          payment separately. If you earn through content platforms,
+          freelance marketplaces, sponsorships or other creator work, you
+          can model those income sources together.
+        </p>
+        <p>
+          The goal is to estimate what remains after the deductions you
+          enter, including applicable platform fees, payment processing
+          costs and currency conversion impact. It is a planning tool:
+          actual payouts depend on the fees, exchange rates and payment
+          arrangements that apply to your transactions.
+        </p>
+
+        <h3>Income sources you can bring together</h3>
+        <p>
+          Your creator business may earn money from several different
+          activities. Examples include:
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Income source</th>
+                <th>Examples</th>
+                <th>What to consider</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Video and content platforms</td>
+                <td>YouTube and other content platforms</td>
+                <td>Whether the amount is before or after platform deductions</td>
+              </tr>
+              <tr>
+                <td>Freelance marketplaces</td>
+                <td>Upwork and similar marketplaces</td>
+                <td>Marketplace fees and the stage at which income is entered</td>
+              </tr>
+              <tr>
+                <td>Direct client work</td>
+                <td>Design, development, consulting and writing projects</td>
+                <td>Payment-provider fees and currency conversion</td>
+              </tr>
+              <tr>
+                <td>Sponsorships and partnerships</td>
+                <td>Brand deals and creator collaborations</td>
+                <td>Whether the entered amount includes any deductions</td>
+              </tr>
+              <tr>
+                <td>Other creator income</td>
+                <td>Digital products and other independent work</td>
+                <td>The actual payment and fee arrangement</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Where can money be deducted?</h3>
+        <p>
+          Money can pass through more than one stage before reaching your
+          account. Keeping these stages separate helps avoid applying the
+          same deduction twice.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Stage</th>
+                <th>What it means</th>
+                <th>What to check</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Platform deductions</td>
+                <td>A fee or share deducted by the platform or marketplace</td>
+                <td>Whether your entered income is before or after this deduction</td>
+              </tr>
+              <tr>
+                <td>Payment processing</td>
+                <td>A charge applied by a payment provider or payout route</td>
+                <td>The fee amount and fee basis you enter</td>
+              </tr>
+              <tr>
+                <td>Currency conversion</td>
+                <td>The impact of converting between the income currency and payout currency</td>
+                <td>Your reference exchange rate and entered FX markup</td>
+              </tr>
+              <tr>
+                <td>Optional planning reserve</td>
+                <td>An amount you choose to set aside for planning</td>
+                <td>Your own entered reserve; it is not a tax calculation</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Choose the correct income stage</h3>
+        <p>
+          One of the most important inputs is the stage at which you enter
+          an income amount. The same income figure can produce different
+          results depending on whether platform deductions have already
+          happened.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Your income stage</th>
+                <th>Meaning</th>
+                <th>Why it matters</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Before platform fees</td>
+                <td>The amount is entered before the platform deduction</td>
+                <td>A platform fee may still need to be modeled</td>
+              </tr>
+              <tr>
+                <td>After platform fees</td>
+                <td>The platform deduction has already been applied</td>
+                <td>Do not deduct that platform fee again</td>
+              </tr>
+              <tr>
+                <td>Already received</td>
+                <td>The money has already reached your account</td>
+                <td>Do not apply payout fees or currency conversion again</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>How to understand your results</h3>
+        <p>
+          The calculator presents a combined estimate and a breakdown
+          of the modeled income and deductions. Read the figures together
+          rather than treating the final number as a guaranteed bank payout.
+        </p>
+        <ul>
+          <li>
+            <strong>Income source breakdown:</strong> shows how each entered
+            income source contributes to the combined calculation.
+          </li>
+          <li>
+            <strong>Where money is leaking:</strong> helps identify the
+            platform, processing and FX costs included in your inputs.
+          </li>
+          <li>
+            <strong>Estimated take-home:</strong> shows the modeled amount
+            remaining after applicable entered deductions and any optional
+            planning reserve.
+          </li>
+          <li>
+            <strong>Compliance checklist:</strong> highlights items to
+            consider; it is not a legal or tax determination.
+          </li>
+        </ul>
+
+        <h3>Who can use this calculator?</h3>
+        <p>
+          The Creator Stack India is designed for people whose income
+          comes from more than one platform, client or creator activity.
+          This can include YouTubers, streamers, designers, developers,
+          writers, consultants, independent professionals and creators
+          working with international brands.
+        </p>
+        <p>
+          It can also help someone with a single income source understand
+          the different costs between an earned amount and the amount
+          received.
+        </p>
+
+        <h3>Example: combining different income streams</h3>
+        <p>
+          Imagine a creator enters income from YouTube, freelance work and
+          another creator platform. The calculator brings those entries
+          together so the person can examine their combined income and
+          the deductions modeled for each source.
+        </p>
+        <p>
+          The example below illustrates the structure only. It does not
+          assume any platform fee, payment-provider charge or exchange
+          rate.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Income source</th>
+                <th>Illustrative entered amount</th>
+                <th>What to review</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>YouTube</td>
+                <td>2,000</td>
+                <td>Whether the amount is before or after YouTube's share</td>
+              </tr>
+              <tr>
+                <td>Freelance work</td>
+                <td>1,000</td>
+                <td>Whether marketplace fees have already been deducted</td>
+              </tr>
+              <tr>
+                <td>Other creator income</td>
+                <td>500</td>
+                <td>The payment route and applicable entered costs</td>
+              </tr>
+              <tr>
+                <td><strong>Combined income</strong></td>
+                <td><strong>3,500</strong></td>
+                <td>Before any additional modeled deductions</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          These amounts are illustrative and use no specified currency.
+          Your actual result depends on the currencies, income stages,
+          fees and exchange rates you enter.
+        </p>
+        <div class="direct-answer">
+          <h3>How do you calculate combined creator income after fees?</h3>
+          <p>
+            To estimate combined creator income after fees, enter each
+            platform, client or creator payment separately. Select the
+            correct income stage, provide applicable fee information,
+            and enter currency conversion details where needed. The
+            Creator Stack India combines the modeled results using
+            the information you provide.
+          </p>
+          <ol>
+            <li>Add each income source separately.</li>
+            <li>
+              Select whether the amount is before platform fees,
+              after platform fees or already received.
+            </li>
+            <li>
+              Enter applicable payment processing fees using verified
+              information or your own fee details.
+            </li>
+            <li>
+              Enter the relevant currencies and exchange-rate details
+              when conversion is required.
+            </li>
+            <li>
+              Calculate your combined estimate and review the
+              income-source and deduction breakdowns.
+            </li>
+          </ol>
+          <p>
+            Do not apply a platform deduction again if it has already
+            been removed from the amount you entered.
+          </p>
+        </div>
+
+        <div class="direct-answer">
+          <h3>How do payment fees and currency conversion affect creator take-home?</h3>
+          <p>
+            Payment fees and currency conversion can reduce the amount
+            you receive from creator income. A payment provider may
+            charge processing or withdrawal fees, while currency
+            conversion can affect the final amount through the exchange
+            rate and any FX markup you enter.
+          </p>
+          <p>
+            The calculator models the applicable costs from your inputs.
+            It does not automatically know every provider's current
+            charges or guarantee that your bank will use the same
+            exchange rate. Check actual provider pricing and transaction
+            statements before relying on an estimate.
+          </p>
+        </div>
+
+        <h3>Important assumptions and limitations</h3>
+        <ul>
+          <li>
+            Enter accurate fee information. A result is only as reliable
+            as the inputs and available fee verification.
+          </li>
+          <li>
+            Do not enter a platform deduction again if it has already
+            been removed from the income amount.
+          </li>
+          <li>
+            Exchange-rate estimates may differ from the rate applied by
+            your bank or payment provider.
+          </li>
+          <li>
+            An optional reserve is a planning assumption, not tax payable
+            or a tax liability calculation.
+          </li>
+          <li>
+            The calculator does not guarantee the amount that will arrive
+            in your bank account.
+          </li>
+          <li>
+            What-if and export features are currently disabled.
+          </li>
+        </ul>
+      </section>
+
+      <section class="content-section" id="faqs">
+        <h2>Frequently asked questions</h2>
+
+        <details>
+          <summary>What is the Creator Stack India?</summary>
+          <p>
+            It is a calculator for bringing multiple creator and freelance
+            income sources into one combined estimate, while modeling
+            applicable platform deductions, payment costs and FX impact
+            from the information you provide.
+          </p>
+        </details>
+
+        <details>
+          <summary>Can I combine YouTube and freelance income?</summary>
+          <p>
+            Yes. You can enter different income sources in the same
+            calculation. Make sure you select the correct income stage
+            for each source so deductions are not counted twice.
+          </p>
+        </details>
+
+        <details>
+          <summary>Can I add income from multiple platforms?</summary>
+          <p>
+            The calculator is designed to model multiple income sources.
+            Add each source separately and provide its relevant income,
+            currency and fee information.
+          </p>
+        </details>
+
+        <details>
+          <summary>Does the calculator automatically know every platform fee?</summary>
+          <p>
+            No. Do not assume a fee is verified unless the calculator
+            explicitly identifies it as verified. Where a fee is not
+            verified, enter the applicable fee yourself rather than
+            relying on an assumed default.
+          </p>
+        </details>
+
+        <details>
+          <summary>What if I do not know my payment provider's fee?</summary>
+          <p>
+            Check the provider's current pricing or transaction statement
+            before entering a fee. An unknown fee should not be treated
+            as a confirmed zero-cost payout.
+          </p>
+        </details>
+
+        <details>
+          <summary>What is the difference between gross income and estimated take-home?</summary>
+          <p>
+            Gross income is the amount before the deductions that apply
+            at the selected income stage. Estimated take-home is the
+            modeled amount remaining after the applicable deductions
+            and any optional planning reserve entered into the calculator.
+          </p>
+        </details>
+
+        <details>
+          <summary>How does currency conversion affect my income?</summary>
+          <p>
+            When income is converted into another currency, the exchange
+            rate and any entered FX markup affect the converted amount.
+            Your bank or provider may apply a different rate or additional
+            charges.
+          </p>
+        </details>
+
+        <details>
+          <summary>Can I enter income after platform fees have already been deducted?</summary>
+          <p>
+            Yes. Select the after-platform-fees income stage where
+            applicable. This helps prevent the same platform deduction
+            from being applied again.
+          </p>
+        </details>
+
+        <details>
+          <summary>Can I enter money that has already reached my account?</summary>
+          <p>
+            Yes. Use the Already received stage when the amount has
+            already reached your account. The calculator should not
+            deduct payout fees or convert that amount again.
+          </p>
+        </details>
+
+        <details>
+          <summary>Does this calculator tell me how much tax I owe?</summary>
+          <p>
+            No. Any optional reserve is an amount you choose for planning.
+            It is not a calculation of your actual tax liability.
+            Consult a qualified tax professional for advice about your
+            circumstances.
+          </p>
+        </details>
+
+        <details>
+          <summary>Will the estimated result exactly match my bank payout?</summary>
+          <p>
+            Not necessarily. Actual payouts can differ because of provider
+            pricing, exchange-rate spreads, timing, intermediary charges
+            and other transaction-specific adjustments.
+          </p>
+        </details>
+
+        <details>
+          <summary>Is the Creator Stack India free?</summary>
+          <p>
+            Yes. The Creator Stack India is available as a free
+            DollarDost tool.
+          </p>
+        </details>
+      </section>
+
+    </main>
+
+    <footer>
+      <div class="container">
+        DollarDost | Creator income tools |
+        <a href="/">Back to DollarDost</a>
+      </div>
+    </footer>
+
+    <script>
+      import { calculateCreatorStack } from "../../lib/india-creator-stack/calculate";
+      import { assessGstReadiness } from "../../lib/india-creator-stack/gst-readiness";
+      import { assessIndiaCreatorTaxReadiness } from "../../lib/india-creator-stack/india-tax-adapter.ts";
+      import { assessPresumptiveIncome } from "../../lib/india-tax/presumptive-assessment.ts";
+      import { calculateIndiaTax } from "../../lib/india-tax/calculation-engine.ts";
+      import { assessPresumptiveLowerProfit } from "../../lib/india-tax/presumptive-lower-profit.ts";
+      import {
+        platformPresets,
+        paymentRoutePresets,
+        toEnginePlatformPreset,
+        toEnginePaymentRoute,
+      } from "../../lib/india-creator-stack/presets";
+      import type {
+        CreatorStackInput,
+        IncomeSource,
+        BusinessExpense,
+        FxRate,
+        TaxReserve,
+      } from "../../lib/india-creator-stack/types";
+      // India Creator Stack workspace switcher.
+      const workspaceButtons = Array.from(
+        document.querySelectorAll<HTMLButtonElement>("[data-workspace-target]")
+      );
+
+      const gstWorkspace = document.querySelector<HTMLElement>("#gst-readiness-workspace")!;
+
+      const incomeTaxWorkspace = document.querySelector<HTMLElement>("#india-tax-readiness")!;
+      const presumptiveWorkspace = document.querySelector<HTMLElement>("#india-44ada-readiness")!;
+
+      const workspacePanels: Record<string, HTMLElement[]> = {
+        gst: [gstWorkspace],
+        "income-tax": [incomeTaxWorkspace],
+        presumptive: [presumptiveWorkspace],
+      };
+
+      const setWorkspaceVisibility = (element: HTMLElement, visible: boolean) => {
+        element.hidden = !visible;
+        element.style.display = visible ? "" : "none";
+      };
+
+      workspaceButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const target = button.dataset.workspaceTarget ?? "";
+          const isAlreadyOpen = button.getAttribute("aria-expanded") === "true";
+
+          Object.values(workspacePanels).flat().forEach((panel) => {
+            setWorkspaceVisibility(panel, false);
+          });
+
+          workspaceButtons.forEach((item) => {
+            item.setAttribute("aria-expanded", "false");
+          });
+
+          if (!isAlreadyOpen && workspacePanels[target]) {
+            workspacePanels[target].forEach((panel) => {
+              setWorkspaceVisibility(panel, true);
+            });
+            button.setAttribute("aria-expanded", "true");
+          }
+        });
+      });
+
+      // Independent 44ADA eligibility assessment using the existing engine.
+      const presumptiveAssessmentForm =
+        document.querySelector<HTMLFormElement>("#india-44ada-form")!;
+      const presumptiveAssessmentError =
+        document.querySelector<HTMLDivElement>("#india-44ada-error")!;
+      const presumptiveAssessmentResult =
+        document.querySelector<HTMLElement>("#india-44ada-result")!;
+      const presumptiveAssessmentStatus =
+        document.querySelector<HTMLElement>("#india-44ada-status")!;
+      const presumptiveAssessmentReasons =
+        document.querySelector<HTMLDivElement>("#india-44ada-reasons")!;
+
+      presumptiveAssessmentForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        presumptiveAssessmentError.style.display = "none";
+        presumptiveAssessmentError.textContent = "";
+        presumptiveAssessmentResult.hidden = true;
+
+        try {
+          const periodChoice =
+            presumptiveAssessmentForm.querySelector<HTMLSelectElement>("#india-44ada-period")!.value;
+
+          const period = periodChoice === "assessment_year"
+            ? {
+                kind: "assessment_year" as const,
+                act: "income_tax_act_1961" as const,
+                assessmentYear: "2026-27",
+                previousYear: "2025-26",
+              }
+            : {
+                kind: "tax_year" as const,
+                act: "income_tax_act_2025" as const,
+                taxYear: "2026-27",
+                financialYear: "2026-27",
+              };
+
+          const scheme = periodChoice === "assessment_year"
+            ? "old_44ada"
+            : "new_section_58_profession";
+
+          const taxpayerEntity =
+            presumptiveAssessmentForm.querySelector<HTMLSelectElement>("#india-44ada-entity")!.value;
+          const residentialStatus =
+            presumptiveAssessmentForm.querySelector<HTMLSelectElement>("#india-44ada-residence")!.value;
+          const professionId =
+            presumptiveAssessmentForm.querySelector<HTMLSelectElement>("#india-44ada-profession")!.value;
+          const grossRaw =
+            presumptiveAssessmentForm.querySelector<HTMLInputElement>("#india-44ada-gross")!.value.trim();
+          const cashLikeRaw =
+            presumptiveAssessmentForm.querySelector<HTMLInputElement>("#india-44ada-cash-like")!.value.trim();
+          const actualProfitRaw =
+            presumptiveAssessmentForm.querySelector<HTMLInputElement>("#india-44ada-actual-profit")!.value.trim();
+
+          if (!professionId) {
+            throw new Error("Select a profession or activity classification.");
+          }
+
+          if (grossRaw === "") {
+            throw new Error("Enter gross professional receipts in INR.");
+          }
+
+          const grossReceiptsRupees = Number(grossRaw);
+          if (!Number.isFinite(grossReceiptsRupees) || grossReceiptsRupees < 0) {
+            throw new Error("Gross professional receipts must be a non-negative INR amount.");
+          }
+
+          const eligibilityInput: Record<string, unknown> = {
+            period,
+            scheme,
+            taxpayerEntity,
+            residentialStatus,
+            activity: "specified_profession",
+            professionId,
+            grossReceiptsRupees,
+          };
+
+          if (cashLikeRaw !== "") {
+            const cashLikeReceiptsRupees = Number(cashLikeRaw);
+            if (!Number.isFinite(cashLikeReceiptsRupees) || cashLikeReceiptsRupees < 0) {
+              throw new Error("Cash-like receipts must be a non-negative INR amount.");
+            }
+            if (cashLikeReceiptsRupees > grossReceiptsRupees) {
+              throw new Error("Cash-like receipts cannot exceed gross professional receipts.");
+            }
+            eligibilityInput.cashLikeReceiptsRupees = cashLikeReceiptsRupees;
+          }
+
+          let actualProfitRupees: number | undefined;
+
+          if (actualProfitRaw !== "") {
+            actualProfitRupees = Number(actualProfitRaw);
+
+            if (!Number.isFinite(actualProfitRupees) || actualProfitRupees < 0) {
+              throw new Error("Actual professional profit must be a non-negative INR amount.");
+            }
+
+            if (actualProfitRupees > grossReceiptsRupees) {
+              throw new Error("Actual professional profit cannot exceed gross professional receipts.");
+            }
+          }
+
+                    const assessment = assessPresumptiveIncome(
+            eligibilityInput,
+            actualProfitRupees
+          );
+
+          const taxRegime =
+            presumptiveAssessmentForm.querySelector<HTMLSelectElement>("#india-44ada-regime")!.value;
+          const ageRaw =
+            presumptiveAssessmentForm.querySelector<HTMLInputElement>("#india-44ada-age")!.value.trim();
+          const totalIncomeRaw =
+            presumptiveAssessmentForm.querySelector<HTMLInputElement>("#india-44ada-total-income")!.value.trim();
+
+          const lowerProfitEligibilityStatus =
+            assessment.eligibilityStatus === "eligible"
+              ? "eligible"
+              : assessment.eligibilityStatus === "ineligible"
+                ? "ineligible"
+                : "requires_review";
+
+          const lowerProfitInput: Record<string, unknown> = {
+            period,
+            taxpayerEntity,
+            residentialStatus,
+            taxRegime,
+            grossReceiptsRupees,
+            eligibilityStatus: lowerProfitEligibilityStatus,
+            professionId,
+          };
+
+          if (actualProfitRupees !== undefined) {
+            lowerProfitInput.actualProfitRupees = actualProfitRupees;
+          }
+
+          if (ageRaw !== "") {
+            const ageDuringPeriod = Number(ageRaw);
+            if (!Number.isInteger(ageDuringPeriod) || ageDuringPeriod < 0 || ageDuringPeriod > 120) {
+              throw new Error("Age must be a whole number between 0 and 120.");
+            }
+            lowerProfitInput.ageDuringPeriod = ageDuringPeriod;
+          }
+
+          if (totalIncomeRaw !== "") {
+            const totalIncomeRupees = Number(totalIncomeRaw);
+            if (!Number.isFinite(totalIncomeRupees) || totalIncomeRupees < 0) {
+              throw new Error("Total income must be a non-negative INR amount.");
+            }
+            lowerProfitInput.totalIncomeRupees = totalIncomeRupees;
+          }
+
+          const lowerProfitAssessment = assessPresumptiveLowerProfit(
+            lowerProfitInput as Parameters<typeof assessPresumptiveLowerProfit>[0]
+          );
+
+          presumptiveAssessmentStatus.textContent =
+            `Eligibility status: ${String(assessment.eligibilityStatus).replaceAll("_", " ")}. Calculation status: ${String(assessment.status).replaceAll("_", " ")}`;
+
+                    presumptiveAssessmentReasons.replaceChildren();
+
+          const lowerProfitHeading = document.createElement("h4");
+          lowerProfitHeading.textContent = "Lower-profit, books and audit assessment";
+          presumptiveAssessmentReasons.append(lowerProfitHeading);
+
+          const lowerProfitSummary = document.createElement("p");
+          lowerProfitSummary.textContent =
+            `Lower-profit status: ${lowerProfitAssessment.status.replaceAll("_", " ")}. ` +
+            `Condition: ${lowerProfitAssessment.lowerProfitCondition}.`;
+          presumptiveAssessmentReasons.append(lowerProfitSummary);
+
+          const lowerProfitDetails = [
+            `Books status: ${lowerProfitAssessment.booksStatus.replaceAll("_", " ")}.`,
+            `Audit status: ${lowerProfitAssessment.auditStatus.replaceAll("_", " ")}.`,
+            `Threshold: ${lowerProfitAssessment.thresholdRupees == null
+              ? "Not resolved"
+              : new Intl.NumberFormat("en-IN", {
+                  style: "currency",
+                  currency: "INR",
+                  maximumFractionDigits: 0,
+                }).format(lowerProfitAssessment.thresholdRupees)}.`,
+            `Total income exceeds threshold: ${
+              lowerProfitAssessment.totalIncomeExceedsThreshold == null
+                ? "Not determined"
+                : lowerProfitAssessment.totalIncomeExceedsThreshold ? "Yes" : "No"
+            }.`,
+            `Provision: ${lowerProfitAssessment.source.provision}.`,
+            `Threshold basis: ${lowerProfitAssessment.source.thresholdBasis}.`,
+          ];
+
+          const lowerProfitList = document.createElement("ul");
+          lowerProfitList.className = "result-list";
+
+          for (const detail of lowerProfitDetails) {
+            const item = document.createElement("li");
+            item.textContent = detail;
+            lowerProfitList.append(item);
+          }
+
+          for (const reason of lowerProfitAssessment.reasons) {
+            const item = document.createElement("li");
+            item.textContent = reason;
+            lowerProfitList.append(item);
+          }
+
+          presumptiveAssessmentReasons.append(lowerProfitList);
+
+          const lowerProfitCaveat = document.createElement("p");
+          lowerProfitCaveat.className = "warning";
+          lowerProfitCaveat.textContent =
+            "This lower-profit, books and audit assessment is provisional. Its configured 50% benchmark and thresholds have not been legally verified. Confirm the applicable legislation, notifications, taxpayer facts and statutory conditions before relying on the result. Books obligations are assessed independently of the audit trigger.";
+          presumptiveAssessmentReasons.append(lowerProfitCaveat);
+
+          const reasons = [
+            ...(Array.isArray(assessment.eligibilityReasons)
+              ? assessment.eligibilityReasons
+              : []),
+            ...(Array.isArray(assessment.issues)
+              ? assessment.issues
+              : []),
+          ];
+
+          if (assessment.status === "requires_review") {
+            reasons.push(
+              "No presumptive-income amount is available until a matching verified statutory rate rule is registered for this tax period."
+            );
+          }
+
+          if (reasons.length === 0) {
+            reasons.push("The engine did not return additional assessment findings.");
+          }
+
+          const list = document.createElement("ul");
+          list.className = "result-list";
+
+          reasons.forEach((reason: unknown) => {
+            const item = document.createElement("li");
+            item.textContent = String(reason);
+            list.append(item);
+          });
+
+          presumptiveAssessmentReasons.append(list);
+
+          if (
+            assessment.calculationPerformed &&
+            assessment.presumptiveIncomeRupees !== null
+          ) {
+            const currency = new Intl.NumberFormat("en-IN", {
+              style: "currency",
+              currency: "INR",
+              maximumFractionDigits: 0,
+            });
+
+            const amount = document.createElement("p");
+            amount.textContent =
+              `Presumptive professional income: ${currency.format(assessment.presumptiveIncomeRupees)}`;
+            presumptiveAssessmentReasons.append(amount);
+          }
+
+          if (Array.isArray(assessment.breakdown) && assessment.breakdown.length > 0) {
+            const breakdownHeading = document.createElement("h4");
+            breakdownHeading.textContent = "Calculation breakdown";
+            presumptiveAssessmentReasons.append(breakdownHeading);
+
+            const breakdownList = document.createElement("ul");
+            breakdownList.className = "result-list";
+
+            assessment.breakdown.forEach((entry) => {
+              const item = document.createElement("li");
+              item.textContent =
+                `${entry.label}: ${new Intl.NumberFormat("en-IN", {
+                  style: "currency",
+                  currency: "INR",
+                  maximumFractionDigits: 0,
+                }).format(entry.amountRupees)}`;
+              breakdownList.append(item);
+            });
+
+            presumptiveAssessmentReasons.append(breakdownList);
+          }
+
+          if (assessment.source) {
+            const sourceHeading = document.createElement("h4");
+            sourceHeading.textContent = "Statutory rule source";
+            presumptiveAssessmentReasons.append(sourceHeading);
+
+            const sourceDetails = document.createElement("p");
+            sourceDetails.textContent =
+              `${assessment.source.title} - ${assessment.source.authority}`;
+            presumptiveAssessmentReasons.append(sourceDetails);
+
+            if (assessment.source.provision) {
+              const provision = document.createElement("p");
+              provision.textContent = `Provision: ${assessment.source.provision}`;
+              presumptiveAssessmentReasons.append(provision);
+            }
+
+            const sourceLink = document.createElement("a");
+            sourceLink.href = assessment.source.url;
+            sourceLink.target = "_blank";
+            sourceLink.rel = "noopener noreferrer";
+            sourceLink.textContent = "View statutory source";
+            presumptiveAssessmentReasons.append(sourceLink);
+          }
+
+          presumptiveAssessmentResult.hidden = false;
+        } catch (error) {
+          presumptiveAssessmentError.textContent =
+            error instanceof Error ? error.message : "The 44ADA eligibility assessment could not be completed.";
+          presumptiveAssessmentError.style.display = "block";
+        }
+      });
+      const form = document.querySelector<HTMLFormElement>("#creator-stack-form")!;
+      const sourcesContainer = document.querySelector<HTMLDivElement>("#income-sources")!;
+      const sourceTemplate = document.querySelector<HTMLTemplateElement>("#income-source-template")!;
+      const addSourceButton = document.querySelector<HTMLButtonElement>("#add-income-source")!;
+      const expenseContainer = document.querySelector<HTMLDivElement>("#expense-list")!;
+      const expenseTemplate = document.querySelector<HTMLTemplateElement>("#expense-template")!;
+      const addExpenseButton = document.querySelector<HTMLButtonElement>("#add-business-expense")!;
+      const reportingPeriodEnabled = document.querySelector<HTMLInputElement>("#reporting-period-enabled")!;
+      const reportingPeriodFields = document.querySelector<HTMLDivElement>("#reporting-period-fields")!;
+      const periodStart = document.querySelector<HTMLInputElement>("#period-start")!;
+      const periodEnd = document.querySelector<HTMLInputElement>("#period-end")!;
+      const errorBox = document.querySelector<HTMLDivElement>("#form-error")!;
+      const results = document.querySelector<HTMLElement>("#results")!;
+      const taxEnabled = document.querySelector<HTMLInputElement>("#tax-enabled")!;
+      const taxFields = document.querySelector<HTMLDivElement>("#tax-fields")!;
+      let sourceCounter = 0;
+      let expenseCounter = 0;
+
+      const value = (root: ParentNode, field: string): string => {
+        const element = root.querySelector<HTMLInputElement | HTMLSelectElement>(`[data-field="${field}"]`);
+        return element?.value.trim() ?? "";
+      };
+
+      const numberValue = (root: ParentNode, field: string): number => {
+        const raw = value(root, field);
+        if (raw === "") throw new Error(`Please enter ${field.replaceAll(/([A-Z])/g, " $1").toLowerCase()}.`);
+        const parsed = Number(raw);
+        if (!Number.isFinite(parsed)) throw new Error(`Invalid number for ${field}.`);
+        return parsed;
+      };
+
+      function updateSourceCard(card: HTMLElement) {
+        const category = value(card, "category");
+        const isYouTube = category === "youtube";
+        const youtubeQuestion = card.querySelector<HTMLElement>(".youtube-question")!;
+
+        const receivedCurrency = card.querySelector<HTMLElement>("[data-received-currency]")!;
+        const platformFees = card.querySelector<HTMLElement>(".platform-fees")!;
+        const routeFields = card.querySelector<HTMLElement>(".route-fields")!;
+
+        youtubeQuestion.hidden = !isYouTube;
+
+        const selectedStage = value(card, "amountStage");
+
+        receivedCurrency.hidden = selectedStage !== "net_received";
+        platformFees.hidden = selectedStage !== "contract_amount";
+        routeFields.hidden = selectedStage === "net_received";
+
+        const sourceCurrency = value(card, "currency");
+const payoutCurrency = value(card, "payoutCurrency");
+
+const receivedCurrencySelect =
+  card.querySelector<HTMLSelectElement>('[data-field="receivedCurrency"]')!;
+
+if (selectedStage === "net_received") {
+  receivedCurrencySelect.value = sourceCurrency;
+  receivedCurrencySelect.disabled = true;
+} else {
+  receivedCurrencySelect.disabled = false;
+}
+        const reportingCurrency = (document.querySelector<HTMLSelectElement>("#reporting-currency")!).value;
+        const sourceRate = card.querySelector<HTMLInputElement>('[data-field="sourceReportingRate"]')!;
+        const payoutRate = card.querySelector<HTMLInputElement>('[data-field="payoutReportingRate"]')!;
+
+        sourceRate.required = sourceCurrency !== reportingCurrency;
+        sourceRate.disabled = sourceCurrency === reportingCurrency;
+        if (sourceRate.disabled) sourceRate.value = "";
+
+        payoutRate.required = selectedStage !== "net_received" && payoutCurrency !== reportingCurrency;
+        payoutRate.disabled = selectedStage === "net_received" || payoutCurrency === reportingCurrency;
+        if (payoutRate.disabled) payoutRate.value = "";
+
+        const noProcessing = card.querySelector<HTMLInputElement>('[data-field="noProcessingFee"]')!;
+        const processingPercent = card.querySelector<HTMLInputElement>('[data-field="processingPercent"]')!;
+        const processingFixed = card.querySelector<HTMLInputElement>('[data-field="processingFixed"]')!;
+        processingPercent.required = selectedStage !== "net_received" && !noProcessing.checked;
+        processingFixed.required = selectedStage !== "net_received" && !noProcessing.checked;
+        processingPercent.disabled = selectedStage === "net_received" || noProcessing.checked;
+        processingFixed.disabled = selectedStage === "net_received" || noProcessing.checked;
+
+        routeFields.querySelectorAll<HTMLInputElement | HTMLSelectElement>("input, select").forEach((control) => {
+          if (control.dataset.field === "processingPercent" || control.dataset.field === "processingFixed") return;
+          control.disabled = selectedStage === "net_received";
+        });
+      }
+
+      function refreshPlatformPreset(card: HTMLElement) {
+        const presetSelect = card.querySelector<HTMLSelectElement>('[data-field="platformPreset"]')!;
+        const variantSelect = card.querySelector<HTMLSelectElement>('[data-field="platformVariant"]')!;
+        const variantField = card.querySelector<HTMLElement>("[data-platform-variant-field]")!;
+
+        const presetId = presetSelect.value;
+        variantSelect.replaceChildren();
+
+        const draft = presetId === "manual"
+          ? undefined
+          : platformPresets[presetId as keyof typeof platformPresets];
+
+        if (!draft?.variants?.length) {
+          variantField.hidden = true;
+          return;
+        }
+
+        draft.variants.forEach((variant) => {
+          variantSelect.add(new Option(variant.label, variant.id));
+        });
+
+        variantField.hidden = false;
+      }
+
+
+      function addSource() {
+        sourceCounter += 1;
+        const fragment = sourceTemplate.content.cloneNode(true) as DocumentFragment;
+        const card = fragment.querySelector<HTMLElement>(".source-card")!;
+        card.dataset.sourceId = `income-${sourceCounter}`;
+        card.querySelector<HTMLHeadingElement>("h3")!.textContent = `Income source ${sourceCounter}`;
+
+        card.querySelector<HTMLButtonElement>(".remove")!.addEventListener("click", () => {
+          const removedSourceId = card.dataset.sourceId;
+          card.remove();
+
+          expenseContainer.querySelectorAll<HTMLSelectElement>('[data-field="linkedIncomeSourceId"]').forEach((select) => {
+            if (select.value === removedSourceId) select.value = "";
+          });
+          [...sourcesContainer.querySelectorAll<HTMLElement>(".source-card")].forEach((item, index) => {
+            item.querySelector("h3")!.textContent = `Income source ${index + 1}`;
+          });
+          refreshExpenseSourceOptions();
+          renderGstReadiness();
+        });
+
+        const categorySelect = card.querySelector<HTMLSelectElement>('[data-field="category"]')!;
+        const stageSelect = card.querySelector<HTMLSelectElement>('[data-field="amountStage"]')!;
+        const youtubeRadios = [...card.querySelectorAll<HTMLInputElement>('[data-field="youtubeStage"]')];
+        let selectedYoutubeRadio: HTMLInputElement | null =
+          youtubeRadios.find((radio) => radio.checked) ?? null;
+
+        categorySelect.addEventListener("change", () => {
+          if (categorySelect.value !== "youtube") {
+            youtubeRadios.forEach((radio) => {
+              radio.checked = false;
+            });
+            selectedYoutubeRadio = null;
+          }
+
+          updateSourceCard(card);
+        });
+
+        stageSelect.addEventListener("change", () => {
+          const selectedYoutubeStage =
+            youtubeRadios.find((radio) => radio.checked)?.value ?? "";
+
+          const incompatibleYoutubeStage =
+            (selectedYoutubeStage === "before_share" &&
+              stageSelect.value !== "contract_amount") ||
+            (selectedYoutubeStage === "studio_estimate" &&
+              stageSelect.value === "contract_amount");
+
+          if (incompatibleYoutubeStage) {
+            youtubeRadios.forEach((radio) => {
+              radio.checked = false;
+            });
+            selectedYoutubeRadio = null;
+          }
+
+          updateSourceCard(card);
+        });
+        card.querySelector<HTMLSelectElement>('[data-field="currency"]')!.addEventListener("change", () => updateSourceCard(card));
+        card.querySelector<HTMLSelectElement>('[data-field="payoutCurrency"]')!.addEventListener("change", () => updateSourceCard(card));
+
+        youtubeRadios.forEach((radio) => {
+          radio.addEventListener("click", () => {
+            if (selectedYoutubeRadio !== radio) return;
+
+            radio.checked = false;
+            selectedYoutubeRadio = null;
+          });
+
+          radio.addEventListener("change", () => {
+            youtubeRadios.forEach((otherRadio) => {
+              if (otherRadio !== radio) otherRadio.checked = false;
+            });
+
+            selectedYoutubeRadio = radio;
+
+            if (radio.value === "before_share") {
+              stageSelect.value = "contract_amount";
+            } else if (stageSelect.value === "contract_amount") {
+              stageSelect.value = "after_platform";
+            }
+
+            updateSourceCard(card);
+          });
+        });
+        card.querySelector<HTMLSelectElement>('[data-field="platformPreset"]')!.addEventListener("change", () => {
+          refreshPlatformPreset(card);
+        });
+
+        card.querySelector<HTMLSelectElement>('[data-field="paymentRoutePreset"]')!.addEventListener("change", () => {
+          const routeId = value(card, "paymentRoutePreset");
+
+          if (routeId !== "manual") {
+            const routeDraft = paymentRoutePresets[routeId as keyof typeof paymentRoutePresets];
+
+            if (routeDraft) {
+              card.querySelector<HTMLInputElement>('[data-field="providerName"]')!.value = routeDraft.provider;
+              card.querySelector<HTMLInputElement>('[data-field="payoutCountryCode"]')!.value =
+                routeDraft.corridor.payoutCountryCode;
+              card.querySelector<HTMLSelectElement>('[data-field="payoutCurrency"]')!.value =
+                routeDraft.corridor.toCurrency;
+            }
+          }
+        });
+
+
+
+        card.querySelector<HTMLInputElement>('[data-field="noProcessingFee"]')!.addEventListener("change", () => updateSourceCard(card));
+        sourcesContainer.append(fragment);
+        updateSourceCard(card);
+
+        const cashDate = card.querySelector<HTMLInputElement>('[data-field="cashDate"]')!;
+        cashDate.required = reportingPeriodEnabled.checked;
+        cashDate.closest<HTMLElement>("[data-cash-date-field]")!.hidden = !reportingPeriodEnabled.checked;
+
+        refreshExpenseSourceOptions();
+        renderGstReadiness();
+      }
+
+      function updateExpenseCard(card: HTMLElement) {
+        const currency = value(card, "currency").toUpperCase();
+        const reportingCurrency = document.querySelector<HTMLSelectElement>("#reporting-currency")!.value;
+        const fxField = card.querySelector<HTMLElement>("[data-expense-fx-field]")!;
+        const fxInput = card.querySelector<HTMLInputElement>('[data-field="fxRate"]')!;
+        const needsRate = currency !== "" && currency !== reportingCurrency;
+
+        fxField.hidden = !needsRate;
+        fxInput.required = needsRate;
+        fxInput.disabled = !needsRate;
+
+        if (!needsRate) fxInput.value = "";
+      }
+
+      function refreshExpenseSourceOptions() {
+        const sources = [...sourcesContainer.querySelectorAll<HTMLElement>(".source-card")];
+
+        expenseContainer.querySelectorAll<HTMLSelectElement>('[data-field="linkedIncomeSourceId"]').forEach((select) => {
+          const previousValue = select.value;
+          select.replaceChildren(new Option("Not linked to a specific source", ""));
+
+          sources.forEach((source, index) => {
+            select.add(new Option(
+              value(source, "name") || `Income source ${index + 1}`,
+              source.dataset.sourceId || "",
+            ));
+          });
+
+          select.value = sources.some((source) => source.dataset.sourceId === previousValue)
+            ? previousValue
+            : "";
+        });
+      }
+
+      function addExpense() {
+        expenseCounter += 1;
+
+        const fragment = expenseTemplate.content.cloneNode(true) as DocumentFragment;
+        const card = fragment.querySelector<HTMLElement>(".expense-card")!;
+        card.dataset.expenseId = `expense-${expenseCounter}`;
+        card.querySelector<HTMLHeadingElement>("h3")!.textContent = `Business expense ${expenseCounter}`;
+
+        card.querySelector<HTMLButtonElement>(".remove")!.addEventListener("click", () => {
+          card.remove();
+
+          [...expenseContainer.querySelectorAll<HTMLElement>(".expense-card")].forEach((item, index) => {
+            item.querySelector("h3")!.textContent = `Business expense ${index + 1}`;
+          });
+        });
+
+        card.querySelector<HTMLSelectElement>('[data-field="currency"]')!.addEventListener("change", () => {
+          updateExpenseCard(card);
+        });
+
+        expenseContainer.append(fragment);
+        updateExpenseCard(card);
+        refreshExpenseSourceOptions();
+      }
+
+      addExpenseButton.addEventListener("click", addExpense);
+
+      reportingPeriodEnabled.addEventListener("change", () => {
+        const enabled = reportingPeriodEnabled.checked;
+        reportingPeriodFields.hidden = !enabled;
+        periodStart.required = enabled;
+        periodEnd.required = enabled;
+
+        sourcesContainer.querySelectorAll<HTMLElement>(".source-card").forEach((card) => {
+          const cashDate = card.querySelector<HTMLInputElement>('[data-field="cashDate"]');
+          if (cashDate) {
+            cashDate.required = enabled;
+            cashDate.closest<HTMLElement>("[data-cash-date-field]")!.hidden = !enabled;
+          }
+        });
+      });
+      addSourceButton.addEventListener("click", addSource);
+      document.querySelector<HTMLSelectElement>("#reporting-currency")!.addEventListener("change", () => {
+        sourcesContainer.querySelectorAll<HTMLElement>(".source-card").forEach(updateSourceCard);
+        expenseContainer.querySelectorAll<HTMLElement>(".expense-card").forEach(updateExpenseCard);
+      });
+      taxEnabled.addEventListener("change", () => {
+        taxFields.hidden = !taxEnabled.checked;
+        document.querySelector<HTMLInputElement>("#tax-percent")!.required = taxEnabled.checked;
+        document.querySelector<HTMLInputElement>("#tax-eligibility-confirmed")!.required = taxEnabled.checked;
+      });
+
+      function formatMoney(amount: number, currency: string): string {
+        try {
+          return new Intl.NumberFormat(undefined, {
+            style: "currency",
+            currency,
+            maximumFractionDigits: 2,
+          }).format(amount);
+        } catch {
+          return `${amount.toFixed(2)} ${currency}`;
+        }
+      }
+
+      function metric(label: string, amount: number, currency: string, highlight = false): HTMLElement {
+        const box = document.createElement("div");
+        box.className = `metric${highlight ? " highlight" : ""}`;
+        const caption = document.createElement("span");
+        caption.textContent = label;
+        const strong = document.createElement("strong");
+        strong.textContent = formatMoney(amount, currency);
+        box.append(caption, strong);
+        return box;
+      }
+
+      function renderResults(result: ReturnType<typeof calculateCreatorStack>) {
+        const metrics = document.querySelector<HTMLDivElement>("#result-metrics")!;
+        metrics.replaceChildren(
+          metric("After fees & reserve (before expenses)", result.estimatedTakeHome, result.reportingCurrency, true),
+          metric("Income entered", result.totalEnteredIncome, result.reportingCurrency),
+          metric("Total modeled deductions", result.totalDeductions, result.reportingCurrency),
+          metric("Platform fees", result.totalPlatformFees, result.reportingCurrency),
+          metric("FX costs", result.totalFxCost, result.reportingCurrency),
+          metric("Payment processing", result.totalPaymentProcessingFees, result.reportingCurrency),
+          metric("Tax reserve estimate", result.estimatedTaxReserve, result.reportingCurrency),
+          metric("Before tax reserve", result.amountBeforeTaxReserve, result.reportingCurrency),
+          metric("Payment-route costs", result.totalPaymentRouteCosts, result.reportingCurrency),
+          metric("Total paid business expenses", result.totalPaidExpensesReporting, result.reportingCurrency),
+          metric("Outstanding business expenses", result.totalUnpaidExpensesReporting, result.reportingCurrency),
+          metric("Cash after paid expenses (before reserve)", result.cashAfterPaidExpenses, result.reportingCurrency),
+          metric("Estimated available cash (after reserve)", result.estimatedAvailableCash, result.reportingCurrency),
+          metric("Projected cash after all expenses and reserve", result.projectedCashAfterAllExpensesAndReserve, result.reportingCurrency),
+        );
+
+        const breakdown = document.querySelector<HTMLDivElement>("#source-breakdown")!;
+        breakdown.replaceChildren();
+        const table = document.createElement("table");
+        table.className = "result-table";
+        const headings = ["Income source", "Platform fee preset", "Preset status", "Entered", "Platform fee", "FX cost", "Processing", "Received"];
+        const head = document.createElement("tr");
+        headings.forEach((heading) => {
+          const th = document.createElement("th");
+          th.textContent = heading;
+          head.append(th);
+        });
+        const thead = document.createElement("thead");
+        thead.append(head);
+        const tbody = document.createElement("tbody");
+        result.sourceResults.forEach((source) => {
+          const row = document.createElement("tr");
+          const cells = [
+            source.sourceName,
+            source.platformFeePresetLabel ?? "-",
+            source.platformFeePresetVerificationStatus === "verified"
+              ? "Verified"
+              : source.platformFeePresetVerificationStatus === "user_entered"
+                ? "User-entered"
+                : source.platformFeePresetVerificationStatus === "estimate"
+                  ? "Estimate"
+                  : source.platformFeePresetVerificationStatus === "unverified"
+                    ? "Unverified"
+                    : "-",
+            formatMoney(source.originalAmount, source.currency),
+            formatMoney(source.platformFee, source.currency),
+            formatMoney(source.fxCost, source.payoutCurrency),
+            formatMoney(source.paymentProcessingFee, source.payoutCurrency),
+            formatMoney(source.amountReceived, source.payoutCurrency),
+          ];
+          cells.forEach((content) => {
+            const td = document.createElement("td");
+            td.textContent = content;
+            row.append(td);
+          });
+          tbody.append(row);
+        });
+        table.append(thead, tbody);
+        breakdown.append(table);
+        const expenseBox = document.querySelector<HTMLDivElement>("#expense-breakdown")!;
+        expenseBox.replaceChildren();
+
+        if (result.expenseResults.length === 0) {
+          expenseBox.textContent = "No business expenses entered.";
+        } else {
+          const expenseTable = document.createElement("table");
+          expenseTable.className = "result-table";
+
+          const expenseHeadings = ["Expense", "Category", "Status", "Date", "Entered amount", "Reporting amount", "Conversion"];
+          const expenseHead = document.createElement("tr");
+
+          expenseHeadings.forEach((heading) => {
+            const th = document.createElement("th");
+            th.textContent = heading;
+            expenseHead.append(th);
+          });
+
+          const expenseThead = document.createElement("thead");
+          expenseThead.append(expenseHead);
+
+          const expenseTbody = document.createElement("tbody");
+
+          result.expenseResults.forEach((expense) => {
+            const row = document.createElement("tr");
+            const cells = [
+              expense.description,
+              expense.category,
+              expense.status === "paid" ? "Paid" : "Unpaid",
+              expense.date,
+              formatMoney(expense.amount, expense.currency),
+              formatMoney(expense.reportingAmount, result.reportingCurrency),
+              expense.currency.toUpperCase() === result.reportingCurrency.toUpperCase()
+                ? "No FX conversion"
+                : expense.isEstimate
+                  ? "User-entered FX estimate"
+                  : "Verified FX rate",
+            ];
+
+            cells.forEach((content) => {
+              const td = document.createElement("td");
+              td.textContent = content;
+              row.append(td);
+            });
+
+            expenseTbody.append(row);
+          });
+
+          expenseTable.append(expenseThead, expenseTbody);
+          expenseBox.append(expenseTable);
+        }
+
+        const leakBox = document.querySelector<HTMLDivElement>("#leak-breakdown")!;
+        leakBox.replaceChildren();
+        if (result.leakReport.length === 0) {
+          leakBox.textContent = "No modeled fee leakage was reported from the values entered.";
+        } else {
+          const list = document.createElement("ul");
+          list.className = "result-list";
+          result.leakReport.forEach((leak) => {
+            const item = document.createElement("li");
+            item.textContent =
+              `${leak.sourceName}: ${leak.leakType} - ${formatMoney(leak.costReporting, result.reportingCurrency)}. ${leak.action}` +
+              (leak.isEstimate ? " (Estimate / unverified input)" : "");
+            list.append(item);
+          });
+          leakBox.append(list);
+        }
+
+        const complianceBox = document.querySelector<HTMLDivElement>("#compliance-breakdown")!;
+        complianceBox.replaceChildren();
+        if (result.complianceChecklist.length === 0) {
+          complianceBox.textContent = "No verified compliance rules were supplied to this calculation. Check the rules that apply to your own circumstances.";
+        } else {
+          const list = document.createElement("ul");
+          list.className = "result-list";
+          result.complianceChecklist.forEach((entry) => {
+            const item = document.createElement("li");
+            item.textContent = `${entry.label}: ${entry.appliesComputed ? "Potentially applies - review" : "Not matched by the entered conditions"} (${entry.jurisdiction}). ${entry.why}`;
+            list.append(item);
+          });
+          complianceBox.append(list);
+        }
+
+        results.style.display = "block";
+        results.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function buildInput(): CreatorStackInput {
+        const reportingCurrency = document.querySelector<HTMLSelectElement>("#reporting-currency")!.value;
+        const cards = [...sourcesContainer.querySelectorAll<HTMLElement>(".source-card")];
+        if (cards.length === 0) throw new Error("Add at least one income source.");
+
+        const fxRatesToReporting: Record<string, FxRate> = {};
+        const addReportingRate = (currency: string, rawRate: string) => {
+          if (currency === reportingCurrency) return;
+          if (!rawRate) throw new Error(`Enter the ${currency} to ${reportingCurrency} reporting exchange rate.`);
+          const rate = Number(rawRate);
+          if (!Number.isFinite(rate) || rate <= 0) throw new Error(`The ${currency} to ${reportingCurrency} rate must be greater than zero.`);
+
+          const key = `${currency}_${reportingCurrency}`;
+          const existing = fxRatesToReporting[key];
+
+          if (existing && Math.abs(existing.rate - rate) > 1e-12) {
+            throw new Error(`Use the same ${currency} to ${reportingCurrency} exchange rate for income and expenses.`);
+          }
+
+          fxRatesToReporting[key] = existing ?? {
+            rate,
+            verificationStatus: "user_entered",
+            note: "Exchange rate entered by the user.",
+          };
+        };
+
+        const incomeSources: IncomeSource[] = cards.map((card, index) => {
+          const category = value(card, "category") as IncomeSource["category"];
+          let amountStage = value(card, "amountStage") as IncomeSource["amountStage"];
+
+          if (category === "youtube") {
+            const youtubeStage =
+              card.querySelector<HTMLInputElement>(
+                '[data-field="youtubeStage"]:checked',
+              )?.value ?? "";
+
+            if (
+              youtubeStage !== "before_share" &&
+              youtubeStage !== "studio_estimate"
+            ) {
+              throw new Error(
+                "YouTube: select whether the amount is before YouTube share or a YouTube Studio estimate.",
+              );
+            }
+
+            if (
+              youtubeStage === "before_share" &&
+              amountStage !== "contract_amount"
+            ) {
+              throw new Error(
+                "YouTube: an amount before YouTube share must use the Before platform fees amount stage.",
+              );
+            }
+
+            if (
+              youtubeStage === "studio_estimate" &&
+              amountStage === "contract_amount"
+            ) {
+              throw new Error(
+                "YouTube: Studio estimated revenue is already after YouTube share. Select After platform fees or Already received.",
+              );
+            }
+          }
+
+
+          const currency = value(card, "currency").toUpperCase();
+          const amount = numberValue(card, "amount");
+          const clientCountryCode = value(card, "clientCountryCode").toUpperCase();
+          const isUsChoice = value(card, "isUsSource");
+          const isUsSource = isUsChoice === "unknown" ? undefined : isUsChoice === "yes";
+
+          let platformFeePercent = 0;
+          let platformFixedFee = 0;
+          let platformFixedFeeCurrency: "source" | "payout" = "source";
+
+          if (amountStage === "contract_amount") {
+            platformFeePercent = numberValue(card, "platformFeePercent");
+            platformFixedFee = numberValue(card, "platformFixedFee");
+            platformFixedFeeCurrency = value(card, "platformFixedFeeCurrency") as "source" | "payout";
+          }
+
+          const source: IncomeSource = {
+            id: card.dataset.sourceId || `income-${index + 1}`,
+            name: value(card, "name"),
+            category,
+            amount,
+            currency,
+            amountStage,
+            platformFeePercent,
+            platformFixedFee,
+            platformFixedFeeCurrency,
+            clientCountryCode,
+            clientType: value(card, "clientType") as IncomeSource["clientType"],
+            isUsSource,
+          };
+          if (amountStage === "contract_amount") {
+            const platformPresetId = value(card, "platformPreset");
+
+            if (platformPresetId !== "manual") {
+              const platformDraft = platformPresets[
+                platformPresetId as keyof typeof platformPresets
+              ];
+
+              if (!platformDraft) {
+                throw new Error("Select a valid platform preset.");
+              }
+
+              let effectiveDraft = platformDraft;
+
+              if (platformDraft.variants?.length) {
+                const variantId = value(card, "platformVariant");
+                const variant = platformDraft.variants.find((item) => item.id === variantId);
+
+                if (!variant) {
+                  throw new Error(`Select a fee type for ${platformDraft.provider}.`);
+                }
+
+                effectiveDraft = {
+                  ...platformDraft,
+                  id: `${platformDraft.id}_${variant.id}`,
+                  fee: variant.fee,
+                  note: `${platformDraft.note} ${variant.note}`,
+                };
+              }
+
+              const enteredPlatformFee = {
+                percent: numberValue(card, "platformFeePercent"),
+                fixedAmount: numberValue(card, "platformFixedFee"),
+                fixedCurrency: value(card, "platformFixedFeeCurrency") as "source" | "payout",
+              };
+
+              source.platformFeePreset = toEnginePlatformPreset(
+                effectiveDraft,
+                enteredPlatformFee,
+              );
+            }
+          }
+
+
+          if (reportingPeriodEnabled.checked) {
+            source.cashDate = value(card, "cashDate");
+          }
+
+          if (amountStage === "net_received") {
+            const receivedCurrency = value(card, "receivedCurrency").toUpperCase() || currency;
+            source.receivedCurrency = receivedCurrency;
+            addReportingRate(receivedCurrency, value(card, "sourceReportingRate"));
+          } else {
+            const payoutCurrency = value(card, "payoutCurrency").toUpperCase();
+            addReportingRate(currency, value(card, "sourceReportingRate"));
+            addReportingRate(payoutCurrency, value(card, "payoutReportingRate"));
+
+            const noProcessingFee = card.querySelector<HTMLInputElement>('[data-field="noProcessingFee"]')!.checked;
+            let processingFee: IncomeSource["paymentRoute"] extends infer _T ? import("../../lib/india-creator-stack/types").PaymentFeeModel : never;
+
+            if (noProcessingFee) {
+              processingFee = { kind: "none" };
+            } else {
+              const percent = numberValue(card, "processingPercent");
+              const fixedAmount = numberValue(card, "processingFixed");
+              processingFee = {
+                kind: "percentage_plus_fixed",
+                percentageFee: {
+                  percent,
+                  basis: value(card, "processingBasis") as "source_amount" | "payout_amount",
+                },
+                fixedFee: {
+                  amount: fixedAmount,
+                  currency: value(card, "processingFixedCurrency") as "source" | "payout",
+                },
+              };
+            }
+
+            const routePresetId = value(card, "paymentRoutePreset");
+
+            if (routePresetId !== "manual") {
+              const routeDraft = paymentRoutePresets[
+                routePresetId as keyof typeof paymentRoutePresets
+              ];
+
+              if (!routeDraft) {
+                throw new Error("Select a valid payment-route preset.");
+              }
+
+              if (
+                currency !== routeDraft.corridor.fromCurrency ||
+                payoutCurrency !== routeDraft.corridor.toCurrency ||
+                value(card, "payoutCountryCode").toUpperCase() !== routeDraft.corridor.payoutCountryCode
+              ) {
+                throw new Error(
+                  `${routeDraft.provider} preset currently represents the ${routeDraft.corridor.fromCurrency} to ${routeDraft.corridor.toCurrency} route for ${routeDraft.corridor.payoutCountryCode}. Adjust the source and payout currencies/country or choose Manual.`
+                );
+              }
+
+              source.paymentRoute = toEnginePaymentRoute(
+                routeDraft,
+                numberValue(card, "referenceExchangeRate"),
+                numberValue(card, "fxMarkupPercent"),
+                processingFee,
+              );
+            } else {
+                source.paymentRoute = {
+                  providerName: value(card, "providerName"),
+                  payoutCountryCode: value(card, "payoutCountryCode").toUpperCase(),
+                  payoutCurrency,
+                  referenceExchangeRate: numberValue(card, "referenceExchangeRate"),
+                  fxMarkupPercent: numberValue(card, "fxMarkupPercent"),
+                  processingFee,
+                  availability: "unknown",
+                  availabilityNote: "Availability has not been independently confirmed.",
+                  verificationStatus: "user_entered",
+                  note: "Payment route values entered by the user; not provider-verified.",
+                };
+            }
+          }
+
+          return source;
+        });
+
+        const reportingPeriod = reportingPeriodEnabled.checked
+          ? {
+              startDate: periodStart.value,
+              endDate: periodEnd.value,
+            }
+          : undefined;
+
+        const businessExpenses: BusinessExpense[] = [
+          ...expenseContainer.querySelectorAll<HTMLElement>(".expense-card"),
+        ].map((card, index) => {
+          const currency = value(card, "currency").toUpperCase();
+
+          if (currency !== reportingCurrency) {
+            addReportingRate(currency, value(card, "fxRate"));
+          }
+
+          const linkedIncomeSourceId = value(card, "linkedIncomeSourceId");
+          const note = value(card, "note");
+
+          const expense: BusinessExpense = {
+            id: card.dataset.expenseId || `expense-${index + 1}`,
+            description: value(card, "description"),
+            category: value(card, "category") as BusinessExpense["category"],
+            amount: numberValue(card, "amount"),
+            currency,
+            date: value(card, "date"),
+            status: value(card, "status") as BusinessExpense["status"],
+          };
+
+          if (linkedIncomeSourceId) {
+            expense.linkedIncomeSourceId = linkedIncomeSourceId;
+          }
+
+          if (note) {
+            expense.note = note;
+          }
+
+          return expense;
+        });
+        const taxIsEnabled = taxEnabled.checked;
+        const taxPercentInput = document.querySelector<HTMLInputElement>("#tax-percent")!;
+        const eligibilityConfirmed = document.querySelector<HTMLInputElement>("#tax-eligibility-confirmed")!.checked;
+
+        if (taxIsEnabled && !eligibilityConfirmed) {
+          throw new Error("To include a tax reserve estimate, independently confirm the tax treatment and eligibility for your planning assumption.");
+        }
+
+        const taxReserve: TaxReserve = {
+          enabled: taxIsEnabled,
+          percent: taxIsEnabled ? Number(taxPercentInput.value) : 0,
+          base: document.querySelector<HTMLSelectElement>("#tax-base")!.value as TaxReserve["base"],
+          verificationStatus: "user_entered",
+          eligibility: {
+            status: taxIsEnabled && eligibilityConfirmed ? "confirmed" : "not_confirmed",
+            note: "User-entered planning reserve. This is not a determination of tax payable.",
+          },
+          note: "Planning estimate only; not tax payable.",
+        };
+
+        return {
+          incomeSources,
+          ...(reportingPeriod ? { reportingPeriod } : {}),
+          businessExpenses,
+          reportingCurrency,
+          taxReserve,
+          fxRatesToReporting,
+          future: {
+            whatIfEnabled: false,
+            exportEnabled: false,
+          },
+        };
+      }
+
+      function buildGstReadinessInput() {
+        const readSupplier = (selector: string) =>
+          document.querySelector<HTMLInputElement | HTMLSelectElement>(selector)?.value ?? "";
+
+        const cards = [
+          ...sourcesContainer.querySelectorAll<HTMLElement>(".source-card"),
+        ];
+
+        const incomeSources = cards.map((card, index) => {
+          const read = (field: string) =>
+            card.querySelector<HTMLInputElement | HTMLSelectElement>(
+              `[data-field="${field}"]`
+            )?.value ?? "";
+
+          return {
+            name: read("name").trim() || `Income source ${index + 1}`,
+            recipientType: read("gstRecipientType"),
+            intermediary: read("gstIntermediary"),
+            supplyDescription: read("gstSupplyDescription"),
+            recipientCountryCode: read("gstRecipientCountryCode"),
+            recipientState: read("gstRecipientState"),
+            supplyType: read("gstSupplyType"),
+            considerationAmount: read("gstConsiderationAmount"),
+            considerationCurrency: read("gstConsiderationCurrency"),
+            paymentReceivedInForeignCurrency: read("gstForeignCurrencyPayment"),
+            recipientIsRelatedParty: read("gstRelatedParty"),
+            supplierAndRecipientDistinctEstablishments: read("gstDistinctEstablishments"),
+          };
+        });
+
+        return {
+          supplierCountryCode: readSupplier("#gst-supplier-country"),
+          supplierState: readSupplier("#gst-supplier-state"),
+          registrationStatus: readSupplier("#gst-registration-status"),
+          businessConstitution: readSupplier("#gst-business-constitution"),
+          turnoverCurrency: "INR",
+          financialYear: readSupplier("#gst-financial-year"),
+          panAggregateTurnoverPreviousFy: readSupplier("#gst-turnover-previous"),
+          panAggregateTurnoverCurrentFy: readSupplier("#gst-turnover-current"),
+          compositionSchemeStatus: readSupplier("#gst-composition-status"),
+          incomeSources,
+        };
+      }
+      function renderGstReadiness() {
+        const container =
+          document.querySelector<HTMLDivElement>("#gst-readiness-result");
+
+        if (!container) return;
+
+        container.replaceChildren();
+
+        try {
+          const assessment = assessGstReadiness(buildGstReadinessInput());
+
+          const status = document.createElement("p");
+          status.className = "check-row";
+          status.textContent =
+            assessment.status === "ready_for_review"
+              ? "Information status: Ready for review"
+              : assessment.status === "out_of_scope"
+                ? "Information status: Outside Indian GST scope"
+                : "Information status: Incomplete";
+
+          container.append(status);
+
+          const message = document.createElement("p");
+          message.textContent = assessment.message;
+          container.append(message);
+
+          const sourceMissingFields = new Set(
+            assessment.sourceReviews.flatMap((sourceReview) =>
+              sourceReview.missingFacts.map(
+                (fact) => `${sourceReview.sourceName}: ${fact}`
+              )
+            )
+          );
+          const generalMissingFields = assessment.missingFields.filter(
+            (field) => !sourceMissingFields.has(field)
+          );
+
+          if (generalMissingFields.length > 0) {
+            const heading = document.createElement("p");
+            heading.textContent = "Information still needed:";
+            container.append(heading);
+
+            const list = document.createElement("ul");
+            list.className = "result-list";
+
+            generalMissingFields.forEach((field) => {
+              const item = document.createElement("li");
+              item.textContent = field;
+              list.append(item);
+            });
+
+            container.append(list);
+          }
+
+          if (assessment.reviewFlags.length > 0) {
+            const heading = document.createElement("p");
+            heading.textContent = "Items requiring qualified review:";
+            container.append(heading);
+
+            const list = document.createElement("ul");
+            list.className = "result-list";
+
+            assessment.reviewFlags.forEach((flag) => {
+              const item = document.createElement("li");
+              item.textContent = flag;
+              list.append(item);
+            });
+
+            container.append(list);
+          }
+
+          assessment.sourceReviews.forEach((sourceReview) => {
+            const section = document.createElement("div");
+            section.className = "source-review";
+
+            const heading = document.createElement("p");
+            heading.textContent = `Review: ${sourceReview.sourceName}`;
+            section.append(heading);
+
+            const facts = [
+              ...sourceReview.missingFacts,
+              ...sourceReview.reviewFlags,
+            ];
+
+            if (facts.length > 0) {
+              const list = document.createElement("ul");
+              list.className = "result-list";
+
+              facts.forEach((fact) => {
+                const item = document.createElement("li");
+                item.textContent = fact;
+                list.append(item);
+              });
+
+              section.append(list);
+            }
+
+            container.append(section);
+          });
+          const disclaimer = document.createElement("p");
+          disclaimer.className = "hint";
+          disclaimer.textContent =
+            "This is an information-readiness check only. It does not determine GST registration obligations, taxability, place of supply, export status, zero-rating, reverse charge, GST rates or GST liability. Obtain a qualified review before making GST decisions.";
+
+          container.append(disclaimer);
+        } catch {
+          const message = document.createElement("p");
+          message.className = "warning";
+          message.textContent =
+            "GST information readiness could not be assessed. Your financial calculation is separate and has not been changed by this assessment.";
+          container.append(message);
+        }
+      }
+
+      const clearFieldValidationMessage = (event: Event) => {
+        const control = event.target;
+
+        if (
+          !(control instanceof HTMLInputElement) &&
+          !(control instanceof HTMLSelectElement) &&
+          !(control instanceof HTMLTextAreaElement)
+        ) {
+          return;
+        }
+
+        const field = control.closest<HTMLElement>(".field");
+        const message = field?.querySelector<HTMLElement>("[data-validation-error]");
+
+        if (!message) return;
+
+        if (control.validity.valid) {
+          message.remove();
+          return;
+        }
+
+        const label = field?.querySelector("label")?.textContent?.trim();
+        const validationMessage =
+          control.validationMessage || "Please complete this field.";
+
+        message.textContent = label
+          ? `${label}: ${validationMessage}`
+          : validationMessage;
+      };
+
+      form.addEventListener("input", clearFieldValidationMessage);
+      form.addEventListener("change", clearFieldValidationMessage);
+
+      const refreshGstReadinessFromEvent = (event: Event) => {
+        const target = event.target;
+
+        if (!(target instanceof Element)) return;
+
+        if (
+          target.matches(
+            '#gst-readiness-input input, #gst-readiness-input select, #income-sources [data-field="name"], [data-field^="gst"]'
+          )
+        ) {
+          renderGstReadiness();
+        }
+      };
+
+      document.querySelector<HTMLButtonElement>("#gst-readiness-calculate")?.addEventListener("click", () => {
+        renderGstReadiness();
+      });
+      document.addEventListener("input", refreshGstReadinessFromEvent);
+      document.addEventListener("change", refreshGstReadinessFromEvent);
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        renderGstReadiness();
+        errorBox.style.display = "none";
+        errorBox.textContent = "";
+
+        try {
+          // Remove messages from the previous submission.
+          form.querySelectorAll<HTMLElement>("[data-validation-error]").forEach((message) => {
+            message.remove();
+          });
+
+          const invalidControls = Array.from(form.querySelectorAll<
+            HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+          >("input:invalid, select:invalid, textarea:invalid")).filter((control) => {
+            return !gstWorkspace.hidden || !control.closest("#gst-readiness-input");
+          });
+
+          invalidControls.forEach((control) => {
+            const collapsedSection = control.closest("details");
+            if (collapsedSection) collapsedSection.open = true;
+
+            const field = control.closest<HTMLElement>(".field");
+            const validationMessage =
+              control.validationMessage || "Please complete this field.";
+
+            if (field) {
+              const message = document.createElement("p");
+              message.className = "field-validation-error";
+              message.dataset.validationError = "true";
+              message.setAttribute("role", "alert");
+
+              const label = field.querySelector("label")?.textContent?.trim();
+              message.textContent = label
+                ? `${label}: ${validationMessage}`
+                : validationMessage;
+
+              field.append(message);
+            } else if (!errorBox.textContent) {
+              errorBox.textContent = validationMessage;
+              errorBox.style.display = "block";
+            }
+          });
+
+          // Keep the previous results visible if validation fails.
+          if (!form.reportValidity()) return;
+
+          results.style.display = "none";
+          const input = buildInput();
+          const result = calculateCreatorStack(input);
+          renderResults(result);
+          renderGstReadiness();
+        } catch (error) {
+          errorBox.textContent = error instanceof Error ? error.message : "Something went wrong. Check your entries and try again.";
+          errorBox.style.display = "block";
+          errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      });
+
+      // India tax-readiness panel. This is independent of the financial form
+      // and never derives taxable income from Creator Stack cash-flow results.
+      const indiaTaxForm = document.querySelector<HTMLFormElement>("#india-tax-form")!;
+      const indiaTaxIncomeRows = document.querySelector<HTMLDivElement>("#india-tax-income-rows")!;
+      const indiaTaxDeductionRows = document.querySelector<HTMLDivElement>("#india-tax-deduction-rows")!;
+      const indiaTaxError = document.querySelector<HTMLDivElement>("#india-tax-error")!;
+      const indiaTaxResult = document.querySelector<HTMLElement>("#india-tax-result")!;
+      let indiaTaxIncomeCounter = 0;
+      let indiaTaxDeductionCounter = 0;
+
+      function addIndiaTaxIncomeRow() {
+        indiaTaxIncomeCounter += 1;
+        const row = document.createElement("div");
+        row.className = "source-card";
+        row.dataset.taxIncomeRow = "true";
+        row.innerHTML = `
+          <div class="source-heading">
+            <h3>Income entry ${indiaTaxIncomeCounter}</h3>
+            <button class="remove" type="button" data-remove-tax-income>Remove</button>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Description</label>
+              <input data-tax-income-description type="text" required maxlength="160" placeholder="e.g. Freelance design income" />
+            </div>
+            <div class="field">
+              <label>Income head</label>
+              <select data-tax-income-head required>
+                <option value="business_profession">Business or profession</option>
+                <option value="salary">Salary</option>
+                <option value="house_property">House property</option>
+                <option value="capital_gains">Capital gains</option>
+                <option value="other_sources">Other sources</option>
+                <option value="agricultural">Agricultural income</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Gross amount (INR)</label>
+              <input data-tax-income-gross type="number" min="0" step="0.01" required />
+            </div>
+            <div class="field">
+              <label>Income treatment</label>
+              <select data-tax-income-treatment required>
+                <option value="normal_rates">Normal rates</option>
+                <option value="exempt">Exempt</option>
+                <option value="requires_review">Requires review</option>
+              </select>
+            </div>
+
+            <div class="field" data-tax-business-method-field>
+              <label>Business income method</label>
+              <select data-tax-business-method>
+                <option value="">Select a method</option>
+                <option value="actual_accounts">Actual accounts</option>
+                <option value="presumptive">Presumptive taxation</option>
+              </select>
+            </div>
+
+            <div class="field full" data-tax-actual-expenses-field hidden>
+              <label>Actual allowable business/professional expenses (INR, optional)</label>
+              <input data-tax-income-expenses type="number" min="0" step="0.01" placeholder="Leave blank if not applicable" />
+              <p class="hint">Used only with actual-accounts treatment. These expenses are not used for presumptive treatment.</p>
+            </div>
+
+            <div class="field full" data-tax-presumptive-panel hidden>
+              <h4>Presumptive scheme and eligibility</h4>
+              <p class="hint">Select the scheme applicable to your facts. Eligibility answers are assessed separately; this form does not assume that a creator or freelancer qualifies.</p>
+              <div class="field">
+                <label>Presumptive scheme</label>
+                <select data-tax-presumptive-scheme>
+                  <option value="">Select a scheme</option>
+                  <option value="old_44ad">Section 44AD - eligible business (1961 Act)</option>
+                  <option value="old_44ada">Section 44ADA - specified profession (1961 Act)</option>
+                  <option value="old_44ae">Section 44AE - goods carriage (1961 Act)</option>
+                  <option value="new_section_58_business">Section 58 - business (2025 Act)</option>
+                  <option value="new_section_58_profession">Section 58 - profession (2025 Act)</option>
+                  <option value="new_section_58_goods_carriage">Section 58 - goods carriage (2025 Act)</option>
+                </select>
+              </div>
+
+              <div class="form-grid">
+                <div class="field" data-tax-presumptive-business-fields hidden>
+                  <label>Is this activity a specified profession?</label>
+                  <select data-tax-is-specified-profession>
+                    <option value="">Select an answer</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                    <option value="unknown">Not sure / needs review</option>
+                  </select>
+                </div>
+                <div class="field" data-tax-presumptive-business-fields hidden>
+                  <label>Do you earn commission or brokerage income?</label>
+                  <select data-tax-commission>
+                    <option value="">Select an answer</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                    <option value="unknown">Not sure</option>
+                  </select>
+                </div>
+                <div class="field" data-tax-presumptive-business-fields hidden>
+                  <label>Do you carry on an agency business?</label>
+                  <select data-tax-agency>
+                    <option value="">Select an answer</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                    <option value="unknown">Not sure</option>
+                  </select>
+                </div>
+                <div class="field" data-tax-presumptive-business-fields hidden>
+                  <label>Are you claiming a relevant restricted deduction?</label>
+                  <select data-tax-restricted-deduction>
+                    <option value="">Select an answer</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                    <option value="unknown">Not sure</option>
+                  </select>
+                </div>
+                <div class="field" data-tax-presumptive-business-fields hidden>
+                  <label>Does the presumptive-scheme lockout apply?</label>
+                  <select data-tax-presumptive-lockout>
+                    <option value="">Select an answer</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                    <option value="unknown">Not sure</option>
+                  </select>
+                </div>
+
+                <div class="field" data-tax-presumptive-profession-fields hidden>
+                  <label>Profession / activity classification</label>
+                  <select data-tax-profession-id>
+                    <option value="">Select a classification</option>
+                    <option value="legal">Legal</option>
+                    <option value="medical">Medical</option>
+                    <option value="engineering">Engineering</option>
+                    <option value="architectural">Architectural</option>
+                    <option value="accountancy">Accountancy</option>
+                    <option value="technical_consultancy">Technical consultancy</option>
+                    <option value="interior_decoration">Interior decoration</option>
+                    <option value="information_technology">Information technology</option>
+                    <option value="company_secretary">Company secretary</option>
+                    <option value="other_notified_profession">Other notified profession</option>
+                    <option value="film_artist">Film artist</option>
+                    <option value="authorised_representative">Authorised representative</option>
+                    <option value="creator">Creator</option>
+                    <option value="freelance_creator">Freelance creator</option>
+                    <option value="general_consultant">General consultant</option>
+                    <option value="other">Other</option>
+                    <option value="unknown">Unknown</option>
+                  </select>
+                  <p class="hint">Creator and freelance-creator classifications are not automatically treated as specified professions. They may require review.</p>
+                </div>
+                <div class="field" data-tax-presumptive-profession-fields hidden>
+                  <label>Is this a specified profession for the selected Act?</label>
+                  <select data-tax-profession-specified>
+                    <option value="">Select an answer</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                    <option value="unknown">Not sure / needs review</option>
+                  </select>
+                </div>
+
+                <div class="field" data-tax-presumptive-goods-fields hidden>
+                  <label>Do you carry on a goods carriage business?</label>
+                  <select data-tax-goods-business>
+                    <option value="">Select an answer</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                    <option value="unknown">Not sure</option>
+                  </select>
+                </div>
+                <div class="field" data-tax-presumptive-goods-fields hidden>
+                  <label>Maximum goods carriages owned at any time in the period</label>
+                  <input data-tax-goods-vehicles type="number" min="0" step="1" placeholder="Enter vehicle count" />
+                </div>
+
+                <div class="field">
+                  <label>Cash-like receipts (INR, optional)</label>
+                  <input data-tax-cash-like-receipts type="number" min="0" step="0.01" placeholder="Enter if known or requested" />
+                  <p class="hint">Enter the amount received in cash or other cash-like modes when relevant to the scheme's eligibility threshold.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        indiaTaxIncomeRows.append(row);
+        syncIndiaTaxIncomeRow(row);
+      }
+
+      function addIndiaTaxDeductionRow() {
+        indiaTaxDeductionCounter += 1;
+        const row = document.createElement("div");
+        row.className = "source-card";
+        row.dataset.taxDeductionRow = "true";
+        row.innerHTML = `
+          <div class="source-heading">
+            <h3>Deduction ${indiaTaxDeductionCounter}</h3>
+            <button class="remove" type="button" data-remove-tax-deduction>Remove</button>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Provision / section</label>
+              <input data-tax-deduction-provision type="text" required maxlength="80" placeholder="Enter provision, if known" />
+            </div>
+            <div class="field">
+              <label>Description</label>
+              <input data-tax-deduction-description type="text" required maxlength="160" />
+            </div>
+            <div class="field">
+              <label>Amount (INR)</label>
+              <input data-tax-deduction-amount type="number" min="0" step="0.01" required />
+            </div>
+            <div class="field">
+              <div class="check-row">
+                <input data-tax-deduction-confirmed type="checkbox" />
+                <label> I confirm this deduction entry is accurate</label>
+              </div>
+            </div>
+          </div>
+        `;
+        indiaTaxDeductionRows.append(row);
+      }
+
+      document.querySelector<HTMLButtonElement>("#india-tax-add-income")!
+        .addEventListener("click", addIndiaTaxIncomeRow);
+
+      document.querySelector<HTMLButtonElement>("#india-tax-add-deduction")!
+        .addEventListener("click", addIndiaTaxDeductionRow);
+
+      indiaTaxIncomeRows.addEventListener("click", (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const removeButton = target.closest<HTMLButtonElement>("[data-remove-tax-income]");
+        if (removeButton) removeButton.closest("[data-tax-income-row]")?.remove();
+      });
+
+      function syncIndiaTaxIncomeRow(row: HTMLElement) {
+        const head = row.querySelector<HTMLSelectElement>("[data-tax-income-head]");
+        const method = row.querySelector<HTMLSelectElement>("[data-tax-business-method]");
+        const methodField = row.querySelector<HTMLElement>("[data-tax-business-method-field]");
+        const expensesField = row.querySelector<HTMLElement>("[data-tax-actual-expenses-field]");
+        const presumptivePanel = row.querySelector<HTMLElement>("[data-tax-presumptive-panel]");
+        const scheme = row.querySelector<HTMLSelectElement>("[data-tax-presumptive-scheme]");
+
+        if (!head || !method || !methodField || !expensesField || !presumptivePanel || !scheme) return;
+
+        const isBusiness = head.value === "business_profession";
+        methodField.hidden = !isBusiness;
+
+        if (!isBusiness) {
+          method.value = "";
+        }
+
+        const isActual = isBusiness && method.value === "actual_accounts";
+        const isPresumptive = isBusiness && method.value === "presumptive";
+
+        expensesField.hidden = !isActual;
+        presumptivePanel.hidden = !isPresumptive;
+
+        const periodChoice =
+          indiaTaxForm.querySelector<HTMLSelectElement>("#india-tax-period")!.value;
+        const oldAct = periodChoice === "assessment_year";
+
+        const schemeOptions = Array.from(scheme.options);
+        for (const option of schemeOptions) {
+          if (!option.value) continue;
+          const belongsToOldAct = option.value.startsWith("old_");
+          const belongsToNewAct = option.value.startsWith("new_");
+          option.disabled = oldAct ? !belongsToOldAct : !belongsToNewAct;
+        }
+
+        if (scheme.selectedOptions[0]?.disabled) {
+          scheme.value = "";
+        }
+
+        const selectedScheme = scheme.value;
+        const isBusinessScheme =
+          selectedScheme === "old_44ad" ||
+          selectedScheme === "new_section_58_business";
+        const isProfessionScheme =
+          selectedScheme === "old_44ada" ||
+          selectedScheme === "new_section_58_profession";
+        const isGoodsScheme =
+          selectedScheme === "old_44ae" ||
+          selectedScheme === "new_section_58_goods_carriage";
+
+        row.querySelectorAll<HTMLElement>("[data-tax-presumptive-business-fields]")
+          .forEach((field) => { field.hidden = !isBusinessScheme; });
+        row.querySelectorAll<HTMLElement>("[data-tax-presumptive-profession-fields]")
+          .forEach((field) => { field.hidden = !isProfessionScheme; });
+        row.querySelectorAll<HTMLElement>("[data-tax-presumptive-goods-fields]")
+          .forEach((field) => { field.hidden = !isGoodsScheme; });
+
+        const goodsBusinessAnswer =
+          row.querySelector<HTMLSelectElement>("[data-tax-goods-business]");
+        const goodsVehicleInput =
+          row.querySelector<HTMLInputElement>("[data-tax-goods-vehicles]");
+        const goodsVehicleField =
+          goodsVehicleInput?.closest<HTMLElement>("[data-tax-presumptive-goods-fields]");
+
+        if (goodsVehicleField) {
+          goodsVehicleField.hidden =
+            !isGoodsScheme || goodsBusinessAnswer?.value !== "yes";
+        }
+      }
+
+      indiaTaxIncomeRows.addEventListener("change", (event) => {
+        const target = event.target;
+        if (!(target instanceof HTMLSelectElement)) return;
+
+        const row = target.closest<HTMLElement>("[data-tax-income-row]");
+        if (!row) return;
+
+        if (
+          target.matches("[data-tax-income-head]") ||
+          target.matches("[data-tax-business-method]") ||
+          target.matches("[data-tax-presumptive-scheme]") ||
+          target.matches("[data-tax-goods-business]")
+        ) {
+          syncIndiaTaxIncomeRow(row);
+        }
+      });
+
+      indiaTaxForm.querySelector<HTMLSelectElement>("#india-tax-period")!
+        .addEventListener("change", () => {
+          indiaTaxIncomeRows
+            .querySelectorAll<HTMLElement>("[data-tax-income-row]")
+            .forEach(syncIndiaTaxIncomeRow);
+        });
+
+      indiaTaxDeductionRows.addEventListener("click", (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const removeButton = target.closest<HTMLButtonElement>("[data-remove-tax-deduction]");
+        if (removeButton) removeButton.closest("[data-tax-deduction-row]")?.remove();
+      });
+
+      function requiredTaxNumber(selector: string, label: string): number {
+        const control = indiaTaxForm.querySelector<HTMLInputElement>(selector);
+        const raw = control?.value.trim() ?? "";
+        if (raw === "") throw new Error(`${label} must be entered explicitly. Enter 0 if there is no amount.`);
+        const parsed = Number(raw);
+        if (!Number.isFinite(parsed) || parsed < 0) {
+          throw new Error(`${label} must be a valid non-negative INR amount.`);
+        }
+        return parsed;
+      }
+
+      indiaTaxForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        indiaTaxError.style.display = "none";
+        indiaTaxError.textContent = "";
+        indiaTaxResult.hidden = true;
+
+        try {
+          const periodChoice = indiaTaxForm.querySelector<HTMLSelectElement>("#india-tax-period")!.value;
+          const period = periodChoice === "assessment_year"
+            ? {
+                kind: "assessment_year" as const,
+                act: "income_tax_act_1961" as const,
+                assessmentYear: "2026-27",
+                previousYear: "2025-26",
+              }
+            : {
+                kind: "tax_year" as const,
+                act: "income_tax_act_2025" as const,
+                taxYear: "2026-27",
+                financialYear: "2026-27",
+              };
+
+          const ageRaw = indiaTaxForm.querySelector<HTMLInputElement>("#india-tax-age")!.value.trim();
+          const taxpayer = {
+            entity: indiaTaxForm.querySelector<HTMLSelectElement>("#india-tax-entity")!.value,
+            residentialStatus: indiaTaxForm.querySelector<HTMLSelectElement>("#india-tax-residence")!.value,
+            taxRegime: indiaTaxForm.querySelector<HTMLSelectElement>("#india-tax-regime")!.value,
+            ...(ageRaw !== "" ? { ageAtPeriodEnd: Number(ageRaw) } : {}),
+          };
+
+          if (ageRaw !== "" && (!Number.isInteger(Number(ageRaw)) || Number(ageRaw) < 0)) {
+            throw new Error("Age must be a non-negative whole number.");
+          }
+
+          const incomeRows = Array.from(
+            indiaTaxIncomeRows.querySelectorAll<HTMLElement>("[data-tax-income-row]")
+          );
+
+          if (incomeRows.length === 0) {
+            throw new Error("Add at least one income entry before assessing tax readiness.");
+          }
+
+          const income = incomeRows.map((row, index) => {
+            const entryLabel = `Income entry ${index + 1}`;
+            const description = row.querySelector<HTMLInputElement>("[data-tax-income-description]")!.value.trim();
+            const grossRaw = row.querySelector<HTMLInputElement>("[data-tax-income-gross]")!.value.trim();
+            const head = row.querySelector<HTMLSelectElement>("[data-tax-income-head]")!.value;
+            const treatment = row.querySelector<HTMLSelectElement>("[data-tax-income-treatment]")!.value;
+
+            if (!description) throw new Error(`${entryLabel}: enter a description.`);
+            if (grossRaw === "") throw new Error(`${entryLabel}: enter gross income in INR.`);
+
+            const grossAmountRupees = Number(grossRaw);
+            if (!Number.isFinite(grossAmountRupees) || grossAmountRupees < 0) {
+              throw new Error(`${entryLabel}: gross income must be a non-negative INR amount.`);
+            }
+
+            const line: Record<string, unknown> = {
+              id: `india-tax-income-${index + 1}`,
+              description,
+              head,
+              grossAmountRupees,
+              treatment,
+            };
+
+            if (head === "business_profession") {
+              const businessMethod =
+                row.querySelector<HTMLSelectElement>("[data-tax-business-method]")!.value;
+
+              if (businessMethod !== "actual_accounts" && businessMethod !== "presumptive") {
+                throw new Error(`${entryLabel}: select actual accounts or presumptive taxation.`);
+              }
+
+              line.businessMethod = businessMethod;
+
+              if (businessMethod === "actual_accounts") {
+                const expensesRaw =
+                  row.querySelector<HTMLInputElement>("[data-tax-income-expenses]")!.value.trim();
+
+                if (expensesRaw !== "") {
+                  const expenses = Number(expensesRaw);
+                  if (!Number.isFinite(expenses) || expenses < 0) {
+                    throw new Error(`${entryLabel}: expenses must be a non-negative INR amount.`);
+                  }
+                  line.allowableExpensesRupees = expenses;
+                }
+              } else {
+                const scheme =
+                  row.querySelector<HTMLSelectElement>("[data-tax-presumptive-scheme]")!.value;
+
+                const oldAct = periodChoice === "assessment_year";
+                const validOldSchemes = ["old_44ad", "old_44ada", "old_44ae"];
+                const validNewSchemes = [
+                  "new_section_58_business",
+                  "new_section_58_profession",
+                  "new_section_58_goods_carriage",
+                ];
+                const validSchemes = oldAct ? validOldSchemes : validNewSchemes;
+
+                if (!validSchemes.includes(scheme)) {
+                  throw new Error(`${entryLabel}: select a presumptive scheme matching the selected tax Act.`);
+                }
+
+                const cashLikeRaw =
+                  row.querySelector<HTMLInputElement>("[data-tax-cash-like-receipts]")!.value.trim();
+
+                const presumptiveEligibility: Record<string, unknown> = {
+                  grossReceiptsRupees: grossAmountRupees,
+                };
+
+                if (cashLikeRaw !== "") {
+                  const cashLikeReceiptsRupees = Number(cashLikeRaw);
+                  if (!Number.isFinite(cashLikeReceiptsRupees) || cashLikeReceiptsRupees < 0) {
+                    throw new Error(`${entryLabel}: cash-like receipts must be a non-negative INR amount.`);
+                  }
+                  presumptiveEligibility.cashLikeReceiptsRupees = cashLikeReceiptsRupees;
+                }
+
+                if (scheme === "old_44ad" || scheme === "new_section_58_business") {
+                  const readAnswer = (selector: string, label: string) => {
+                    const value = row.querySelector<HTMLSelectElement>(selector)!.value;
+                    if (!["yes", "no", "unknown"].includes(value)) {
+                      throw new Error(`${entryLabel}: answer the question about ${label}.`);
+                    }
+                    return value;
+                  };
+
+                  presumptiveEligibility.activity = "general_business";
+                  presumptiveEligibility.isSpecifiedProfession =
+                    readAnswer("[data-tax-is-specified-profession]", "specified-profession status");
+                  presumptiveEligibility.commissionOrBrokerageIncome =
+                    readAnswer("[data-tax-commission]", "commission or brokerage income");
+                  presumptiveEligibility.agencyBusiness =
+                    readAnswer("[data-tax-agency]", "agency business");
+                  presumptiveEligibility.claimsRelevantRestrictedDeduction =
+                    readAnswer("[data-tax-restricted-deduction]", "restricted deductions");
+                  presumptiveEligibility.presumptiveLockoutApplies =
+                    readAnswer("[data-tax-presumptive-lockout]", "presumptive-scheme lockout");
+                } else if (
+                  scheme === "old_44ada" ||
+                  scheme === "new_section_58_profession"
+                ) {
+                  const professionId =
+                    row.querySelector<HTMLSelectElement>("[data-tax-profession-id]")!.value;
+                  const isSpecifiedProfession =
+                    row.querySelector<HTMLSelectElement>("[data-tax-profession-specified]")!.value;
+
+                  if (!professionId) {
+                    throw new Error(`${entryLabel}: select a profession or activity classification.`);
+                  }
+                  if (!["yes", "no", "unknown"].includes(isSpecifiedProfession)) {
+                    throw new Error(`${entryLabel}: answer whether this is a specified profession.`);
+                  }
+
+                  presumptiveEligibility.activity = "specified_profession";
+                  presumptiveEligibility.professionId = professionId;
+                  presumptiveEligibility.isSpecifiedProfession = isSpecifiedProfession;
+                } else {
+                  const carriesOnGoodsCarriageBusiness =
+                    row.querySelector<HTMLSelectElement>("[data-tax-goods-business]")!.value;
+
+                  if (!["yes", "no", "unknown"].includes(carriesOnGoodsCarriageBusiness)) {
+                    throw new Error(`${entryLabel}: answer whether you carry on a goods carriage business.`);
+                  }
+
+                  presumptiveEligibility.activity = "goods_carriage";
+                  presumptiveEligibility.carriesOnGoodsCarriageBusiness =
+                    carriesOnGoodsCarriageBusiness;
+
+                  if (carriesOnGoodsCarriageBusiness === "yes") {
+                    const vehiclesRaw =
+                      row.querySelector<HTMLInputElement>("[data-tax-goods-vehicles]")!.value.trim();
+
+                    if (vehiclesRaw === "") {
+                      throw new Error(`${entryLabel}: enter the maximum goods carriages owned during the period.`);
+                    }
+
+                    const goodsCarriagesOwnedAtAnyTime = Number(vehiclesRaw);
+                    if (
+                      !Number.isInteger(goodsCarriagesOwnedAtAnyTime) ||
+                      goodsCarriagesOwnedAtAnyTime < 0
+                    ) {
+                      throw new Error(`${entryLabel}: vehicle count must be a non-negative whole number.`);
+                    }
+
+                    presumptiveEligibility.goodsCarriagesOwnedAtAnyTime =
+                      goodsCarriagesOwnedAtAnyTime;
+                  }
+                }
+
+                line.presumptiveScheme = scheme;
+                line.presumptiveEligibility = presumptiveEligibility;
+              }
+            }
+
+            return line;
+          });
+
+          const deductions = Array.from(
+            indiaTaxDeductionRows.querySelectorAll<HTMLElement>("[data-tax-deduction-row]")
+          ).map((row, index) => {
+            const provision = row.querySelector<HTMLInputElement>("[data-tax-deduction-provision]")!.value.trim();
+            const description = row.querySelector<HTMLInputElement>("[data-tax-deduction-description]")!.value.trim();
+            const amountRaw = row.querySelector<HTMLInputElement>("[data-tax-deduction-amount]")!.value.trim();
+            if (!provision || !description || amountRaw === "") {
+              throw new Error(`Deduction ${index + 1}: complete the provision, description and amount, or remove the row.`);
+            }
+            const amountRupees = Number(amountRaw);
+            if (!Number.isFinite(amountRupees) || amountRupees < 0) {
+              throw new Error(`Deduction ${index + 1}: amount must be a non-negative INR amount.`);
+            }
+            return {
+              id: `india-tax-deduction-${index + 1}`,
+              provision,
+              description,
+              amountRupees,
+              userConfirmed: row.querySelector<HTMLInputElement>("[data-tax-deduction-confirmed]")!.checked,
+            };
+          });
+
+          const payments = {
+            tdsRupees: requiredTaxNumber("#india-tax-tds", "TDS"),
+            tcsRupees: requiredTaxNumber("#india-tax-tcs", "TCS"),
+            advanceTaxRupees: requiredTaxNumber("#india-tax-advance", "Advance tax"),
+            selfAssessmentTaxRupees: requiredTaxNumber("#india-tax-self-assessment", "Self-assessment tax"),
+          };
+
+          const readiness = assessIndiaCreatorTaxReadiness({
+            period,
+            taxpayer,
+            income,
+            deductions,
+            payments,
+          });
+          const calculation = calculateIndiaTax({
+            period,
+            taxpayer,
+            income,
+            deductions,
+            payments,
+            ruleSetId: readiness.ruleSet.id ?? "",
+          });
+
+          const validation = readiness.inputValidation;
+          const details = {
+            inputErrors: validation.errors.inputErrors,
+            periodErrors: validation.errors.periodErrors,
+            taxpayerErrors: validation.errors.taxpayerErrors,
+            incomeErrors: validation.errors.incomeErrors,
+            deductionErrors: validation.errors.deductionErrors,
+            paymentErrors: validation.errors.paymentErrors,
+            ruleSetErrors: validation.errors.ruleSetErrors,
+            warnings: validation.warnings,
+            issues: readiness.issues,
+            slabSchedule: readiness.slabSchedule,
+            specialRateAssessment: readiness.specialRateAssessment,
+            presumptiveAssessments: readiness.presumptiveAssessments,
+          };
+
+          indiaTaxResult.querySelector<HTMLElement>("#india-tax-status")!.textContent =
+            `Readiness status: ${readiness.status.replaceAll("_", " ")}`;
+
+          indiaTaxResult.querySelector<HTMLElement>("#india-tax-rule-status")!.textContent =
+            `Registered rule set: ${readiness.ruleSet.id ?? "Not resolved"} | Verification: ${readiness.ruleSet.verificationStatus ?? "Unavailable"}`;
+
+          indiaTaxResult.querySelector<HTMLElement>("#india-tax-disclaimer")!.textContent =
+            readiness.disclaimer;
+
+          const detailsContainer =
+            indiaTaxResult.querySelector<HTMLElement>("#india-tax-details")!;
+
+          detailsContainer.replaceChildren();
+
+          function appendTaxDetailList(title: string, value: unknown) {
+            if (!Array.isArray(value) || value.length === 0) return;
+
+            const heading = document.createElement("h5");
+            heading.textContent = title;
+            detailsContainer.appendChild(heading);
+
+            const list = document.createElement("ul");
+
+            for (const item of value) {
+              const entry = document.createElement("li");
+
+              if (item && typeof item === "object") {
+                const record = item as Record<string, unknown>;
+                const parts = [
+                  record.severity,
+                  record.code,
+                  record.field,
+                  record.message,
+                  record.status,
+                  record.scheme,
+                ].filter(
+                  (part) => part !== undefined && part !== null && part !== "",
+                );
+
+                entry.textContent = parts.length
+                  ? parts.map(String).join(" - ")
+                  : "Additional assessment information is available.";
+              } else {
+                entry.textContent = String(item);
+              }
+
+              list.appendChild(entry);
+            }
+
+            detailsContainer.appendChild(list);
+          }
+
+          function appendTaxDetailText(title: string, value: unknown) {
+            if (typeof value !== "string" || !value) return;
+
+            const heading = document.createElement("h5");
+            heading.textContent = title;
+
+            const paragraph = document.createElement("p");
+            paragraph.textContent = value;
+
+            detailsContainer.append(heading, paragraph);
+          }
+
+          function appendTaxDetailJson(title: string, value: unknown) {
+            if (value === undefined || value === null) return;
+
+            const heading = document.createElement("h5");
+            heading.textContent = title;
+
+            const output = document.createElement("pre");
+            output.textContent = JSON.stringify(value, null, 2);
+            output.style.whiteSpace = "pre-wrap";
+            output.style.overflowWrap = "anywhere";
+            output.style.maxWidth = "100%";
+
+            detailsContainer.append(heading, output);
+          }
+          const errorGroups = [
+            ["Input errors", details.inputErrors],
+            ["Tax-period errors", details.periodErrors],
+            ["Taxpayer errors", details.taxpayerErrors],
+            ["Income errors", details.incomeErrors],
+            ["Deduction errors", details.deductionErrors],
+            ["Payment-credit errors", details.paymentErrors],
+            ["Rule-set errors", details.ruleSetErrors],
+          ] as const;
+
+          let hasErrors = false;
+
+          for (const [title, entries] of errorGroups) {
+            if (Array.isArray(entries) && entries.length > 0) {
+              hasErrors = true;
+            }
+            appendTaxDetailList(title, entries);
+          }
+
+          if (!hasErrors) {
+            appendTaxDetailText(
+              "Input validation",
+              "No input, period, taxpayer, income, deduction or payment-credit validation errors were reported.",
+            );
+          }
+
+          appendTaxDetailText(
+            "Income entries submitted",
+            `${income.length} income entr${income.length === 1 ? "y" : "ies"} were submitted to the tax-readiness check.`,
+          );
+
+          appendTaxDetailList(
+            "Submitted income details",
+            income.map((line, index) => {
+              const amount = new Intl.NumberFormat("en-IN", {
+                maximumFractionDigits: 2,
+              }).format(line.grossAmountRupees);
+
+              return `${index + 1}. ${line.description} | Head: ${line.head} | Treatment selected: ${line.treatment} | Gross entered: INR ${amount}`;
+            }),
+          );
+          appendTaxDetailList("Warnings", details.warnings);
+          appendTaxDetailList("Assessment findings", details.issues);
+
+          const slab = readiness.slabSchedule;
+
+          if (slab) {
+            appendTaxDetailText(
+              "Schedule availability",
+              slab.status === "supported"
+                ? "Schedule found for the selected taxpayer profile"
+                : slab.status,
+            );
+
+            if (slab.schedule) {
+              appendTaxDetailText(
+                "Selected slab schedule",
+                slab.schedule.label,
+              );
+
+              appendTaxDetailText(
+                "Legal verification",
+                slab.schedule.verificationStatus === "needs_review"
+                  ? "Needs review - rates have not been fully verified"
+                  : slab.schedule.verificationStatus,
+              );
+
+              appendTaxDetailText(
+                "Tax calculation",
+                "Not performed - this is a slab-schedule readiness check only",
+              );
+
+              const slabNotes = slab.schedule.regime === "new"
+                ? slab.schedule.notes.filter(
+                    (note) => !note.startsWith("For old-regime resident individuals"),
+                  )
+                : slab.schedule.notes;
+
+              appendTaxDetailList(
+                "Slab schedule notes",
+                slabNotes,
+              );
+            }
+          }
+
+          const specialRates = readiness.specialRateAssessment;
+
+          if (specialRates) {
+            appendTaxDetailText(
+              "Special-rate assessment",
+              `Status: ${specialRates.status}. Income lines assessed: ${specialRates.assessedLineCount}.`,
+            );
+            appendTaxDetailList(
+              "Special-rate findings",
+              specialRates.issues,
+            );
+          }
+
+          appendTaxDetailList(
+            "Presumptive-tax assessments",
+            readiness.presumptiveAssessments,
+          );
+
+          readiness.presumptiveAssessments.forEach((assessment, index) => {
+            if (Array.isArray(assessment.reasons) && assessment.reasons.length > 0) {
+              appendTaxDetailList(
+                `Presumptive assessment ${index + 1} - eligibility reasons`,
+                assessment.reasons,
+              );
+            }
+          });
+
+          appendTaxDetailText(
+            "Calculation engine status",
+            `Status: ${calculation.status.replaceAll("_", " ")} | Intermediate calculation performed: ${calculation.calculationPerformed ? "Yes" : "No"}`,
+          );
+
+          appendTaxDetailText(
+            "Calculation boundary",
+            "This workspace displays provisional intermediate assessments only. Final tax liability, rebate, surcharge, cess, tax credits applied, balance payable and refund are not calculated.",
+          );
+
+          appendTaxDetailText(
+            "Normal-rate taxable-income candidate",
+            calculation.normalRateTaxableIncomeCandidateRupees === null
+              ? "Unavailable - input validation, income aggregation, deduction assessment or review requirements prevented this candidate from being produced."
+              : `INR ${new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(calculation.normalRateTaxableIncomeCandidateRupees)} (provisional candidate; not final taxable income or a tax demand)`,
+          );
+
+          appendTaxDetailJson(
+            "Income aggregation",
+            calculation.incomeAggregation,
+          );
+
+          appendTaxDetailJson(
+            "Deduction assessment",
+            calculation.deductionAssessment,
+          );
+
+          appendTaxDetailJson(
+            "Provisional slab estimate",
+            calculation.slabEstimate,
+          );
+
+          appendTaxDetailJson(
+            "Special-rate income assessment",
+            calculation.specialRateAssessment,
+          );
+
+          appendTaxDetailJson(
+            "Special-rate capital-gains assessment",
+            calculation.specialRateCapitalGainCalculation,
+          );
+
+          appendTaxDetailList(
+            "Calculation-engine warnings",
+            calculation.warnings,
+          );
+
+          appendTaxDetailJson(
+            "Presumptive lower-profit assessments",
+            calculation.presumptiveLowerProfitAssessments,
+          );
+
+          appendTaxDetailText(
+            "Tax payments and credits",
+            "TDS, TCS, advance tax and self-assessment tax inputs have been collected and validated where possible. They are not applied against a final liability in this provisional workspace.",
+          );
+
+          appendTaxDetailText(
+            "Final tax payable / refund",
+            "Not calculated. Do not treat the slab estimate or entered tax credits as a final payable amount or refund.",
+          );
+          if (detailsContainer.childElementCount === 0) {
+            appendTaxDetailText(
+              "Assessment details",
+              "No additional findings were returned.",
+            );
+          }
+
+          indiaTaxResult.hidden = false;
+          indiaTaxResult.scrollIntoView({ behavior: "smooth", block: "start" });
+        } catch (error) {
+          indiaTaxError.textContent =
+            error instanceof Error ? error.message : "Unable to assess tax readiness. Check the entered information.";
+          indiaTaxError.style.display = "block";
+          indiaTaxError.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      });
+
+      addIndiaTaxIncomeRow();
+      addSource();
+    </script>
+  </body>
+</html>

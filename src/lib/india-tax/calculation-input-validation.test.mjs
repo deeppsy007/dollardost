@@ -31,6 +31,21 @@ const income = [
     description: "Salary",
     head: "salary",
     grossAmountRupees: 500000,
+    salaryDetails: {
+      employerName: "Example Employer",
+      employmentType: "non_government",
+      components: [
+        {
+          id: "salary-basic-1",
+          category: "basic_pay",
+          description: "Basic pay",
+          amountRupees: 500000,
+        },
+      ],
+      perquisites: [],
+      retirementBenefits: [],
+      exemptionClaims: [],
+    },
     treatment: "normal_rates",
   },
 ];
@@ -343,7 +358,7 @@ test("special-rate catalogue entries require professional review", () => {
       period: oldPeriod,
       ruleSetId: "india-ay-2026-27-old-act",
       income: [{
-        ...income[0],
+        ...(({ salaryDetails, ...line }) => line)(income[0]),
         head: "capital_gains",
         treatment: "special_rate",
         specialRateId: "ay-2026-27-1961-111a",
@@ -365,7 +380,7 @@ test("new-Act special-rate catalogue entries require professional review", () =>
   const result = validateIndiaTaxCalculationInput(
     validInput({
       income: [{
-        ...income[0],
+        ...(({ salaryDetails, ...line }) => line)(income[0]),
         head: "capital_gains",
         treatment: "special_rate",
         specialRateId: "ty-2026-27-2025-196",

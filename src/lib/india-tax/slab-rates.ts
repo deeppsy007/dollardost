@@ -251,11 +251,33 @@ const VALID_REGIMES = new Set<TaxRegime>([
   "undetermined",
 ]);
 
+function isIndiaTaxPeriod(
+  value: Record<string, unknown>,
+): value is Record<string, unknown> & IndiaTaxPeriod {
+  if (value.kind === "assessment_year") {
+    return (
+      value.act === "income_tax_act_1961" &&
+      typeof value.assessmentYear === "string" &&
+      typeof value.previousYear === "string"
+    );
+  }
+
+  if (value.kind === "tax_year") {
+    return (
+      value.act === "income_tax_act_2025" &&
+      typeof value.taxYear === "string" &&
+      typeof value.financialYear === "string"
+    );
+  }
+
+  return false;
+}
+
 export function resolveIndiaTaxSlabSchedule(
   periodInput: unknown,
   taxpayerInput: unknown,
 ): SlabScheduleResolution {
-  if (!isObject(periodInput)) {
+  if (!isObject(periodInput) || !isIndiaTaxPeriod(periodInput)) {
     return invalid("A valid tax period object is required.");
   }
 

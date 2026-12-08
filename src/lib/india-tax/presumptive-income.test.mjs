@@ -1,4 +1,4 @@
-﻿import test from "node:test";
+import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
@@ -460,4 +460,208 @@ test("malformed input is safely rejected", () => {
     calculatePresumptiveIncome({}).status,
     "requires_review"
   );
+});
+
+// 44ADA professional-income calculation tests.
+// These tests specify the required engine behaviour before implementation.
+
+function eligible44ada(overrides = {}) {
+  return {
+    period: oldPeriod,
+    scheme: "old_44ada",
+    taxpayerEntity: "individual",
+    residentialStatus: "resident",
+    activity: "specified_profession",
+    grossReceiptsRupees: 1000000,
+    isSpecifiedProfession: "yes",
+    ...overrides,
+  };
+}
+
+function professional44adaInput(overrides = {}) {
+  return {
+    eligibilityInput: eligible44ada(),
+    actualProfitRupees: 400000,
+    rateRule: {
+      id: "verified-44ada-professional-rule",
+      scheme: "old_44ada",
+      period: oldPeriod,
+      verificationStatus: "verified",
+      source,
+      calculation: {
+        method: "profession_percentage_or_actual_higher",
+        ratePercent: 50,
+      },
+    },
+    ...overrides,
+  };
+}
+
+test("44ADA uses 50 percent of receipts when actual profit is lower", () => {
+  const result = calculatePresumptiveIncome(
+    professional44adaInput({
+      actualProfitRupees: 400000,
+    })
+  );
+
+  assert.equal(result.status, "calculated");
+  assert.equal(result.calculationPerformed, true);
+  assert.equal(result.calculationMethod, "profession_percentage_or_actual_higher");
+  assert.equal(result.appliedRatePercent, 50);
+  assert.equal(result.grossReceiptsRupees, 1000000);
+  assert.equal(result.presumptiveIncomeRupees, 500000);
+});
+
+test("44ADA uses actual profit when it exceeds 50 percent of receipts", () => {
+  const result = calculatePresumptiveIncome(
+    professional44adaInput({
+      actualProfitRupees: 700000,
+    })
+  );
+
+  assert.equal(result.status, "calculated");
+  assert.equal(result.presumptiveIncomeRupees, 700000);
+});
+
+test("44ADA requires an explicit actual-profit input", () => {
+  const input = professional44adaInput();
+  delete input.actualProfitRupees;
+
+  const result = calculatePresumptiveIncome(input);
+
+  assert.equal(result.status, "requires_information");
+  assert.equal(result.calculationPerformed, false);
+  assert.equal(result.presumptiveIncomeRupees, null);
+});
+
+test("44ADA rejects negative or greater-than-gross actual profit", () => {
+  const negative = calculatePresumptiveIncome(
+    professional44adaInput({
+      actualProfitRupees: -1,
+    })
+  );
+
+  const aboveGross = calculatePresumptiveIncome(
+    professional44adaInput({
+      actualProfitRupees: 1000001,
+    })
+  );
+
+  assert.equal(negative.status, "requires_information");
+  assert.equal(negative.presumptiveIncomeRupees, null);
+
+  assert.equal(aboveGross.status, "requires_information");
+  assert.equal(aboveGross.presumptiveIncomeRupees, null);
+});
+
+test("professional 44ADA calculation method is not accepted for 44AD", () => {
+  const result = calculatePresumptiveIncome(
+    engineInput({
+      rateRule: percentageRule({
+        calculation: {
+          method: "profession_percentage_or_actual_higher",
+          ratePercent: 50,
+        },
+      }),
+    })
+  );
+
+  assert.equal(result.status, "requires_review");
+  assert.equal(result.calculationPerformed, false);
+  assert.equal(result.presumptiveIncomeRupees, null);
+});
+// Section 58(2) specified-profession calculation tests.
+function eligibleSection58Profession(overrides = {}) {
+  return {
+    period: newPeriod,
+    scheme: "new_section_58_profession",
+    taxpayerEntity: "individual",
+    residentialStatus: "resident",
+    activity: "specified_profession",
+    grossReceiptsRupees: 2000000,
+    isSpecifiedProfession: "yes",
+    ...overrides,
+  };
+}
+
+function professionalSection58Input(overrides = {}) {
+  return {
+    eligibilityInput: eligibleSection58Profession(),
+    actualProfitRupees: 400000,
+    rateRule: {
+      id: "verified-section-58-professional-rule",
+      scheme: "new_section_58_profession",
+      period: newPeriod,
+      verificationStatus: "verified",
+      source,
+      calculation: {
+        method: "profession_percentage_or_actual_higher",
+        ratePercent: 50,
+      },
+    },
+    ...overrides,
+  };
+}
+
+test("Section 58 profession calculation uses the 50 percent receipts floor", () => {
+  const result = calculatePresumptiveIncome(
+    professionalSection58Input({
+      actualProfitRupees: 400000,
+      eligibilityInput: eligibleSection58Profession({
+        cashLikeReceiptsRupees: 300000,
+      }),
+    })
+  );
+
+  assert.equal(result.status, "calculated");
+  assert.equal(result.calculationPerformed, true);
+  assert.equal(result.calculationMethod, "profession_percentage_or_actual_higher");
+  assert.equal(result.appliedRatePercent, 50);
+  assert.equal(result.grossReceiptsRupees, 2000000);
+  assert.equal(result.presumptiveIncomeRupees, 1000000);
+});
+
+test("Section 58 profession calculation uses actual profit above the 50 percent floor", () => {
+  const result = calculatePresumptiveIncome(
+    professionalSection58Input({
+      actualProfitRupees: 1400000,
+    })
+  );
+
+  assert.equal(result.status, "calculated");
+  assert.equal(result.calculationPerformed, true);
+  assert.equal(result.presumptiveIncomeRupees, 1400000);
+});
+
+test("Section 58 profession calculation requires explicit actual profit", () => {
+  const input = professionalSection58Input();
+  delete input.actualProfitRupees;
+
+  const result = calculatePresumptiveIncome(input);
+
+  assert.equal(result.status, "requires_information");
+  assert.equal(result.calculationPerformed, false);
+  assert.equal(result.presumptiveIncomeRupees, null);
+});
+
+test("Section 58 profession calculation rejects a rate rule for another scheme", () => {
+  const input = professionalSection58Input({
+    rateRule: {
+      id: "wrong-scheme-professional-rule",
+      scheme: "old_44ada",
+      period: oldPeriod,
+      verificationStatus: "verified",
+      source,
+      calculation: {
+        method: "profession_percentage_or_actual_higher",
+        ratePercent: 50,
+      },
+    },
+  });
+
+  const result = calculatePresumptiveIncome(input);
+
+  assert.notEqual(result.status, "calculated");
+  assert.equal(result.calculationPerformed, false);
+  assert.equal(result.presumptiveIncomeRupees, null);
 });

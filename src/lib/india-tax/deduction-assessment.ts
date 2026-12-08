@@ -664,8 +664,11 @@ export function assessIndiaDeductions(
     }
     seenIds.add(claim.id);
 
-    const confirmedIds = claim.confirmedRequirementIds ?? [];
-    const failedIds = claim.failedRequirementIds ?? [];
+    const claimProvision = claim.provision;
+    const confirmedIds: string[] =
+      (claim.confirmedRequirementIds ?? []) as string[];
+    const failedIds: string[] =
+      (claim.failedRequirementIds ?? []) as string[];
 
     if (
       new Set(confirmedIds).size !== confirmedIds.length ||
@@ -690,7 +693,7 @@ export function assessIndiaDeductions(
     const matchingRule = (rules as DeductionAssessmentRule[]).find(
       (rule) =>
         rule.provision.trim().toLowerCase() ===
-        claim.provision.trim().toLowerCase()
+        claimProvision.trim().toLowerCase()
     );
 
     if (

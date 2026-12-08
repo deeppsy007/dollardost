@@ -39,17 +39,17 @@ function calculate(lines) {
   });
 }
 
-test("Section 196 applies 20 percent to an explicitly qualifying STCG", () => {
+test("Section 196 withholds amounts while rule verification is pending despite qualifying facts", () => {
   const result = calculate([line()]);
 
   assert.equal(result.status, "needs_review");
-  assert.equal(result.section196.qualifyingGainRupees, 100000);
-  assert.equal(result.section196.taxableGainRupees, 100000);
-  assert.equal(result.section196.estimatedTaxRupees, 20000);
-  assert.equal(result.totalEstimatedSpecialRateTaxRupees, 20000);
+  assert.equal(result.section196.qualifyingGainRupees, null);
+  assert.equal(result.section196.taxableGainRupees, null);
+  assert.equal(result.section196.estimatedTaxRupees, null);
+  assert.equal(result.totalEstimatedSpecialRateTaxRupees, null);
 });
 
-test("Section 198 threshold produces zero tax at exactly 125000", () => {
+test("Section 198 withholds threshold and tax amounts while its rule is unverified", () => {
   const result = calculate([
     line({
       provision: "section_198",
@@ -58,13 +58,13 @@ test("Section 198 threshold produces zero tax at exactly 125000", () => {
     }),
   ]);
 
-  assert.equal(result.section198.qualifyingAggregateGainRupees, 125000);
-  assert.equal(result.section198.thresholdAppliedRupees, 125000);
-  assert.equal(result.section198.taxableAggregateGainRupees, 0);
-  assert.equal(result.section198.estimatedTaxRupees, 0);
+  assert.equal(result.section198.qualifyingAggregateGainRupees, null);
+  assert.equal(result.section198.thresholdAppliedRupees, null);
+  assert.equal(result.section198.taxableAggregateGainRupees, null);
+  assert.equal(result.section198.estimatedTaxRupees, null);
 });
 
-test("Section 198 aggregates gains across lines and applies threshold only once", () => {
+test("Section 198 withholds aggregate and per-line amounts while its rule is unverified", () => {
   const result = calculate([
     line({
       id: "ltcg-1",
@@ -82,10 +82,10 @@ test("Section 198 aggregates gains across lines and applies threshold only once"
     }),
   ]);
 
-  assert.equal(result.section198.qualifyingAggregateGainRupees, 150000);
-  assert.equal(result.section198.thresholdAppliedRupees, 125000);
-  assert.equal(result.section198.taxableAggregateGainRupees, 25000);
-  assert.equal(result.section198.estimatedTaxRupees, 3125);
+  assert.equal(result.section198.qualifyingAggregateGainRupees, null);
+  assert.equal(result.section198.thresholdAppliedRupees, null);
+  assert.equal(result.section198.taxableAggregateGainRupees, null);
+  assert.equal(result.section198.estimatedTaxRupees, null);
 
   assert.equal(result.lines[0].thresholdAllocatedRupees, null);
   assert.equal(result.lines[0].taxableGainRupees, null);
@@ -105,8 +105,8 @@ test("Section 198 equity shares require STT on acquisition and transfer", () => 
   ]);
 
   assert.equal(result.lines[0].status, "not_qualifying");
-  assert.equal(result.section198.qualifyingAggregateGainRupees, 0);
-  assert.equal(result.section198.estimatedTaxRupees, 0);
+  assert.equal(result.section198.qualifyingAggregateGainRupees, null);
+  assert.equal(result.section198.estimatedTaxRupees, null);
 });
 
 test("Section 198 fund units do not require acquisition STT", () => {
@@ -120,8 +120,8 @@ test("Section 198 fund units do not require acquisition STT", () => {
   ]);
 
   assert.equal(result.lines[0].status, "qualifying");
-  assert.equal(result.section198.qualifyingAggregateGainRupees, 100000);
-  assert.equal(result.section198.estimatedTaxRupees, 0);
+  assert.equal(result.section198.qualifyingAggregateGainRupees, null);
+  assert.equal(result.section198.estimatedTaxRupees, null);
 });
 
 test("Unknown transfer STT requires information and is not included", () => {
@@ -131,8 +131,8 @@ test("Unknown transfer STT requires information and is not included", () => {
 
   assert.equal(result.status, "requires_information");
   assert.equal(result.lines[0].status, "requires_information");
-  assert.equal(result.section196.qualifyingGainRupees, 0);
-  assert.equal(result.section196.estimatedTaxRupees, 0);
+  assert.equal(result.section196.qualifyingGainRupees, null);
+  assert.equal(result.section196.estimatedTaxRupees, null);
 });
 
 test("Section 196 requires short-term classification", () => {
@@ -141,7 +141,7 @@ test("Section 196 requires short-term classification", () => {
   ]);
 
   assert.equal(result.lines[0].status, "not_qualifying");
-  assert.equal(result.section196.estimatedTaxRupees, 0);
+  assert.equal(result.section196.estimatedTaxRupees, null);
 });
 
 test("Section 198 requires long-term classification", () => {
@@ -153,7 +153,7 @@ test("Section 198 requires long-term classification", () => {
   ]);
 
   assert.equal(result.lines[0].status, "not_qualifying");
-  assert.equal(result.section198.estimatedTaxRupees, 0);
+  assert.equal(result.section198.estimatedTaxRupees, null);
 });
 
 test("Section 196 equity-oriented fund and business trust lines can qualify", () => {
@@ -172,8 +172,8 @@ test("Section 196 equity-oriented fund and business trust lines can qualify", ()
 
   assert.equal(result.lines[0].status, "qualifying");
   assert.equal(result.lines[1].status, "qualifying");
-  assert.equal(result.section196.qualifyingGainRupees, 200000);
-  assert.equal(result.section196.estimatedTaxRupees, 40000);
+  assert.equal(result.section196.qualifyingGainRupees, null);
+  assert.equal(result.section196.estimatedTaxRupees, null);
 });
 
 test("IFSC transactions are marked unsupported rather than calculated", () => {
@@ -182,7 +182,7 @@ test("IFSC transactions are marked unsupported rather than calculated", () => {
   ]);
 
   assert.equal(result.lines[0].status, "unsupported");
-  assert.equal(result.section196.qualifyingGainRupees, 0);
+  assert.equal(result.section196.qualifyingGainRupees, null);
 });
 test("Unknown IFSC status requires information and is not included", () => {
   const result = calculate([
@@ -191,8 +191,8 @@ test("Unknown IFSC status requires information and is not included", () => {
 
   assert.equal(result.status, "requires_information");
   assert.equal(result.lines[0].status, "requires_information");
-  assert.equal(result.section196.qualifyingGainRupees, 0);
-  assert.equal(result.section196.estimatedTaxRupees, 0);
+  assert.equal(result.section196.qualifyingGainRupees, null);
+  assert.equal(result.section196.estimatedTaxRupees, null);
 });
 
 test("Missing IFSC status is invalid rather than assumed to be no", () => {
@@ -203,7 +203,7 @@ test("Missing IFSC status is invalid rather than assumed to be no", () => {
 
   assert.equal(result.status, "invalid_input");
   assert.equal(result.lines[0].status, "invalid");
-  assert.equal(result.section196.qualifyingGainRupees, 0);
+  assert.equal(result.section196.qualifyingGainRupees, null);
 });
 
 test("Section 198 aggregate result is independent of input line order", () => {
@@ -226,17 +226,17 @@ test("Section 198 aggregate result is independent of input line order", () => {
   const forward = calculate([first, second]);
   const reversed = calculate([second, first]);
 
-  assert.equal(forward.section198.qualifyingAggregateGainRupees, 150000);
-  assert.equal(reversed.section198.qualifyingAggregateGainRupees, 150000);
+  assert.equal(forward.section198.qualifyingAggregateGainRupees, null);
+  assert.equal(reversed.section198.qualifyingAggregateGainRupees, null);
 
-  assert.equal(forward.section198.thresholdAppliedRupees, 125000);
-  assert.equal(reversed.section198.thresholdAppliedRupees, 125000);
+  assert.equal(forward.section198.thresholdAppliedRupees, null);
+  assert.equal(reversed.section198.thresholdAppliedRupees, null);
 
-  assert.equal(forward.section198.taxableAggregateGainRupees, 25000);
-  assert.equal(reversed.section198.taxableAggregateGainRupees, 25000);
+  assert.equal(forward.section198.taxableAggregateGainRupees, null);
+  assert.equal(reversed.section198.taxableAggregateGainRupees, null);
 
-  assert.equal(forward.section198.estimatedTaxRupees, 3125);
-  assert.equal(reversed.section198.estimatedTaxRupees, 3125);
+  assert.equal(forward.section198.estimatedTaxRupees, null);
+  assert.equal(reversed.section198.estimatedTaxRupees, null);
 
   for (const result of [forward, reversed]) {
     for (const assessedLine of result.lines) {

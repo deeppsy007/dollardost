@@ -1,0 +1,608 @@
+﻿---
+const title = "India GST Readiness Checker for Creators & Freelancers | DollarDost";
+const description =
+  "Collect supplier and income-source information for an Indian GST review. Check information readiness without calculating GST liability or making legal determinations.";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://dollardost.pages.dev/india-gst-readiness-tool/" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content="https://dollardost.pages.dev/india-gst-readiness-tool/" />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0f172a" />
+    <style>
+      :root {
+        --primary: #0f172a;
+        --accent: #16a34a;
+        --accent-dark: #15803d;
+        --text: #172033;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --background: #f8fafc;
+        --white: #ffffff;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: var(--text);
+        background: var(--background);
+        line-height: 1.65;
+      }
+
+      a { color: var(--accent-dark); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+
+      .container {
+        width: min(1000px, calc(100% - 32px));
+        margin: auto;
+      }
+
+      header {
+        background: var(--white);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .header-inner {
+        min-height: 72px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
+
+      .logo {
+        font-size: 23px;
+        font-weight: 850;
+        letter-spacing: -1px;
+        color: var(--primary);
+      }
+
+      .logo span { color: var(--accent); }
+
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        font-size: 14px;
+        font-weight: 650;
+      }
+
+      nav a { color: var(--text); }
+
+      .hero {
+        padding: 46px 0 28px;
+        text-align: center;
+      }
+
+      .eyebrow {
+        display: inline-block;
+        color: var(--accent-dark);
+        background: #dcfce7;
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-size: 13px;
+        font-weight: 750;
+        margin-bottom: 14px;
+      }
+
+      h1 {
+        font-size: clamp(30px, 5vw, 46px);
+        line-height: 1.15;
+        letter-spacing: -1.3px;
+        margin: 0 auto 16px;
+        max-width: 850px;
+      }
+
+      .hero p {
+        color: var(--muted);
+        max-width: 740px;
+        margin: auto;
+        font-size: 17px;
+      }
+
+      .panel {
+        max-width: 850px;
+        margin: 22px auto 42px;
+        padding: 30px;
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        box-shadow: 0 12px 40px rgba(15, 23, 42, 0.06);
+      }
+
+      .panel h2 { margin: 0 0 8px; font-size: 24px; }
+      .panel h3 { margin: 0; font-size: 18px; }
+
+      .sub, .hint {
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .sub { margin: 0 0 24px; }
+      .hint { margin: 6px 0 0; }
+
+      .section {
+        border-top: 1px solid var(--border);
+        padding-top: 22px;
+        margin-top: 24px;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .field.full { grid-column: 1 / -1; }
+
+      .field label {
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      input, select, textarea {
+        width: 100%;
+        padding: 12px 13px;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        font: inherit;
+        font-size: 15px;
+        color: var(--text);
+        background: white;
+      }
+
+      input:focus, select:focus, textarea:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
+      }
+
+      textarea { min-height: 100px; resize: vertical; }
+
+      .source-card {
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px;
+        margin: 16px 0;
+        background: #fbfdff;
+      }
+
+      .source-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      button {
+        border: 0;
+        border-radius: 10px;
+        padding: 12px 18px;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      button:focus-visible {
+        outline: 3px solid rgba(22, 163, 74, 0.3);
+        outline-offset: 2px;
+      }
+
+      .primary {
+        color: white;
+        background: var(--accent-dark);
+      }
+
+      .primary:hover { background: #166534; }
+
+      .secondary {
+        color: var(--text);
+        background: #f1f5f9;
+        border: 1px solid var(--border);
+      }
+
+      .remove {
+        padding: 7px 12px;
+        color: #991b1b;
+        background: #fee2e2;
+        font-size: 13px;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      .result {
+        margin-top: 26px;
+        padding: 22px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: #f8fafc;
+      }
+
+      .result h3 { margin-bottom: 12px; }
+
+      .status {
+        font-weight: 800;
+        font-size: 17px;
+      }
+
+      .status.ready { color: #166534; }
+      .status.incomplete { color: #92400e; }
+      .status.out-of-scope { color: #475569; }
+
+      .result-list { padding-left: 22px; }
+      .result-list li { margin: 6px 0; }
+
+      .disclaimer {
+        border-top: 1px solid var(--border);
+        padding-top: 14px;
+        margin-top: 18px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .content {
+        max-width: 850px;
+        margin: 0 auto 44px;
+      }
+
+      .content h2 { font-size: 22px; }
+      .content p, .content li { color: #475569; }
+
+      footer {
+        padding: 32px 0;
+        color: #cbd5e1;
+        background: #0f172a;
+      }
+
+      footer .logo { color: white; }
+      footer p { font-size: 14px; }
+      footer a { color: #bbf7d0; }
+
+      @media (max-width: 650px) {
+        .header-inner { padding: 14px 0; align-items: flex-start; flex-direction: column; }
+        .form-grid { grid-template-columns: 1fr; }
+        .field.full { grid-column: auto; }
+        .panel { padding: 20px; }
+        .source-card { padding: 15px; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <div class="container header-inner">
+        <a class="logo" href="/">Dollar<span>Dost</span></a>
+        <nav aria-label="Main navigation">
+          <a href="/">Home</a>
+          <a href="/creator-stack-calculator/">Creator Stack</a>
+          <a href="#assessment">GST Readiness</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero container">
+        <span class="eyebrow">INDIA TAX & COMPLIANCE</span>
+        <h1>India GST Information Readiness Checker</h1>
+        <p>
+          Organise basic supplier and income-source facts before a qualified
+          GST review. Assess each income source separately, without mixing
+          GST information with your creator income calculations.
+        </p>
+      </section>
+
+      <section class="panel container" id="assessment">
+        <h2>Supplier and business information</h2>
+        <p class="sub">
+          Enter the facts about your business and the supplies you make.
+          Unknown answers remain incomplete rather than being assumed.
+        </p>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="supplier-country">Supplier country code</label>
+            <input id="supplier-country" maxlength="2" pattern="[A-Za-z]{2}"
+              placeholder="e.g. IN" autocomplete="off" />
+            <p class="hint">Two-letter country code. This is your supplier country, not your client's country.</p>
+          </div>
+
+          <div class="field">
+            <label for="supplier-state">Indian state / union territory</label>
+            <input id="supplier-state" maxlength="100"
+              placeholder="Enter state or union territory" />
+            <p class="hint">Complete this for an Indian supplier.</p>
+          </div>
+
+          <div class="field">
+            <label for="registration-status">Your GST registration status</label>
+            <select id="registration-status">
+              <option value="unknown" selected>Unknown / not confirmed</option>
+              <option value="registered">Registered</option>
+              <option value="not_registered">Not registered</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Income sources and supply information</h2>
+          <p class="sub">
+            Add each client, platform, affiliate, sponsorship or other
+            income source separately. Do not infer recipient or supply facts
+            from the payer's country or platform category.
+          </p>
+
+          <div id="income-sources"></div>
+
+          <template id="income-source-template">
+            <article class="source-card">
+              <div class="source-heading">
+                <h3>Income source</h3>
+                <button type="button" class="remove">Remove</button>
+              </div>
+
+              <div class="form-grid">
+                <div class="field full">
+                  <label>Income source name</label>
+                  <input data-field="name" maxlength="100"
+                    placeholder="e.g. YouTube, freelance client, sponsorship" />
+                </div>
+
+                <div class="field">
+                  <label>Recipient legal type</label>
+                  <select data-field="recipientType">
+                    <option value="unknown" selected>Unknown / not confirmed</option>
+                    <option value="business">Business</option>
+                    <option value="individual">Individual</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label>Is an intermediary involved in this supply?</label>
+                  <select data-field="intermediary">
+                    <option value="unknown" selected>Unknown / not confirmed</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                  </select>
+                </div>
+
+                <div class="field full">
+                  <label>Description of the service or supply</label>
+                  <textarea data-field="supplyDescription" maxlength="500"
+                    placeholder="Describe what you provide for this income"></textarea>
+                  <p class="hint">Maximum 500 characters.</p>
+                </div>
+              </div>
+            </article>
+          </template>
+
+          <div class="actions">
+            <button type="button" class="secondary" id="add-income-source">
+              + Add another income source
+            </button>
+            <button type="button" class="primary" id="assess-button">
+              Assess information readiness
+            </button>
+          </div>
+        </div>
+
+        <section class="result" id="gst-result" aria-live="polite" aria-atomic="true">
+          <h3>GST information readiness</h3>
+          <p class="hint">Enter your supplier and income-source information to see the assessment.</p>
+        </section>
+      </section>
+
+      <section class="content container">
+        <h2>What this checker does</h2>
+        <p>
+          This tool checks whether basic supplier and income-source facts
+          have been collected for a later Indian GST review. It keeps each
+          income source separate so that missing information can be identified.
+        </p>
+        <ul>
+          <li>Collects supplier country, Indian state or union territory, and registration status.</li>
+          <li>Collects recipient legal type, intermediary information and supply description for each income source.</li>
+          <li>Lists information that is still missing before a qualified review.</li>
+        </ul>
+
+        <h2>What this checker does not do</h2>
+        <p>
+          It does not calculate GST, determine registration obligations,
+          classify a supply, or decide whether a transaction qualifies as
+          an export or zero-rated supply.
+        </p>
+        <p><a href="/creator-stack-calculator/">Use Creator Stack for global income and cash-flow calculations.</a></p>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container">
+        <a class="logo" href="/">Dollar<span>Dost</span></a>
+        <p>Your dost for dollar earnings. Tools for global creators and freelancers.</p>
+        <p><a href="/">Home</a> | <a href="/privacy-policy/">Privacy Policy</a> | <a href="/disclaimer/">Disclaimer</a></p>
+        <p>© {new Date().getFullYear()} DollarDost.</p>
+      </div>
+    </footer>
+
+    <script>
+      import { assessGstReadiness } from "../../lib/creator-stack/gst-readiness";
+
+      const countryInput = document.querySelector<HTMLInputElement>("#supplier-country")!;
+      const stateInput = document.querySelector<HTMLInputElement>("#supplier-state")!;
+      const registrationInput = document.querySelector<HTMLSelectElement>("#registration-status")!;
+      const sourcesContainer = document.querySelector<HTMLDivElement>("#income-sources")!;
+      const sourceTemplate = document.querySelector<HTMLTemplateElement>("#income-source-template")!;
+      const addButton = document.querySelector<HTMLButtonElement>("#add-income-source")!;
+      const assessButton = document.querySelector<HTMLButtonElement>("#assess-button")!;
+      const resultContainer = document.querySelector<HTMLElement>("#gst-result")!;
+
+      const MAX_INCOME_SOURCES = 100;
+      let sourceCounter = 0;
+
+      function addSource() {
+        if (sourcesContainer.querySelectorAll(".source-card").length >= MAX_INCOME_SOURCES) {
+          addButton.disabled = true;
+          addButton.textContent = "Maximum of 100 income sources reached";
+          return;
+        }
+
+        sourceCounter += 1;
+
+        const fragment = sourceTemplate.content.cloneNode(true) as DocumentFragment;
+        const card = fragment.querySelector<HTMLElement>(".source-card")!;
+
+        card.querySelector<HTMLHeadingElement>("h3")!.textContent =
+          `Income source ${sourceCounter}`;
+
+        card.querySelector<HTMLButtonElement>(".remove")!.addEventListener("click", () => {
+          card.remove();
+          refreshSourceLabels();
+          renderAssessment();
+        });
+
+        sourcesContainer.append(fragment);
+        refreshSourceLabels();
+        renderAssessment();
+      }
+
+      function refreshSourceLabels() {
+        const cards = [...sourcesContainer.querySelectorAll<HTMLElement>(".source-card")];
+
+        cards.forEach((card, index) => {
+          card.querySelector("h3")!.textContent = `Income source ${index + 1}`;
+        });
+
+        addButton.disabled = cards.length >= MAX_INCOME_SOURCES;
+        addButton.textContent = cards.length >= MAX_INCOME_SOURCES
+          ? "Maximum of 100 income sources reached"
+          : "+ Add another income source";
+      }
+
+      function buildAssessmentInput() {
+        const cards = [...sourcesContainer.querySelectorAll<HTMLElement>(".source-card")];
+
+        const incomeSources = cards.map((card) => {
+          const read = (field: string) =>
+            card.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
+              `[data-field="${field}"]`
+            )?.value ?? "";
+
+          return {
+            name: read("name"),
+            recipientType: read("recipientType"),
+            intermediary: read("intermediary"),
+            supplyDescription: read("supplyDescription"),
+          };
+        });
+
+        return {
+          supplierCountryCode: countryInput.value,
+          supplierState: stateInput.value,
+          registrationStatus: registrationInput.value,
+          incomeSources,
+        };
+      }
+
+      function renderAssessment() {
+        resultContainer.replaceChildren();
+
+        try {
+          const assessment = assessGstReadiness(buildAssessmentInput());
+
+          const heading = document.createElement("h3");
+          heading.textContent = "GST information readiness";
+          resultContainer.append(heading);
+
+          const status = document.createElement("p");
+          status.className = "status";
+
+          if (assessment.status === "ready_for_review") {
+            status.classList.add("ready");
+            status.textContent = "Information status: Ready for review";
+          } else if (assessment.status === "out_of_scope") {
+            status.classList.add("out-of-scope");
+            status.textContent = "Information status: Outside Indian GST scope";
+          } else {
+            status.classList.add("incomplete");
+            status.textContent = "Information status: Incomplete";
+          }
+
+          resultContainer.append(status);
+
+          const message = document.createElement("p");
+          message.textContent = assessment.message;
+          resultContainer.append(message);
+
+          if (assessment.missingFields.length > 0) {
+            const missingHeading = document.createElement("p");
+            missingHeading.textContent = "Information still needed:";
+            resultContainer.append(missingHeading);
+
+            const list = document.createElement("ul");
+            list.className = "result-list";
+
+            assessment.missingFields.forEach((field) => {
+              const item = document.createElement("li");
+              item.textContent = field;
+              list.append(item);
+            });
+
+            resultContainer.append(list);
+          }
+
+          const disclaimer = document.createElement("p");
+          disclaimer.className = "disclaimer";
+          disclaimer.textContent =
+            "This is an information-readiness check only. It does not determine GST registration obligations, taxability, place of supply, export status, zero-rating, reverse charge, GST rates or GST liability. Obtain a qualified review before making GST decisions.";
+
+          resultContainer.append(disclaimer);
+        } catch {
+          const heading = document.createElement("h3");
+          heading.textContent = "GST information readiness";
+          resultContainer.append(heading);
+
+          const message = document.createElement("p");
+          message.className = "status incomplete";
+          message.textContent =
+            "GST information readiness could not be assessed. Your financial calculations are separate from this assessment.";
+          resultContainer.append(message);
+        }
+      }
+
+      addButton.addEventListener("click", addSource);
+      assessButton.addEventListener("click", renderAssessment);
+
+      countryInput.addEventListener("input", renderAssessment);
+      stateInput.addEventListener("input", renderAssessment);
+      registrationInput.addEventListener("change", renderAssessment);
+
+      sourcesContainer.addEventListener("input", renderAssessment);
+      sourcesContainer.addEventListener("change", renderAssessment);
+
+      addSource();
+      renderAssessment();
+    </script>
+  </body>
+</html>

@@ -188,8 +188,15 @@ export function calculateIndiaSlabTax(
   );
 
   if (resolution.status !== "supported" || !resolution.schedule) {
+    const status: IndiaSlabCalculationStatus =
+      resolution.status === "requires_information"
+        ? "requires_information"
+        : resolution.status === "unsupported"
+          ? "unsupported"
+          : "invalid_input";
+
     return {
-      status: resolution.status,
+      status,
       code: resolution.code,
       message: resolution.message,
       warnings: [],
@@ -223,12 +230,9 @@ export function calculateIndiaSlabTax(
   }
 
   const period = periodInput as IndiaTaxPeriod;
-  const requiresReview = schedule.verificationStatus !== "verified";
 
   return {
-    status: requiresReview
-      ? "requires_professional_review"
-      : "calculated",
+    status: "requires_professional_review",
     period: { ...period },
     schedule,
     taxableIncomeRupees: taxableIncomeInput,
@@ -238,9 +242,7 @@ export function calculateIndiaSlabTax(
       "This is slab tax before rebate, surcharge, marginal relief, cess, rounding and tax credits.",
       "Taxable income is supplied to this function; income aggregation and deduction eligibility are not calculated here.",
       "Special-rate income is not included in this slab calculation.",
-      ...(requiresReview
-        ? ["The selected slab schedule is not verified. Treat this amount as a provisional calculation requiring professional review."]
-        : []),
+      "The selected slab schedule is not verified. Treat this amount as a provisional calculation requiring professional review.",
     ],
   };
 }

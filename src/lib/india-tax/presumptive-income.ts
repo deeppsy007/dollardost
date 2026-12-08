@@ -1,4 +1,4 @@
-﻿import type {
+import type {
   IndiaTaxPeriod,
   PresumptiveScheme,
   RuleVerificationStatus,
@@ -17,7 +17,8 @@ export type PresumptiveIncomeCalculationStatus =
 
 export type PresumptiveIncomeCalculationMethod =
   | "percentage_of_receipts"
-  | "vehicle_month";
+  | "vehicle_month"
+  | "profession_percentage_or_actual_higher";
 
 export interface PresumptivePercentageRule {
   method: "percentage_of_receipts";
@@ -39,9 +40,15 @@ export interface PresumptiveVehicleMonthRule {
   vehicleRates: PresumptiveVehicleRate[];
 }
 
+export interface PresumptiveProfessionActualHigherRule {
+  method: "profession_percentage_or_actual_higher";
+  ratePercent: number;
+}
+
 export type PresumptiveIncomeRateRule =
   | PresumptivePercentageRule
-  | PresumptiveVehicleMonthRule;
+  | PresumptiveVehicleMonthRule
+  | PresumptiveProfessionActualHigherRule;
 
 export interface PresumptiveVehicleMonthInput {
   vehicleCategory: string;
@@ -65,7 +72,7 @@ export interface PresumptiveIncomeEngineInput {
   // Optional reporting input; it is not used as a substitute
   // for the eligibility check's explicitly supplied receipts.
   grossReceiptsRupees?: number;
-
+  actualProfitRupees?: number;
   vehicleMonthInputs?: PresumptiveVehicleMonthInput[];
 }
 
@@ -121,6 +128,11 @@ const VALID_VERIFICATION_STATUSES = new Set([
 const GOODS_CARRIAGE_SCHEMES = new Set([
   "old_44ae",
   "new_section_58_goods_carriage",
+]);
+
+const PROFESSIONAL_PRESUMPTIVE_SCHEMES = new Set([
+  "old_44ada",
+  "new_section_58_profession",
 ]);
 
 function isRecord(
@@ -309,6 +321,14 @@ export function calculatePresumptiveIncome(
   }
 
   if (!isRecord(input.rateRule)) {
+    if (PROFESSIONAL_PRESUMPTIVE_SCHEMES.has(eligibility.scheme)) {
+      return fail(
+        "requires_review",
+        "Eligibility passed, but no registered verified statutory rate rule is available for this professional presumptive scheme and tax period. No presumptive-income amount was calculated.",
+        common
+      );
+    }
+
     return fail(
       "requires_information",
       "A rate rule must be explicitly supplied.",
@@ -430,6 +450,23 @@ export function calculatePresumptiveIncome(
     );
   }
 
+  if (calculation.method === "profession_percentage_or_actual_higher") {
+    if (!PROFESSIONAL_PRESUMPTIVE_SCHEMES.has(eligibility.scheme)) {
+      return fail(
+        "requires_review",
+        "The professional presumptive method is not supported for this scheme.",
+        ruleBase
+      );
+    }
+
+    return calculateProfessionalActualHigherIncome(
+      input,
+      eligibilityInputRecord,
+      calculation,
+      ruleBase
+    );
+  }
+
   if (calculation.method !== "percentage_of_receipts") {
     return fail(
       "requires_review",
@@ -445,6 +482,95 @@ export function calculatePresumptiveIncome(
   );
 }
 
+function calculateProfessionalActualHigherIncome(
+  input: Record<string, unknown>,
+  eligibilityInput: Record<string, unknown> | null,
+  calculation: Record<string, unknown>,
+  ruleBase: Partial<PresumptiveIncomeCalculationResult>
+): PresumptiveIncomeCalculationResult {
+  const grossReceipts =
+    eligibilityInput &&
+    isValidAmount(eligibilityInput.grossReceiptsRupees)
+      ? eligibilityInput.grossReceiptsRupees
+      : null;
+
+  if (grossReceipts === null || grossReceipts <= 0) {
+    return fail(
+      "requires_information",
+      "Valid positive gross professional receipts are required.",
+      ruleBase
+    );
+  }
+
+  if (!isValidAmount(input.actualProfitRupees)) {
+    return fail(
+      "requires_information",
+      "Enter actual professional profit claimed to calculate the higher-of amount.",
+      ruleBase
+    );
+  }
+
+  if (input.actualProfitRupees > grossReceipts) {
+    return fail(
+      "requires_information",
+      "Actual professional profit cannot exceed the supplied gross professional receipts.",
+      ruleBase
+    );
+  }
+
+  if (calculation.ratePercent !== 50) {
+    return fail(
+      "requires_review",
+      "The professional presumptive calculation requires the verified statutory 50% rate.",
+      ruleBase
+    );
+  }
+
+  const presumptiveFloor = roundRupees(grossReceipts * 0.5);
+  const actualProfit = roundRupees(input.actualProfitRupees);
+  const presumptiveIncome = Math.max(presumptiveFloor, actualProfit);
+  const actualProfitBelowFloor = actualProfit < presumptiveFloor;
+
+  return createResult({
+    ...ruleBase,
+    status: "calculated",
+    calculationPerformed: true,
+    calculationMethod: "profession_percentage_or_actual_higher",
+    appliedRatePercent: 50,
+    presumptiveIncomeRupees: presumptiveIncome,
+    formula:
+      "Higher of (gross professional receipts × 50%) and actual professional profit claimed",
+    breakdown: [
+      {
+        label: "Gross professional receipts",
+        amountRupees: roundRupees(grossReceipts),
+      },
+      {
+        label: "50% presumptive floor",
+        amountRupees: presumptiveFloor,
+      },
+      {
+        label: "Actual professional profit claimed",
+        amountRupees: actualProfit,
+      },
+      {
+        label: "Presumptive income (higher amount)",
+        amountRupees: presumptiveIncome,
+      },
+    ],
+    issues: actualProfitBelowFloor
+      ? [
+          "Actual profit claimed is below the 50% presumptive floor. Books-of-account and audit implications are not assessed by this calculation."
+        ]
+      : [],
+    notes: [
+      ...(ruleBase.notes ?? []),
+      "Cash-receipt information is used for the applicable eligibility threshold, not to split professional receipts into different presumptive rates.",
+      "Where actual profit is below the presumptive floor, any books-of-account or audit obligation requires a separate assessment using the taxpayer's complete facts and total income.",
+      "This result does not calculate taxable income or final tax liability.",
+    ],
+  });
+}
 function calculatePercentageIncome(
   eligibilityInput: Record<string, unknown> | null,
   calculation: Record<string, unknown>,

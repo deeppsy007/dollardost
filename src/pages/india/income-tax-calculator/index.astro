@@ -1,0 +1,1428 @@
+---
+const title = "India Income Tax Estimator | DollarDost";
+const description = "Assess Indian income-tax readiness with period-aware income, deductions, payment credits, presumptive assessments and provisional calculation details. Final tax payable and refund are not calculated.";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://dollardost.pages.dev/india/income-tax-calculator/" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content="https://dollardost.pages.dev/india/income-tax-calculator/" />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0f172a" />
+    <style>
+      :root {
+        --primary: #0f172a;
+        --accent: #16a34a;
+        --accent-dark: #15803d;
+        --text: #172033;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --background: #f8fafc;
+        --white: #fff;
+        --warning-bg: #fff7ed;
+        --warning-border: #fed7aa;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        color: var(--text);
+        background: var(--background);
+        font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        line-height: 1.6;
+      }
+      a { color: var(--accent-dark); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      .container { width: min(1120px, calc(100% - 32px)); margin: auto; }
+      header { background: var(--white); border-bottom: 1px solid var(--border); }
+      .header-inner {
+        min-height: 68px; display: flex; align-items: center;
+        justify-content: space-between; gap: 20px;
+      }
+      .logo { color: var(--primary); font-size: 23px; font-weight: 850; letter-spacing: -1px; }
+      .logo span { color: var(--accent); }
+      nav { display: flex; gap: 22px; font-size: 14px; font-weight: 650; }
+      nav a { color: var(--text); }
+      .hero { padding: 48px 0 28px; text-align: center; }
+      .eyebrow {
+        display: inline-block; padding: 6px 13px; border-radius: 999px;
+        background: #dcfce7; color: var(--accent-dark);
+        font-size: 12px; font-weight: 800; letter-spacing: .06em;
+      }
+      h1 {
+        max-width: 850px; margin: 15px auto 12px;
+        font-size: clamp(32px, 5vw, 49px); line-height: 1.12; letter-spacing: -1.7px;
+      }
+      .hero p { max-width: 760px; margin: auto; color: var(--muted); font-size: 17px; }
+      .trust-note {
+        max-width: 900px; margin: 22px auto 0; padding: 13px 16px;
+        border: 1px solid var(--warning-border); border-radius: 12px;
+        background: var(--warning-bg); color: #7c2d12; font-size: 13px; text-align: left;
+      }
+      main { padding-bottom: 60px; }
+      .panel {
+        background: var(--white); border: 1px solid var(--border);
+        border-radius: 18px; padding: 24px; margin: 18px auto;
+        box-shadow: 0 8px 28px rgba(15, 23, 42, .045);
+      }
+      .panel h2 { margin: 0 0 6px; font-size: 23px; letter-spacing: -.5px; }
+      .sub { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+      .source-card {
+        border: 1px solid var(--border); border-radius: 14px;
+        padding: 20px; margin: 16px 0; background: #fff;
+      }
+      /* Visually separate the supporting details within each income source. */
+      .source-card .platform-fees,
+      .source-card .route-fields,
+      .source-card .source-country {
+        margin-top: 18px;
+        padding: 16px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: #f8fafc;
+      }
+
+      .source-card .platform-fees .section-title,
+      .source-card .route-fields .section-title,
+      .source-card .source-country .section-title {
+        margin-top: 0;
+        font-size: 15px;
+      }
+
+      .source-card .source-country + .source-country {
+        margin-top: 12px;
+      }
+      .source-card .source-details > summary {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 800;
+        list-style-position: outside;
+      }
+
+      .source-card .source-details > summary::marker {
+        color: var(--accent);
+      }
+
+      .source-card .source-details[open] > summary {
+        margin-bottom: 16px;
+      }
+
+      .source-card .source-details > summary:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 4px;
+        border-radius: 4px;
+      }
+      .source-heading {
+        display: flex; justify-content: space-between; align-items: center;
+        gap: 12px; margin-bottom: 16px;
+      }
+      .source-heading h3 { margin: 0; font-size: 18px; }
+      .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+      .field { min-width: 0; }
+      .field.full { grid-column: 1 / -1; }
+      label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; }
+      input, select {
+        width: 100%; min-height: 44px; padding: 10px 12px;
+        border: 1px solid #cbd5e1; border-radius: 9px;
+        background: #fff; color: var(--text); font: inherit; font-size: 14px;
+      }
+      input:focus, select:focus { outline: 2px solid #86efac; border-color: var(--accent); }
+      input::placeholder { color: #94a3b8; }
+      .hint { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+      .warning {
+        padding: 11px 13px; margin: 13px 0; border-radius: 10px;
+        border: 1px solid var(--warning-border); background: var(--warning-bg);
+        color: #7c2d12; font-size: 13px;
+      }
+      .info {
+        padding: 11px 13px; margin: 13px 0; border-radius: 10px;
+        border: 1px solid #bfdbfe; background: #eff6ff; color: #1e40af;
+        font-size: 13px;
+      }
+      .section-title { margin: 23px 0 12px; font-size: 16px; font-weight: 800; }
+      .check-row { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0; }
+      .check-row input { width: 18px; min-height: 18px; margin-top: 3px; }
+      .check-row label { margin: 0; font-weight: 550; }
+      .button-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+      button {
+        min-height: 44px; padding: 10px 17px; border: 0; border-radius: 9px;
+        background: var(--accent); color: #fff; font: inherit; font-weight: 750;
+        cursor: pointer;
+      }
+      button:hover { background: var(--accent-dark); }
+      button.secondary { background: #e2e8f0; color: var(--text); }
+      button.secondary:hover { background: #cbd5e1; }
+      button.remove { min-height: 34px; padding: 6px 10px; background: #fee2e2; color: #991b1b; font-size: 12px; }
+      button:disabled { cursor: not-allowed; opacity: .55; }
+      .primary-button { width: 100%; min-height: 52px; font-size: 16px; margin-top: 18px; }
+      .error {
+        display: none; padding: 13px; margin: 15px 0; border-radius: 10px;
+        border: 1px solid #fecaca; background: #fef2f2; color: #991b1b;
+      }
+      .field-validation-error {
+        margin: 6px 0 0;
+        color: #991b1b;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      #results { display: none; }
+      .result-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+      .metric { padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+      .metric span { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
+      .metric strong { display: block; margin-top: 5px; font-size: clamp(18px, 3vw, 25px); overflow-wrap: anywhere; }
+      .metric.highlight { border-color: #86efac; background: #f0fdf4; }
+      .result-list { padding-left: 20px; }
+      .result-list li { margin: 7px 0; }
+      .result-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      .result-table th, .result-table td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+      .result-table th { color: var(--muted); }
+      .disabled-features { color: var(--muted); font-size: 13px; }
+            .content-section {
+        max-width: 900px;
+        margin: 30px auto;
+        padding: 28px 30px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, 0.04);
+      }
+
+      .content-section h2 {
+        margin: 0 0 18px;
+        padding-bottom: 14px;
+        border-bottom: 2px solid #e2e8f0;
+        color: #0f172a;
+        font-size: 25px;
+        line-height: 1.3;
+      }
+
+      .content-section h3 {
+        margin: 26px 0 12px;
+        color: #1e293b;
+        font-size: 19px;
+        line-height: 1.4;
+      }
+
+      .content-section p,
+      .content-section li {
+        color: #475569;
+        line-height: 1.75;
+      }
+
+      .content-section ul {
+        padding-left: 22px;
+      }
+
+      .content-section li {
+        margin: 7px 0;
+      }
+
+      .content-section .table-wrap {
+        overflow-x: auto;
+        margin: 18px 0 26px;
+        border: 1px solid #dbe3ed;
+        border-radius: 12px;
+        background: #ffffff;
+      }
+
+      .content-section table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .content-section th,
+      .content-section td {
+        padding: 14px 16px;
+        border: 1px solid #e2e8f0;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      .content-section th {
+        background: #eff6ff;
+        color: #1e3a8a;
+        font-weight: 700;
+      }
+
+      .content-section tbody tr:nth-child(even) {
+        background: #f8fafc;
+      }
+
+      .content-section tbody tr:hover {
+        background: #f1f5f9;
+      }
+
+      .content-section details {
+        margin: 10px 0;
+        padding: 16px 18px;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: #f8fafc;
+      }
+
+      .content-section summary {
+        cursor: pointer;
+        color: #1e40af;
+        font-weight: 650;
+        line-height: 1.6;
+      }
+
+      .content-section details[open] {
+        background: #ffffff;
+        border-color: #bfdbfe;
+      }
+
+      .content-section details p {
+              .direct-answer {
+        margin: 28px 0;
+        padding: 22px 24px;
+        border: 1px solid #bfdbfe;
+        border-left: 5px solid #2563eb;
+        border-radius: 12px;
+        background: #eff6ff;
+      }
+
+      .direct-answer h3 {
+        margin: 0 0 12px;
+        color: #1e3a8a;
+        font-size: 19px;
+      }
+
+      .direct-answer p,
+      .direct-answer li {
+        color: #334155;
+      }
+
+      .direct-answer p:last-child {
+        margin-bottom: 0;
+      }
+
+      .direct-answer ol {
+        padding-left: 22px;
+      }
+
+      .direct-answer li {
+        margin: 7px 0;
+        line-height: 1.7;
+      }
+
+      @media (max-width: 700px) {
+        .direct-answer {
+          padding: 18px 16px;
+        }
+      }
+        margin: 12px 0 0;
+      }
+
+      @media (max-width: 700px) {
+        .content-section {
+          padding: 21px 17px;
+          margin: 22px auto;
+          border-radius: 14px;
+        }
+
+        .content-section h2 {
+          font-size: 22px;
+        }
+
+        .content-section th,
+        .content-section td {
+          padding: 11px 12px;
+          min-width: 130px;
+        }
+      }
+      footer { padding: 28px 0; background: var(--primary); color: #cbd5e1; font-size: 13px; }
+      footer a { color: #bbf7d0; }
+      [hidden] { display: none !important; }
+
+      @media (max-width: 700px) {
+        .header-inner { align-items: flex-start; flex-direction: column; padding: 13px 0; }
+        nav { flex-wrap: wrap; gap: 12px 17px; }
+        .hero { padding-top: 34px; }
+        .panel { padding: 17px; }
+        .source-card { padding: 14px; }
+        .form-grid, .result-grid { grid-template-columns: 1fr; }
+        .result-table { display: block; overflow-x: auto; white-space: nowrap; }
+      }
+    /* India Creator Stack workspace switcher */
+.workspace-switcher {
+  margin-top: 24px;
+}
+
+.workspace-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+
+.workspace-tabs .workspace-tab {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  margin-top: 0;
+  padding: 9px 10px;
+  font-size: 14px;
+  line-height: 1.25;
+  white-space: normal;
+}
+
+@media (max-width: 700px) {
+  .workspace-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .workspace-tabs .workspace-tab {
+    min-height: 40px;
+    padding: 8px 4px;
+    font-size: 12px;
+    line-height: 1.2;
+  }
+}
+</style>
+  </head>
+  <body>
+    <header>
+      <div class="container header-inner">
+        <a class="logo" href="/">Dollar<span>Dost</span></a>
+        <nav aria-label="Main navigation">
+          <a href="/">Home</a>
+          <a href="/#tools">Tools</a>
+          <a href="/#about">About</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container">
+      <section class="hero">
+        <span class="eyebrow">INDIA TAX WORKSPACE</span>
+        <h1>India Income Tax Estimator</h1>
+        <p>Review tax-period income, deductions, taxpayer details, presumptive assessments and payment credits in one independent workspace.</p>
+        <p class="trust-note">This is a provisional tax-readiness and intermediate-assessment workspace. Tax rules remain subject to verification. It does not calculate final tax payable, refund, rebate, surcharge or cess.</p>
+      </section>
+      <section id="india-tax-readiness" class="panel">
+        <h2>India income-tax readiness</h2>
+        <p class="sub">
+          Enter tax-period income, taxpayer details, deductions and tax credits
+          separately from your Creator Stack cash-flow figures.
+        </p>
+
+        <div class="warning">
+          This is a readiness assessment, not a tax calculation. The registered
+          tax rules are currently marked for review. No tax payable, refund,
+          rebate, surcharge or cess amount will be calculated here.
+        </div>
+
+        <form id="india-tax-form" novalidate>
+          <h3 class="section-title">1. Tax period</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label for="india-tax-period">Tax period and legislation</label>
+              <select id="india-tax-period" required>
+                <option value="assessment_year">AY 2026-27 - Income-tax Act, 1961</option>
+                <option value="tax_year">TY 2026-27 - Income-tax Act, 2025</option>
+              </select>
+              <p class="hint">The period determines which registered rule set is assessed.</p>
+            </div>
+          </div>
+
+          <h3 class="section-title">2. Taxpayer profile</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label for="india-tax-entity">Taxpayer entity</label>
+              <select id="india-tax-entity" required>
+                <option value="individual">Individual</option>
+                <option value="huf">HUF</option>
+                <option value="firm">Firm</option>
+                <option value="llp">LLP</option>
+                <option value="company">Company</option>
+                <option value="aop">AOP</option>
+                <option value="boi">BOI</option>
+                <option value="artificial_juridical_person">Artificial juridical person</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="india-tax-residence">Residential status</label>
+              <select id="india-tax-residence" required>
+                <option value="undetermined">Not yet determined</option>
+                <option value="resident">Resident</option>
+                <option value="resident_not_ordinarily_resident">Resident but not ordinarily resident (RNOR)</option>
+                <option value="non_resident">Non-resident</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="india-tax-regime">Tax regime</label>
+              <select id="india-tax-regime" required>
+                <option value="undetermined">Not yet determined</option>
+                <option value="new">New regime</option>
+                <option value="old">Old regime</option>
+                <option value="not_applicable">Not applicable</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="india-tax-age">Age at end of tax period (optional)</label>
+              <input id="india-tax-age" type="number" min="0" step="1" placeholder="Enter age if relevant" />
+              <p class="hint">Age may affect certain old-regime slab assessments.</p>
+            </div>
+          </div>
+
+          <h3 class="section-title">3. Income for this tax period</h3>
+          <p class="hint">
+            Enter gross amounts in INR. Do not copy payout or cash-received
+            figures unless they represent the correct amount for this tax head.
+          </p>
+          <div id="india-tax-income-rows"></div>
+          <div class="button-row">
+            <button id="india-tax-add-income" class="secondary" type="button">Add income entry</button>
+          </div>
+
+          <h3 class="section-title">4. Deductions (optional)</h3>
+          <p class="hint">
+            Add only deductions you want assessed. Each entry must be explicitly
+            confirmed; regime and legal eligibility still require review.
+          </p>
+          <div id="india-tax-deduction-rows"></div>
+          <div class="button-row">
+            <button id="india-tax-add-deduction" class="secondary" type="button">Add deduction</button>
+          </div>
+
+          <h3 class="section-title">5. Tax payments and credits</h3>
+          <p class="hint">
+            Enter all four amounts explicitly. Enter 0 where there is no credit;
+            blank fields are not treated as zero.
+          </p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="india-tax-tds">TDS (INR)</label>
+              <input id="india-tax-tds" type="number" min="0" step="0.01" required />
+            </div>
+            <div class="field">
+              <label for="india-tax-tcs">TCS (INR)</label>
+              <input id="india-tax-tcs" type="number" min="0" step="0.01" required />
+            </div>
+            <div class="field">
+              <label for="india-tax-advance">Advance tax paid (INR)</label>
+              <input id="india-tax-advance" type="number" min="0" step="0.01" required />
+            </div>
+            <div class="field">
+              <label for="india-tax-self-assessment">Self-assessment tax paid (INR)</label>
+              <input id="india-tax-self-assessment" type="number" min="0" step="0.01" required />
+            </div>
+          </div>
+
+          <div id="india-tax-error" class="error" role="alert"></div>
+          <button class="primary-button" type="submit">Assess India tax readiness</button>
+        </form>
+
+        <section id="india-tax-result" class="source-card" hidden aria-live="polite">
+          <h3>Tax readiness assessment</h3>
+          <p id="india-tax-status"></p>
+          <p id="india-tax-rule-status"></p>
+          <p id="india-tax-disclaimer" class="warning"></p>
+          <h4>Assessment details</h4>
+          <div id="india-tax-details" class="tax-assessment-details"></div>
+        </section>
+      </section>
+    </main>
+    <footer>
+      <div class="container">
+        DollarDost | Creator income tools |
+        <a href="/">Back to DollarDost</a>
+      </div>
+    </footer>
+    <script>
+      import { assessIndiaCreatorTaxReadiness } from "../../../lib/india-creator-stack/india-tax-adapter.ts";
+      import { calculateIndiaTax } from "../../../lib/india-tax/calculation-engine.ts";
+
+      const indiaTaxForm = document.querySelector<HTMLFormElement>("#india-tax-form")!;
+      const indiaTaxIncomeRows = document.querySelector<HTMLDivElement>("#india-tax-income-rows")!;
+      const indiaTaxDeductionRows = document.querySelector<HTMLDivElement>("#india-tax-deduction-rows")!;
+      const indiaTaxError = document.querySelector<HTMLDivElement>("#india-tax-error")!;
+      const indiaTaxResult = document.querySelector<HTMLElement>("#india-tax-result")!;
+      let indiaTaxIncomeCounter = 0;
+      let indiaTaxDeductionCounter = 0;
+
+      function addIndiaTaxIncomeRow() {
+        indiaTaxIncomeCounter += 1;
+        const row = document.createElement("div");
+        row.className = "source-card";
+        row.dataset.taxIncomeRow = "true";
+        row.innerHTML = `
+          <div class="source-heading">
+            <h3>Income entry ${indiaTaxIncomeCounter}</h3>
+            <button class="remove" type="button" data-remove-tax-income>Remove</button>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Description</label>
+              <input data-tax-income-description type="text" required maxlength="160" placeholder="e.g. Freelance design income" />
+            </div>
+            <div class="field">
+              <label>Income head</label>
+              <select data-tax-income-head required>
+                <option value="business_profession">Business or profession</option>
+                <option value="salary">Salary</option>
+                <option value="house_property">House property</option>
+                <option value="capital_gains">Capital gains</option>
+                <option value="other_sources">Other sources</option>
+                <option value="agricultural">Agricultural income</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Gross amount (INR)</label>
+              <input data-tax-income-gross type="number" min="0" step="0.01" required />
+            </div>
+            <div class="field">
+              <label>Income treatment</label>
+              <select data-tax-income-treatment required>
+                <option value="normal_rates">Normal rates</option>
+                <option value="exempt">Exempt</option>
+                <option value="requires_review">Requires review</option>
+              </select>
+            </div>
+
+            <div class="field" data-tax-business-method-field>
+              <label>Business income method</label>
+              <select data-tax-business-method>
+                <option value="">Select a method</option>
+                <option value="actual_accounts">Actual accounts</option>
+                <option value="presumptive">Presumptive taxation</option>
+              </select>
+            </div>
+
+            <div class="field full" data-tax-actual-expenses-field hidden>
+              <label>Actual allowable business/professional expenses (INR, optional)</label>
+              <input data-tax-income-expenses type="number" min="0" step="0.01" placeholder="Leave blank if not applicable" />
+              <p class="hint">Used only with actual-accounts treatment. These expenses are not used for presumptive treatment.</p>
+            </div>
+
+            <div class="field full" data-tax-presumptive-panel hidden>
+              <h4>Presumptive scheme and eligibility</h4>
+              <p class="hint">Select the scheme applicable to your facts. Eligibility answers are assessed separately; this form does not assume that a creator or freelancer qualifies.</p>
+              <div class="field">
+                <label>Presumptive scheme</label>
+                <select data-tax-presumptive-scheme>
+                  <option value="">Select a scheme</option>
+                  <option value="old_44ad">Section 44AD - eligible business (1961 Act)</option>
+                  <option value="old_44ada">Section 44ADA - specified profession (1961 Act)</option>
+                  <option value="old_44ae">Section 44AE - goods carriage (1961 Act)</option>
+                  <option value="new_section_58_business">Section 58 - business (2025 Act)</option>
+                  <option value="new_section_58_profession">Section 58 - profession (2025 Act)</option>
+                  <option value="new_section_58_goods_carriage">Section 58 - goods carriage (2025 Act)</option>
+                </select>
+              </div>
+
+              <div class="form-grid">
+                <div class="field" data-tax-presumptive-business-fields hidden>
+                  <label>Is this activity a specified profession?</label>
+                  <select data-tax-is-specified-profession>
+                    <option value="">Select an answer</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                    <option value="unknown">Not sure / needs review</option>
+                  </select>
+                </div>
+                <div class="field" data-tax-presumptive-business-fields hidden>
+                  <label>Do you earn commission or brokerage income?</label>
+                  <select data-tax-commission>
+                    <option value="">Select an answer</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                    <option value="unknown">Not sure</option>
+                  </select>
+                </div>
+                <div class="field" data-tax-presumptive-business-fields hidden>
+                  <label>Do you carry on an agency business?</label>
+                  <select data-tax-agency>
+                    <option value="">Select an answer</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                    <option value="unknown">Not sure</option>
+                  </select>
+                </div>
+                <div class="field" data-tax-presumptive-business-fields hidden>
+                  <label>Are you claiming a relevant restricted deduction?</label>
+                  <select data-tax-restricted-deduction>
+                    <option value="">Select an answer</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                    <option value="unknown">Not sure</option>
+                  </select>
+                </div>
+                <div class="field" data-tax-presumptive-business-fields hidden>
+                  <label>Does the presumptive-scheme lockout apply?</label>
+                  <select data-tax-presumptive-lockout>
+                    <option value="">Select an answer</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                    <option value="unknown">Not sure</option>
+                  </select>
+                </div>
+
+                <div class="field" data-tax-presumptive-profession-fields hidden>
+                  <label>Profession / activity classification</label>
+                  <select data-tax-profession-id>
+                    <option value="">Select a classification</option>
+                    <option value="legal">Legal</option>
+                    <option value="medical">Medical</option>
+                    <option value="engineering">Engineering</option>
+                    <option value="architectural">Architectural</option>
+                    <option value="accountancy">Accountancy</option>
+                    <option value="technical_consultancy">Technical consultancy</option>
+                    <option value="interior_decoration">Interior decoration</option>
+                    <option value="information_technology">Information technology</option>
+                    <option value="company_secretary">Company secretary</option>
+                    <option value="other_notified_profession">Other notified profession</option>
+                    <option value="film_artist">Film artist</option>
+                    <option value="authorised_representative">Authorised representative</option>
+                    <option value="creator">Creator</option>
+                    <option value="freelance_creator">Freelance creator</option>
+                    <option value="general_consultant">General consultant</option>
+                    <option value="other">Other</option>
+                    <option value="unknown">Unknown</option>
+                  </select>
+                  <p class="hint">Creator and freelance-creator classifications are not automatically treated as specified professions. They may require review.</p>
+                </div>
+                <div class="field" data-tax-presumptive-profession-fields hidden>
+                  <label>Is this a specified profession for the selected Act?</label>
+                  <select data-tax-profession-specified>
+                    <option value="">Select an answer</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                    <option value="unknown">Not sure / needs review</option>
+                  </select>
+                </div>
+
+                <div class="field" data-tax-presumptive-goods-fields hidden>
+                  <label>Do you carry on a goods carriage business?</label>
+                  <select data-tax-goods-business>
+                    <option value="">Select an answer</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                    <option value="unknown">Not sure</option>
+                  </select>
+                </div>
+                <div class="field" data-tax-presumptive-goods-fields hidden>
+                  <label>Maximum goods carriages owned at any time in the period</label>
+                  <input data-tax-goods-vehicles type="number" min="0" step="1" placeholder="Enter vehicle count" />
+                </div>
+
+                <div class="field">
+                  <label>Cash-like receipts (INR, optional)</label>
+                  <input data-tax-cash-like-receipts type="number" min="0" step="0.01" placeholder="Enter if known or requested" />
+                  <p class="hint">Enter the amount received in cash or other cash-like modes when relevant to the scheme's eligibility threshold.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        indiaTaxIncomeRows.append(row);
+        syncIndiaTaxIncomeRow(row);
+      }
+
+      function addIndiaTaxDeductionRow() {
+        indiaTaxDeductionCounter += 1;
+        const row = document.createElement("div");
+        row.className = "source-card";
+        row.dataset.taxDeductionRow = "true";
+        row.innerHTML = `
+          <div class="source-heading">
+            <h3>Deduction ${indiaTaxDeductionCounter}</h3>
+            <button class="remove" type="button" data-remove-tax-deduction>Remove</button>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Provision / section</label>
+              <input data-tax-deduction-provision type="text" required maxlength="80" placeholder="Enter provision, if known" />
+            </div>
+            <div class="field">
+              <label>Description</label>
+              <input data-tax-deduction-description type="text" required maxlength="160" />
+            </div>
+            <div class="field">
+              <label>Amount (INR)</label>
+              <input data-tax-deduction-amount type="number" min="0" step="0.01" required />
+            </div>
+            <div class="field">
+              <div class="check-row">
+                <input data-tax-deduction-confirmed type="checkbox" />
+                <label> I confirm this deduction entry is accurate</label>
+              </div>
+            </div>
+          </div>
+        `;
+        indiaTaxDeductionRows.append(row);
+      }
+
+      document.querySelector<HTMLButtonElement>("#india-tax-add-income")!
+        .addEventListener("click", addIndiaTaxIncomeRow);
+
+      document.querySelector<HTMLButtonElement>("#india-tax-add-deduction")!
+        .addEventListener("click", addIndiaTaxDeductionRow);
+
+      indiaTaxIncomeRows.addEventListener("click", (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const removeButton = target.closest<HTMLButtonElement>("[data-remove-tax-income]");
+        if (removeButton) removeButton.closest("[data-tax-income-row]")?.remove();
+      });
+
+      function syncIndiaTaxIncomeRow(row: HTMLElement) {
+        const head = row.querySelector<HTMLSelectElement>("[data-tax-income-head]");
+        const method = row.querySelector<HTMLSelectElement>("[data-tax-business-method]");
+        const methodField = row.querySelector<HTMLElement>("[data-tax-business-method-field]");
+        const expensesField = row.querySelector<HTMLElement>("[data-tax-actual-expenses-field]");
+        const presumptivePanel = row.querySelector<HTMLElement>("[data-tax-presumptive-panel]");
+        const scheme = row.querySelector<HTMLSelectElement>("[data-tax-presumptive-scheme]");
+
+        if (!head || !method || !methodField || !expensesField || !presumptivePanel || !scheme) return;
+
+        const isBusiness = head.value === "business_profession";
+        methodField.hidden = !isBusiness;
+
+        if (!isBusiness) {
+          method.value = "";
+        }
+
+        const isActual = isBusiness && method.value === "actual_accounts";
+        const isPresumptive = isBusiness && method.value === "presumptive";
+
+        expensesField.hidden = !isActual;
+        presumptivePanel.hidden = !isPresumptive;
+
+        const periodChoice =
+          indiaTaxForm.querySelector<HTMLSelectElement>("#india-tax-period")!.value;
+        const oldAct = periodChoice === "assessment_year";
+
+        const schemeOptions = Array.from(scheme.options);
+        for (const option of schemeOptions) {
+          if (!option.value) continue;
+          const belongsToOldAct = option.value.startsWith("old_");
+          const belongsToNewAct = option.value.startsWith("new_");
+          option.disabled = oldAct ? !belongsToOldAct : !belongsToNewAct;
+        }
+
+        if (scheme.selectedOptions[0]?.disabled) {
+          scheme.value = "";
+        }
+
+        const selectedScheme = scheme.value;
+        const isBusinessScheme =
+          selectedScheme === "old_44ad" ||
+          selectedScheme === "new_section_58_business";
+        const isProfessionScheme =
+          selectedScheme === "old_44ada" ||
+          selectedScheme === "new_section_58_profession";
+        const isGoodsScheme =
+          selectedScheme === "old_44ae" ||
+          selectedScheme === "new_section_58_goods_carriage";
+
+        row.querySelectorAll<HTMLElement>("[data-tax-presumptive-business-fields]")
+          .forEach((field) => { field.hidden = !isBusinessScheme; });
+        row.querySelectorAll<HTMLElement>("[data-tax-presumptive-profession-fields]")
+          .forEach((field) => { field.hidden = !isProfessionScheme; });
+        row.querySelectorAll<HTMLElement>("[data-tax-presumptive-goods-fields]")
+          .forEach((field) => { field.hidden = !isGoodsScheme; });
+
+        const goodsBusinessAnswer =
+          row.querySelector<HTMLSelectElement>("[data-tax-goods-business]");
+        const goodsVehicleInput =
+          row.querySelector<HTMLInputElement>("[data-tax-goods-vehicles]");
+        const goodsVehicleField =
+          goodsVehicleInput?.closest<HTMLElement>("[data-tax-presumptive-goods-fields]");
+
+        if (goodsVehicleField) {
+          goodsVehicleField.hidden =
+            !isGoodsScheme || goodsBusinessAnswer?.value !== "yes";
+        }
+      }
+
+      indiaTaxIncomeRows.addEventListener("change", (event) => {
+        const target = event.target;
+        if (!(target instanceof HTMLSelectElement)) return;
+
+        const row = target.closest<HTMLElement>("[data-tax-income-row]");
+        if (!row) return;
+
+        if (
+          target.matches("[data-tax-income-head]") ||
+          target.matches("[data-tax-business-method]") ||
+          target.matches("[data-tax-presumptive-scheme]") ||
+          target.matches("[data-tax-goods-business]")
+        ) {
+          syncIndiaTaxIncomeRow(row);
+        }
+      });
+
+      indiaTaxForm.querySelector<HTMLSelectElement>("#india-tax-period")!
+        .addEventListener("change", () => {
+          indiaTaxIncomeRows
+            .querySelectorAll<HTMLElement>("[data-tax-income-row]")
+            .forEach(syncIndiaTaxIncomeRow);
+        });
+
+      indiaTaxDeductionRows.addEventListener("click", (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const removeButton = target.closest<HTMLButtonElement>("[data-remove-tax-deduction]");
+        if (removeButton) removeButton.closest("[data-tax-deduction-row]")?.remove();
+      });
+
+      function requiredTaxNumber(selector: string, label: string): number {
+        const control = indiaTaxForm.querySelector<HTMLInputElement>(selector);
+        const raw = control?.value.trim() ?? "";
+        if (raw === "") throw new Error(`${label} must be entered explicitly. Enter 0 if there is no amount.`);
+        const parsed = Number(raw);
+        if (!Number.isFinite(parsed) || parsed < 0) {
+          throw new Error(`${label} must be a valid non-negative INR amount.`);
+        }
+        return parsed;
+      }
+
+      indiaTaxForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        indiaTaxError.style.display = "none";
+        indiaTaxError.textContent = "";
+        indiaTaxResult.hidden = true;
+
+        try {
+          const periodChoice = indiaTaxForm.querySelector<HTMLSelectElement>("#india-tax-period")!.value;
+          const period = periodChoice === "assessment_year"
+            ? {
+                kind: "assessment_year" as const,
+                act: "income_tax_act_1961" as const,
+                assessmentYear: "2026-27",
+                previousYear: "2025-26",
+              }
+            : {
+                kind: "tax_year" as const,
+                act: "income_tax_act_2025" as const,
+                taxYear: "2026-27",
+                financialYear: "2026-27",
+              };
+
+          const ageRaw = indiaTaxForm.querySelector<HTMLInputElement>("#india-tax-age")!.value.trim();
+          const taxpayer = {
+            entity: indiaTaxForm.querySelector<HTMLSelectElement>("#india-tax-entity")!.value,
+            residentialStatus: indiaTaxForm.querySelector<HTMLSelectElement>("#india-tax-residence")!.value,
+            taxRegime: indiaTaxForm.querySelector<HTMLSelectElement>("#india-tax-regime")!.value,
+            ...(ageRaw !== "" ? { ageAtPeriodEnd: Number(ageRaw) } : {}),
+          };
+
+          if (ageRaw !== "" && (!Number.isInteger(Number(ageRaw)) || Number(ageRaw) < 0)) {
+            throw new Error("Age must be a non-negative whole number.");
+          }
+
+          const incomeRows = Array.from(
+            indiaTaxIncomeRows.querySelectorAll<HTMLElement>("[data-tax-income-row]")
+          );
+
+          if (incomeRows.length === 0) {
+            throw new Error("Add at least one income entry before assessing tax readiness.");
+          }
+
+          const income = incomeRows.map((row, index) => {
+            const entryLabel = `Income entry ${index + 1}`;
+            const description = row.querySelector<HTMLInputElement>("[data-tax-income-description]")!.value.trim();
+            const grossRaw = row.querySelector<HTMLInputElement>("[data-tax-income-gross]")!.value.trim();
+            const head = row.querySelector<HTMLSelectElement>("[data-tax-income-head]")!.value;
+            const treatment = row.querySelector<HTMLSelectElement>("[data-tax-income-treatment]")!.value;
+
+            if (!description) throw new Error(`${entryLabel}: enter a description.`);
+            if (grossRaw === "") throw new Error(`${entryLabel}: enter gross income in INR.`);
+
+            const grossAmountRupees = Number(grossRaw);
+            if (!Number.isFinite(grossAmountRupees) || grossAmountRupees < 0) {
+              throw new Error(`${entryLabel}: gross income must be a non-negative INR amount.`);
+            }
+
+            const line: Record<string, unknown> = {
+              id: `india-tax-income-${index + 1}`,
+              description,
+              head,
+              grossAmountRupees,
+              treatment,
+            };
+
+            if (head === "business_profession") {
+              const businessMethod =
+                row.querySelector<HTMLSelectElement>("[data-tax-business-method]")!.value;
+
+              if (businessMethod !== "actual_accounts" && businessMethod !== "presumptive") {
+                throw new Error(`${entryLabel}: select actual accounts or presumptive taxation.`);
+              }
+
+              line.businessMethod = businessMethod;
+
+              if (businessMethod === "actual_accounts") {
+                const expensesRaw =
+                  row.querySelector<HTMLInputElement>("[data-tax-income-expenses]")!.value.trim();
+
+                if (expensesRaw !== "") {
+                  const expenses = Number(expensesRaw);
+                  if (!Number.isFinite(expenses) || expenses < 0) {
+                    throw new Error(`${entryLabel}: expenses must be a non-negative INR amount.`);
+                  }
+                  line.allowableExpensesRupees = expenses;
+                }
+              } else {
+                const scheme =
+                  row.querySelector<HTMLSelectElement>("[data-tax-presumptive-scheme]")!.value;
+
+                const oldAct = periodChoice === "assessment_year";
+                const validOldSchemes = ["old_44ad", "old_44ada", "old_44ae"];
+                const validNewSchemes = [
+                  "new_section_58_business",
+                  "new_section_58_profession",
+                  "new_section_58_goods_carriage",
+                ];
+                const validSchemes = oldAct ? validOldSchemes : validNewSchemes;
+
+                if (!validSchemes.includes(scheme)) {
+                  throw new Error(`${entryLabel}: select a presumptive scheme matching the selected tax Act.`);
+                }
+
+                const cashLikeRaw =
+                  row.querySelector<HTMLInputElement>("[data-tax-cash-like-receipts]")!.value.trim();
+
+                const presumptiveEligibility: Record<string, unknown> = {
+                  grossReceiptsRupees: grossAmountRupees,
+                };
+
+                if (cashLikeRaw !== "") {
+                  const cashLikeReceiptsRupees = Number(cashLikeRaw);
+                  if (!Number.isFinite(cashLikeReceiptsRupees) || cashLikeReceiptsRupees < 0) {
+                    throw new Error(`${entryLabel}: cash-like receipts must be a non-negative INR amount.`);
+                  }
+                  presumptiveEligibility.cashLikeReceiptsRupees = cashLikeReceiptsRupees;
+                }
+
+                if (scheme === "old_44ad" || scheme === "new_section_58_business") {
+                  const readAnswer = (selector: string, label: string) => {
+                    const value = row.querySelector<HTMLSelectElement>(selector)!.value;
+                    if (!["yes", "no", "unknown"].includes(value)) {
+                      throw new Error(`${entryLabel}: answer the question about ${label}.`);
+                    }
+                    return value;
+                  };
+
+                  presumptiveEligibility.activity = "general_business";
+                  presumptiveEligibility.isSpecifiedProfession =
+                    readAnswer("[data-tax-is-specified-profession]", "specified-profession status");
+                  presumptiveEligibility.commissionOrBrokerageIncome =
+                    readAnswer("[data-tax-commission]", "commission or brokerage income");
+                  presumptiveEligibility.agencyBusiness =
+                    readAnswer("[data-tax-agency]", "agency business");
+                  presumptiveEligibility.claimsRelevantRestrictedDeduction =
+                    readAnswer("[data-tax-restricted-deduction]", "restricted deductions");
+                  presumptiveEligibility.presumptiveLockoutApplies =
+                    readAnswer("[data-tax-presumptive-lockout]", "presumptive-scheme lockout");
+                } else if (
+                  scheme === "old_44ada" ||
+                  scheme === "new_section_58_profession"
+                ) {
+                  const professionId =
+                    row.querySelector<HTMLSelectElement>("[data-tax-profession-id]")!.value;
+                  const isSpecifiedProfession =
+                    row.querySelector<HTMLSelectElement>("[data-tax-profession-specified]")!.value;
+
+                  if (!professionId) {
+                    throw new Error(`${entryLabel}: select a profession or activity classification.`);
+                  }
+                  if (!["yes", "no", "unknown"].includes(isSpecifiedProfession)) {
+                    throw new Error(`${entryLabel}: answer whether this is a specified profession.`);
+                  }
+
+                  presumptiveEligibility.activity = "specified_profession";
+                  presumptiveEligibility.professionId = professionId;
+                  presumptiveEligibility.isSpecifiedProfession = isSpecifiedProfession;
+                } else {
+                  const carriesOnGoodsCarriageBusiness =
+                    row.querySelector<HTMLSelectElement>("[data-tax-goods-business]")!.value;
+
+                  if (!["yes", "no", "unknown"].includes(carriesOnGoodsCarriageBusiness)) {
+                    throw new Error(`${entryLabel}: answer whether you carry on a goods carriage business.`);
+                  }
+
+                  presumptiveEligibility.activity = "goods_carriage";
+                  presumptiveEligibility.carriesOnGoodsCarriageBusiness =
+                    carriesOnGoodsCarriageBusiness;
+
+                  if (carriesOnGoodsCarriageBusiness === "yes") {
+                    const vehiclesRaw =
+                      row.querySelector<HTMLInputElement>("[data-tax-goods-vehicles]")!.value.trim();
+
+                    if (vehiclesRaw === "") {
+                      throw new Error(`${entryLabel}: enter the maximum goods carriages owned during the period.`);
+                    }
+
+                    const goodsCarriagesOwnedAtAnyTime = Number(vehiclesRaw);
+                    if (
+                      !Number.isInteger(goodsCarriagesOwnedAtAnyTime) ||
+                      goodsCarriagesOwnedAtAnyTime < 0
+                    ) {
+                      throw new Error(`${entryLabel}: vehicle count must be a non-negative whole number.`);
+                    }
+
+                    presumptiveEligibility.goodsCarriagesOwnedAtAnyTime =
+                      goodsCarriagesOwnedAtAnyTime;
+                  }
+                }
+
+                line.presumptiveScheme = scheme;
+                line.presumptiveEligibility = presumptiveEligibility;
+              }
+            }
+
+            return line;
+          });
+
+          const deductions = Array.from(
+            indiaTaxDeductionRows.querySelectorAll<HTMLElement>("[data-tax-deduction-row]")
+          ).map((row, index) => {
+            const provision = row.querySelector<HTMLInputElement>("[data-tax-deduction-provision]")!.value.trim();
+            const description = row.querySelector<HTMLInputElement>("[data-tax-deduction-description]")!.value.trim();
+            const amountRaw = row.querySelector<HTMLInputElement>("[data-tax-deduction-amount]")!.value.trim();
+            if (!provision || !description || amountRaw === "") {
+              throw new Error(`Deduction ${index + 1}: complete the provision, description and amount, or remove the row.`);
+            }
+            const amountRupees = Number(amountRaw);
+            if (!Number.isFinite(amountRupees) || amountRupees < 0) {
+              throw new Error(`Deduction ${index + 1}: amount must be a non-negative INR amount.`);
+            }
+            return {
+              id: `india-tax-deduction-${index + 1}`,
+              provision,
+              description,
+              amountRupees,
+              userConfirmed: row.querySelector<HTMLInputElement>("[data-tax-deduction-confirmed]")!.checked,
+            };
+          });
+
+          const payments = {
+            tdsRupees: requiredTaxNumber("#india-tax-tds", "TDS"),
+            tcsRupees: requiredTaxNumber("#india-tax-tcs", "TCS"),
+            advanceTaxRupees: requiredTaxNumber("#india-tax-advance", "Advance tax"),
+            selfAssessmentTaxRupees: requiredTaxNumber("#india-tax-self-assessment", "Self-assessment tax"),
+          };
+
+          const readiness = assessIndiaCreatorTaxReadiness({
+            period,
+            taxpayer,
+            income,
+            deductions,
+            payments,
+          });
+          const calculation = calculateIndiaTax({
+            period,
+            taxpayer,
+            income,
+            deductions,
+            payments,
+            ruleSetId: readiness.ruleSet.id ?? "",
+          });
+
+          const validation = readiness.inputValidation;
+          const details = {
+            inputErrors: validation.errors.inputErrors,
+            periodErrors: validation.errors.periodErrors,
+            taxpayerErrors: validation.errors.taxpayerErrors,
+            incomeErrors: validation.errors.incomeErrors,
+            deductionErrors: validation.errors.deductionErrors,
+            paymentErrors: validation.errors.paymentErrors,
+            ruleSetErrors: validation.errors.ruleSetErrors,
+            warnings: validation.warnings,
+            issues: readiness.issues,
+            slabSchedule: readiness.slabSchedule,
+            specialRateAssessment: readiness.specialRateAssessment,
+            presumptiveAssessments: readiness.presumptiveAssessments,
+          };
+
+          indiaTaxResult.querySelector<HTMLElement>("#india-tax-status")!.textContent =
+            `Readiness status: ${readiness.status.replaceAll("_", " ")}`;
+
+          indiaTaxResult.querySelector<HTMLElement>("#india-tax-rule-status")!.textContent =
+            `Registered rule set: ${readiness.ruleSet.id ?? "Not resolved"} | Verification: ${readiness.ruleSet.verificationStatus ?? "Unavailable"}`;
+
+          indiaTaxResult.querySelector<HTMLElement>("#india-tax-disclaimer")!.textContent =
+            readiness.disclaimer;
+
+          const detailsContainer =
+            indiaTaxResult.querySelector<HTMLElement>("#india-tax-details")!;
+
+          detailsContainer.replaceChildren();
+
+          function appendTaxDetailList(title: string, value: unknown) {
+            if (!Array.isArray(value) || value.length === 0) return;
+
+            const heading = document.createElement("h5");
+            heading.textContent = title;
+            detailsContainer.appendChild(heading);
+
+            const list = document.createElement("ul");
+
+            for (const item of value) {
+              const entry = document.createElement("li");
+
+              if (item && typeof item === "object") {
+                const record = item as Record<string, unknown>;
+                const parts = [
+                  record.severity,
+                  record.code,
+                  record.field,
+                  record.message,
+                  record.status,
+                  record.scheme,
+                ].filter(
+                  (part) => part !== undefined && part !== null && part !== "",
+                );
+
+                entry.textContent = parts.length
+                  ? parts.map(String).join(" - ")
+                  : "Additional assessment information is available.";
+              } else {
+                entry.textContent = String(item);
+              }
+
+              list.appendChild(entry);
+            }
+
+            detailsContainer.appendChild(list);
+          }
+
+          function appendTaxDetailText(title: string, value: unknown) {
+            if (typeof value !== "string" || !value) return;
+
+            const heading = document.createElement("h5");
+            heading.textContent = title;
+
+            const paragraph = document.createElement("p");
+            paragraph.textContent = value;
+
+            detailsContainer.append(heading, paragraph);
+          }
+
+          function appendTaxDetailJson(title: string, value: unknown) {
+            if (value === undefined || value === null) return;
+
+            const heading = document.createElement("h5");
+            heading.textContent = title;
+
+            const output = document.createElement("pre");
+            output.textContent = JSON.stringify(value, null, 2);
+            output.style.whiteSpace = "pre-wrap";
+            output.style.overflowWrap = "anywhere";
+            output.style.maxWidth = "100%";
+
+            detailsContainer.append(heading, output);
+          }
+          const errorGroups = [
+            ["Input errors", details.inputErrors],
+            ["Tax-period errors", details.periodErrors],
+            ["Taxpayer errors", details.taxpayerErrors],
+            ["Income errors", details.incomeErrors],
+            ["Deduction errors", details.deductionErrors],
+            ["Payment-credit errors", details.paymentErrors],
+            ["Rule-set errors", details.ruleSetErrors],
+          ] as const;
+
+          let hasErrors = false;
+
+          for (const [title, entries] of errorGroups) {
+            if (Array.isArray(entries) && entries.length > 0) {
+              hasErrors = true;
+            }
+            appendTaxDetailList(title, entries);
+          }
+
+          if (!hasErrors) {
+            appendTaxDetailText(
+              "Input validation",
+              "No input, period, taxpayer, income, deduction or payment-credit validation errors were reported.",
+            );
+          }
+
+          appendTaxDetailText(
+            "Income entries submitted",
+            `${income.length} income entr${income.length === 1 ? "y" : "ies"} were submitted to the tax-readiness check.`,
+          );
+
+          appendTaxDetailList(
+            "Submitted income details",
+            income.map((line, index) => {
+              const amount = new Intl.NumberFormat("en-IN", {
+                maximumFractionDigits: 2,
+              }).format(line.grossAmountRupees);
+
+              return `${index + 1}. ${line.description} | Head: ${line.head} | Treatment selected: ${line.treatment} | Gross entered: INR ${amount}`;
+            }),
+          );
+          appendTaxDetailList("Warnings", details.warnings);
+          appendTaxDetailList("Assessment findings", details.issues);
+
+          const slab = readiness.slabSchedule;
+
+          if (slab) {
+            appendTaxDetailText(
+              "Schedule availability",
+              slab.status === "supported"
+                ? "Schedule found for the selected taxpayer profile"
+                : slab.status,
+            );
+
+            if (slab.schedule) {
+              appendTaxDetailText(
+                "Selected slab schedule",
+                slab.schedule.label,
+              );
+
+              appendTaxDetailText(
+                "Legal verification",
+                slab.schedule.verificationStatus === "needs_review"
+                  ? "Needs review - rates have not been fully verified"
+                  : slab.schedule.verificationStatus,
+              );
+
+              appendTaxDetailText(
+                "Tax calculation",
+                "Not performed - this is a slab-schedule readiness check only",
+              );
+
+              const slabNotes = slab.schedule.regime === "new"
+                ? slab.schedule.notes.filter(
+                    (note) => !note.startsWith("For old-regime resident individuals"),
+                  )
+                : slab.schedule.notes;
+
+              appendTaxDetailList(
+                "Slab schedule notes",
+                slabNotes,
+              );
+            }
+          }
+
+          const specialRates = readiness.specialRateAssessment;
+
+          if (specialRates) {
+            appendTaxDetailText(
+              "Special-rate assessment",
+              `Status: ${specialRates.status}. Income lines assessed: ${specialRates.assessedLineCount}.`,
+            );
+            appendTaxDetailList(
+              "Special-rate findings",
+              specialRates.issues,
+            );
+          }
+
+          appendTaxDetailList(
+            "Presumptive-tax assessments",
+            readiness.presumptiveAssessments,
+          );
+
+          readiness.presumptiveAssessments.forEach((assessment, index) => {
+            if (Array.isArray(assessment.reasons) && assessment.reasons.length > 0) {
+              appendTaxDetailList(
+                `Presumptive assessment ${index + 1} - eligibility reasons`,
+                assessment.reasons,
+              );
+            }
+          });
+
+          appendTaxDetailText(
+            "Calculation engine status",
+            `Status: ${calculation.status.replaceAll("_", " ")} | Intermediate calculation performed: ${calculation.calculationPerformed ? "Yes" : "No"}`,
+          );
+
+          appendTaxDetailText(
+            "Calculation boundary",
+            "This workspace displays provisional intermediate assessments only. Final tax liability, rebate, surcharge, cess, tax credits applied, balance payable and refund are not calculated.",
+          );
+
+          appendTaxDetailText(
+            "Normal-rate taxable-income candidate",
+            calculation.normalRateTaxableIncomeCandidateRupees === null
+              ? "Unavailable - input validation, income aggregation, deduction assessment or review requirements prevented this candidate from being produced."
+              : `INR ${new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(calculation.normalRateTaxableIncomeCandidateRupees)} (provisional candidate; not final taxable income or a tax demand)`,
+          );
+
+          appendTaxDetailJson(
+            "Income aggregation",
+            calculation.incomeAggregation,
+          );
+
+          appendTaxDetailJson(
+            "Deduction assessment",
+            calculation.deductionAssessment,
+          );
+
+          appendTaxDetailJson(
+            "Provisional slab estimate",
+            calculation.slabEstimate,
+          );
+
+          appendTaxDetailJson(
+            "Special-rate income assessment",
+            calculation.specialRateAssessment,
+          );
+
+          appendTaxDetailJson(
+            "Special-rate capital-gains assessment",
+            calculation.specialRateCapitalGainCalculation,
+          );
+
+          appendTaxDetailList(
+            "Calculation-engine warnings",
+            calculation.warnings,
+          );
+
+          appendTaxDetailJson(
+            "Presumptive lower-profit assessments",
+            calculation.presumptiveLowerProfitAssessments,
+          );
+
+          appendTaxDetailText(
+            "Tax payments and credits",
+            "TDS, TCS, advance tax and self-assessment tax inputs have been collected and validated where possible. They are not applied against a final liability in this provisional workspace.",
+          );
+
+          appendTaxDetailText(
+            "Final tax payable / refund",
+            "Not calculated. Do not treat the slab estimate or entered tax credits as a final payable amount or refund.",
+          );
+          if (detailsContainer.childElementCount === 0) {
+            appendTaxDetailText(
+              "Assessment details",
+              "No additional findings were returned.",
+            );
+          }
+
+          indiaTaxResult.hidden = false;
+          indiaTaxResult.scrollIntoView({ behavior: "smooth", block: "start" });
+        } catch (error) {
+          indiaTaxError.textContent =
+            error instanceof Error ? error.message : "Unable to assess tax readiness. Check the entered information.";
+          indiaTaxError.style.display = "block";
+          indiaTaxError.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      });
+
+      addIndiaTaxIncomeRow();
+    </script>
+  </body>
+</html>

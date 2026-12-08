@@ -5,8 +5,8 @@ import { getIndiaTaxRuleSetForPeriod } from "./rules.ts";
 import { assessSpecialRateIncome } from "./special-rate-assessment.ts";
 import { resolveIndiaTaxSlabSchedule } from "./slab-rates.ts";
 import {
-  checkPresumptiveEligibility,
-} from "./presumptive-eligibility.ts";
+  assessPresumptiveIncome,
+} from "./presumptive-assessment.ts";
 
 export type IndiaTaxReadinessStatus =
   | "invalid"
@@ -32,13 +32,17 @@ export interface IndiaTaxPresumptiveReadiness {
     | "requires_information";
 
   calculationPerformed: false;
+  calculationStatus:
+    | "calculated"
+    | "ineligible"
+    | "requires_information"
+    | "requires_review";
+  presumptiveIncomeRupees: null;
 
   reasons: string[];
   message: string;
 
-  eligibilityResult?: ReturnType<
-    typeof checkPresumptiveEligibility
-  >;
+  assessmentResult?: ReturnType<typeof assessPresumptiveIncome>;
 }
 
 export interface IndiaTaxCalculationReadiness {
@@ -100,7 +104,7 @@ function collectPresumptiveReadiness(
   period: unknown,
   taxpayer: unknown,
 ): IndiaTaxPresumptiveReadiness[] {
-  return incomeLines.flatMap((line) => {
+  return incomeLines.flatMap<IndiaTaxPresumptiveReadiness>((line): IndiaTaxPresumptiveReadiness[] => {
     if (!isRecord(line)) {
       return [];
     }
@@ -123,6 +127,8 @@ function collectPresumptiveReadiness(
         scheme: line.presumptiveScheme,
         status: "requires_information" as const,
         calculationPerformed: false as const,
+        calculationStatus: "requires_information" as const,
+        presumptiveIncomeRupees: null,
         reasons: [
           "Explicit presumptive eligibility inputs have not been collected.",
           "Gross receipts are not inferred from the income line amount.",
@@ -133,7 +139,7 @@ function collectPresumptiveReadiness(
       }];
     }
 
-    const eligibilityResult = checkPresumptiveEligibility({
+    const assessmentResult = assessPresumptiveIncome({
       period,
       scheme: line.presumptiveScheme,
 
@@ -148,32 +154,46 @@ function collectPresumptiveReadiness(
       ...eligibilityInput,
     });
 
-    const reasons = eligibilityResult.reasons;
+    const eligibilityStatus = assessmentResult.eligibilityStatus;
+    const reasons = [
+      ...assessmentResult.eligibilityReasons,
+      ...assessmentResult.issues,
+    ];
 
     let message: string;
 
-    if (eligibilityResult.status === "eligible") {
-      message =
-        "Eligibility checks passed for the supplied inputs, but " +
-        "presumptive-income and tax calculations are not implemented.";
-    } else if (eligibilityResult.status === "ineligible") {
+    if (eligibilityStatus === "ineligible") {
       message =
         "The supplied inputs indicate that this presumptive scheme " +
         "is not applicable. Review the reasons and select an appropriate treatment.";
-    } else {
+    } else if (eligibilityStatus !== "eligible") {
       message =
         "Eligibility could not be confirmed. Resolve the missing, " +
         "uncertain, or review-required inputs.";
+    } else if (assessmentResult.status === "calculated") {
+      message =
+        "Eligibility passed and the presumptive-income engine returned a calculation. " +
+        "Final tax liability is not calculated by this assessment.";
+    } else if (assessmentResult.status === "requires_information") {
+      message =
+        "Eligibility checks passed, but the presumptive-income engine requires an explicit rate rule. " +
+        "No presumptive-income amount was calculated.";
+    } else {
+      message =
+        "Eligibility checks passed, but a matching verified statutory rate rule " +
+        "is not registered for this scheme and period. No presumptive-income amount was calculated.";
     }
 
     return [{
       lineId,
       scheme: line.presumptiveScheme,
-      status: eligibilityResult.status,
+      status: eligibilityStatus,
       calculationPerformed: false as const,
+      calculationStatus: assessmentResult.status,
+      presumptiveIncomeRupees: null,
       reasons,
       message,
-      eligibilityResult,
+      assessmentResult,
     }];
   });
 }

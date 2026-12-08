@@ -1,4 +1,4 @@
-﻿export type ToolCategory =
+export type ToolCategory =
   | "creator-stack"
   | "currency-calculators"
   | "tax-compliance"
@@ -21,8 +21,52 @@ export interface ToolDefinition {
 }
 
 export const toolRegistry: ToolDefinition[] = [
+  {
+    id: "india-gst-readiness",
+    title: "India GST Information Readiness Checker",
+    description:
+      "Collect supplier and income-source facts before a qualified Indian GST review.",
+    category: "tax-compliance",
+    family: "creator-financial-toolkit",
+    icon: "🧾",
+    href: "/india/gst-readiness/",
+    status: "live",
+  },
   // CREATOR & FREELANCER FINANCIAL TOOLKIT — 12 TOOLS
 
+  {
+    id: "india-income-tax-estimator",
+    title: "India Income Tax Estimator",
+    description:
+      "Assess Indian tax-period income, deductions, presumptive assessments and provisional calculation readiness.",
+    category: "tax-compliance",
+    family: "creator-financial-toolkit",
+    icon: "IN",
+    href: "/india/income-tax-calculator/",
+    status: "live",
+  },
+  {
+    id: "india-44ada-assessment",
+    title: "India Section 44ADA Assessment",
+    description:
+      "Review presumptive-profession eligibility and lower-profit, books and audit considerations.",
+    category: "tax-compliance",
+    family: "creator-financial-toolkit",
+    icon: "IN",
+    href: "/india/44ada-calculator/",
+    status: "live",
+  },
+  {
+    id: "creator-stack-india",
+    title: "Creator Stack India",
+    description:
+      "Manage creator income, platform fees, payment routes, cash flow, expenses and India-specific tax readiness.",
+    category: "creator-stack",
+    family: "creator-financial-toolkit",
+    icon: "IN",
+    href: "/creator-stack-india-calculator/",
+    status: "live",
+  },
   {
     id: "creator-stack",
     title: "Creator Stack Calculator",
