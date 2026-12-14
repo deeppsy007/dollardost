@@ -68,6 +68,16 @@ export const toolRegistry: ToolDefinition[] = [
     status: "live",
   },
   {
+    id: "creator-stack-pkr",
+    title: "Creator Stack Pakistan",
+    description:
+      "Plan creator and freelance income in Pakistan, including international payouts, PKR conversion, platform fees, FX costs and business expenses.",
+    category: "creator-stack",
+    family: "creator-financial-toolkit",
+    icon: "PK",
+    href: "/creator-stack-pkr-calculator/",
+    status: "live",
+  },  {
     id: "creator-stack",
     title: "Creator Stack Calculator",
     description:
