@@ -481,6 +481,26 @@ const description =
           </div>
         </div>
 
+        <section class="scenario-profile" aria-labelledby="scenario-profile-title">
+          <h3 id="scenario-profile-title">Start with an income scenario</h3>
+          <p>Load an editable example, then replace the illustrative amounts and details with your own figures.</p>
+          <div class="scenario-profile-controls">
+            <label for="scenario-profile-select">Choose a scenario</label>
+            <select id="scenario-profile-select">
+              <option value="">Select an example profile</option>
+              <option value="youtube-us-sponsor">YouTuber + US sponsorship</option>
+              <option value="international-freelancer">Freelancer + international client</option>
+              <option value="multi-platform-creator">Multi-platform creator</option>
+              <option value="indian-creator">Indian creator - domestic and international income</option>
+            </select>
+            <button type="button" id="load-scenario-profile">Load editable example</button>
+          </div>
+          <p id="scenario-profile-note" class="hint" aria-live="polite">
+            Examples use illustrative amounts. Foreign-currency examples require your own reporting exchange rate.
+            Amounts are treated as already received in the stated currency; no platform or payout-provider fees are assumed.
+          </p>
+        </section>
+
         <div id="income-sources"></div>
 
 
@@ -2304,6 +2324,7 @@ if (selectedStage === "net_received") {
 
         refreshExpenseSourceOptions();
         renderGstReadiness();
+        return card;
       }
 
       function updateExpenseCard(card: HTMLElement) {
@@ -2382,6 +2403,182 @@ if (selectedStage === "net_received") {
         });
       });
       addSourceButton.addEventListener("click", addSource);
+
+      type ScenarioSource = {
+        name: string;
+        category: string;
+        amount: string;
+        currency: string;
+        clientCountryCode: string;
+        clientType: string;
+        youtubeStage?: string;
+      };
+
+      const scenarioProfiles: Record<string, { note: string; sources: ScenarioSource[] }> = {
+        "youtube-us-sponsor": {
+          note: "Illustrative example: YouTube Studio revenue in INR plus a US brand sponsorship already received in USD. Enter your own USD-to-INR reporting rate before calculating.",
+          sources: [
+            {
+              name: "YouTube Studio revenue",
+              category: "youtube",
+              amount: "60000",
+              currency: "INR",
+              clientCountryCode: "IN",
+              clientType: "platform",
+              youtubeStage: "studio_estimate"
+            },
+            {
+              name: "US brand sponsorship",
+              category: "sponsorship",
+              amount: "1500",
+              currency: "USD",
+              clientCountryCode: "US",
+              clientType: "brand"
+            }
+          ]
+        },
+
+        "international-freelancer": {
+          note: "Illustrative example: international freelance income already received in a USD account or wallet. Enter your own USD-to-INR reporting rate. No Upwork or other platform fee is assumed.",
+          sources: [
+            {
+              name: "International freelance client",
+              category: "freelance",
+              amount: "2500",
+              currency: "USD",
+              clientCountryCode: "US",
+              clientType: "direct_client"
+            }
+          ]
+        },
+
+        "multi-platform-creator": {
+          note: "Illustrative example: YouTube, a foreign sponsorship and digital-product sales. Foreign-currency amounts require your own reporting FX rates. Replace every sample amount with your actual receipts.",
+          sources: [
+            {
+              name: "YouTube Studio revenue",
+              category: "youtube",
+              amount: "75000",
+              currency: "INR",
+              clientCountryCode: "IN",
+              clientType: "platform",
+              youtubeStage: "studio_estimate"
+            },
+            {
+              name: "International sponsorship",
+              category: "sponsorship",
+              amount: "1200",
+              currency: "USD",
+              clientCountryCode: "US",
+              clientType: "brand"
+            },
+            {
+              name: "Digital product sales",
+              category: "digital_product",
+              amount: "500",
+              currency: "USD",
+              clientCountryCode: "US",
+              clientType: "platform"
+            }
+          ]
+        },
+
+        "indian-creator": {
+          note: "Illustrative example: domestic INR sponsorship income plus international freelance receipts in USD. Enter your own USD-to-INR reporting rate and update payer details to match your records.",
+          sources: [
+            {
+              name: "Domestic brand sponsorship",
+              category: "sponsorship",
+              amount: "80000",
+              currency: "INR",
+              clientCountryCode: "IN",
+              clientType: "brand"
+            },
+            {
+              name: "International freelance client",
+              category: "freelance",
+              amount: "1000",
+              currency: "USD",
+              clientCountryCode: "US",
+              clientType: "direct_client"
+            }
+          ]
+        }
+      };
+
+      const scenarioSelect = document.querySelector<HTMLSelectElement>("#scenario-profile-select")!;
+      const scenarioButton = document.querySelector<HTMLButtonElement>("#load-scenario-profile")!;
+      const scenarioNote = document.querySelector<HTMLElement>("#scenario-profile-note")!;
+
+      scenarioButton.addEventListener("click", () => {
+        const selectedProfile = scenarioProfiles[scenarioSelect.value];
+
+        if (!selectedProfile) {
+          scenarioNote.textContent = "Choose a scenario before loading an example.";
+          return;
+        }
+
+        const reportingCurrency = document.querySelector<HTMLSelectElement>("#reporting-currency")!;
+        reportingCurrency.value = "INR";
+        reportingCurrency.dispatchEvent(new Event("change", { bubbles: true }));
+
+        sourcesContainer.querySelectorAll<HTMLElement>(".source-card").forEach((card) => card.remove());
+
+        selectedProfile.sources.forEach((sample) => {
+          const card = addSource();
+
+          const setField = (field: string, fieldValue: string) => {
+            const control = card.querySelector<HTMLInputElement | HTMLSelectElement>(
+              `[data-field="${field}"]`
+            );
+
+            if (control) control.value = fieldValue;
+          };
+
+          setField("name", sample.name);
+          setField("category", sample.category);
+          setField("amount", sample.amount);
+          setField("currency", sample.currency);
+          setField("amountStage", "net_received");
+          setField("receivedCurrency", sample.currency);
+          setField("clientCountryCode", sample.clientCountryCode);
+          setField("clientType", sample.clientType);
+          setField("isUsSource", "unknown");
+
+          card.querySelector<HTMLSelectElement>('[data-field="category"]')!
+            .dispatchEvent(new Event("change", { bubbles: true }));
+
+          card.querySelector<HTMLSelectElement>('[data-field="amountStage"]')!
+            .dispatchEvent(new Event("change", { bubbles: true }));
+
+          card.querySelector<HTMLSelectElement>('[data-field="currency"]')!
+            .dispatchEvent(new Event("change", { bubbles: true }));
+
+          if (sample.youtubeStage) {
+            const youtubeRadio = card.querySelector<HTMLInputElement>(
+              `[data-field="youtubeStage"][value="${sample.youtubeStage}"]`
+            );
+
+            if (youtubeRadio) {
+              youtubeRadio.checked = true;
+              youtubeRadio.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+          }
+
+          updateSourceCard(card);
+        });
+
+        results.hidden = true;
+        errorBox.textContent = "";
+
+        scenarioNote.textContent =
+          selectedProfile.note +
+          " The amounts are examples, not earnings benchmarks or tax conclusions.";
+
+        refreshExpenseSourceOptions();
+        renderGstReadiness();
+      });
+
       document.querySelector<HTMLSelectElement>("#reporting-currency")!.addEventListener("change", () => {
         sourcesContainer.querySelectorAll<HTMLElement>(".source-card").forEach(updateSourceCard);
         expenseContainer.querySelectorAll<HTMLElement>(".expense-card").forEach(updateExpenseCard);
