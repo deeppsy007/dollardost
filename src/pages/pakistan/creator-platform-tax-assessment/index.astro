@@ -19,7 +19,76 @@ const description = "Review creator platform monetisation, Section 154B consider
         <p>{description}</p>
         <p>This standalone readiness workspace uses the same assessment engine as the Pakistan Creator Stack. Complete the fields and submit for an evidence-readiness review.</p>
       </header>
-      <section id="pk-platform-workspace" class="panel pk-workspace-panel">
+            <section class="pk-guide content-section" id="creator-platform-tax-guide">
+        <h2>Creator platform tax assessment in Pakistan</h2>
+        <p>This guide explains how to organise platform earnings, payment records and withholding evidence before completing the assessment. It is particularly useful for creators receiving monetisation revenue through social-media platforms and banking channels.</p>
+
+        <h3>What is Section 154B?</h3>
+        <p>Section 154B of Pakistan's Income Tax Ordinance addresses withholding tax on revenues received from social-media platforms. The statutory definition of digital content creator or social-media influencer refers to individuals or entities earning from creation, publication or monetisation of digital content, including platforms such as YouTube, Facebook, Instagram and TikTok.</p>
+        <p>The provision concerns amounts representing social-media platform revenue received through banking channels. Do not automatically classify every sponsorship, affiliate commission, client invoice or marketing payment as Section 154B income. The payer, transaction, contract, payment route and applicable law matter.</p>
+
+        <h3>Worked example: reconcile a platform payout</h3>
+        <p>Assume a platform statement records PKR 500,000 in revenue attributable to a creator. The bank or payment intermediary records a PKR 25,000 deduction and a PKR 475,000 net credit.</p>
+        <div class="pk-guide-example">
+          <p><strong>Reported platform revenue:</strong> PKR 500,000</p>
+          <p><strong>Observed deduction:</strong> PKR 25,000</p>
+          <p><strong>Net bank credit:</strong> PKR 475,000</p>
+          <p><code>500,000 - 25,000 = 475,000</code></p>
+          <p><strong>Observed deduction ratio:</strong></p>
+          <p><code>(25,000 ÷ 500,000) × 100 = 5%</code></p>
+        </div>
+        <p>The 5% in this example is an observed arithmetic ratio only. It is not a statement that 5% is the correct or universal statutory rate for every creator. Confirm the applicable tax year, taxpayer status, rate-card entry and transaction classification before drawing a tax conclusion.</p>
+
+        <h3>How to reconcile your platform payments</h3>
+        <ol>
+          <li>Download the platform's monthly and annual earning statements.</li>
+          <li>Record the gross revenue figure and currency shown by the platform.</li>
+          <li>Identify adjustments, platform charges, reversals and payment-period differences separately.</li>
+          <li>Match each payout to the corresponding bank statement or payment-intermediary record.</li>
+          <li>Identify any tax deduction separately from provider fees, conversion spreads and bank charges.</li>
+          <li>Obtain a withholding certificate or other acceptable bank evidence where a deduction is recorded.</li>
+          <li>Investigate differences instead of forcing the platform statement and bank credit to match.</li>
+        </ol>
+
+        <h3>Formula for a payout reconciliation</h3>
+        <div class="pk-guide-example">
+          <p><code>Expected net credit = gross payout - identified deductions - identified charges</code></p>
+          <p><code>Observed deduction ratio = identified deduction ÷ relevant gross base × 100</code></p>
+        </div>
+        <p>Use the correct base for the transaction. A tax deduction may be calculated on a statutory base that differs from the net amount received or a platform's displayed earnings figure. The simple ratio above is a reconciliation aid, not a statutory tax formula.</p>
+
+        <h3>How to use this assessment</h3>
+        <ol>
+          <li>Select your tax residency and verify your ATL status from current records.</li>
+          <li>Indicate whether statements are available for all platforms you use.</li>
+          <li>Review the bank or intermediary entries and identify withholding separately.</li>
+          <li>Indicate whether a withholding certificate or supporting evidence has been obtained.</li>
+          <li>Confirm whether bank credits have been reconciled to platform statements.</li>
+          <li>Select the income streams you actually receive. Sponsorships and affiliate income should be recorded, but should not automatically be treated as platform monetisation under Section 154B.</li>
+          <li>Submit the assessment and follow up on missing statements, certificates or reconciliation differences.</li>
+        </ol>
+
+        <h3>Documents to keep</h3>
+        <ul>
+          <li>Platform monetisation statements and payout histories.</li>
+          <li>Payment intermediary transaction reports and fee breakdowns.</li>
+          <li>Bank statements showing inward credits and deductions.</li>
+          <li>Withholding certificates or bank-issued deduction evidence.</li>
+          <li>Platform account identity and payee details.</li>
+          <li>Sponsorship contracts, affiliate reports and client invoices, separately identified from platform monetisation.</li>
+          <li>A reconciliation sheet showing gross amount, deductions, fees, conversion and net credit.</li>
+        </ul>
+
+        <h3>Official references</h3>
+        <ul>
+          <li><a href="https://www.fbr.gov.pk/categ/income-tax-ordinance/326" target="_blank" rel="noopener">FBR: Income Tax Ordinance, 2001</a></li>
+          <li><a href="https://fbr.gov.pk/Budget2026-27/FinanceBill/Finance-Bill-2026.pdf" target="_blank" rel="noopener">FBR: Finance Bill 2026 explanatory legislative text</a></li>
+          <li><a href="https://www.fbr.gov.pk/withholding-taxes-rate-card/174298/174301" target="_blank" rel="noopener">FBR: current withholding tax rate cards</a></li>
+        </ul>
+        <p class="pk-guide-caution">Do not apply a rate from an old tax year or another taxpayer category. The form checks evidence readiness; it does not decide whether a receipt legally falls under Section 154B, calculate tax payable or determine whether a deduction is final or adjustable.</p>
+        <p><a href="/creator-stack-pkr-calculator/">Return to the main Pakistan Creator Stack Calculator</a></p>
+      </section>
+<section id="pk-platform-workspace" class="panel pk-workspace-panel">
         <h2>2. Creator Platform Tax Assessment</h2>
         <p class="sub">Review social-media monetisation receipts, Section 154B withholding and supporting bank evidence.</p>
         <p class="pk-assessment-note">
@@ -500,6 +569,41 @@ const description = "Review creator platform monetisation, Section 154B consider
       body { margin: 0; }
       .container { width: min(1100px, calc(100% - 32px)); margin: 0 auto; padding: 24px 0 48px; }
       .pk-workspace-panel { display: block !important; }
+          .pk-guide {
+        margin: 24px 0;
+        padding: 24px;
+        background: var(--white, #fff);
+        border: 1px solid var(--border, #e2e8f0);
+        border-radius: 16px;
+      }
+      .pk-guide h2 { margin: 0 0 14px; }
+      .pk-guide h3 { margin: 26px 0 9px; font-size: 19px; }
+      .pk-guide p, .pk-guide li { line-height: 1.75; }
+      .pk-guide li { margin: 7px 0; }
+      .pk-guide-example {
+        margin: 14px 0;
+        padding: 16px 18px;
+        border: 1px solid var(--border, #e2e8f0);
+        border-radius: 12px;
+        background: var(--background, #f8fafc);
+      }
+      .pk-guide-example p { margin: 7px 0; }
+      .pk-guide-example code {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        font-weight: 700;
+      }
+      .pk-guide-caution {
+        margin-top: 22px;
+        padding: 14px 16px;
+        border-left: 4px solid #d97706;
+        background: #fff7ed;
+        color: #7c2d12;
+        font-size: 14px;
+      }
+      @media (max-width: 700px) {
+        .pk-guide { padding: 17px; }
+      }
     </style>
     <script>
   import { assessPakistanWorkspace } from "../../../lib/pakistan-creator-stack/readiness";

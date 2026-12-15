@@ -19,7 +19,79 @@ const description = "Organise your Pakistan FBR income tax records, taxpayer det
         <p>{description}</p>
         <p>This standalone readiness workspace uses the same assessment engine as the Pakistan Creator Stack. Complete the fields and submit for an evidence-readiness review.</p>
       </header>
-      <section id="pk-fbr-workspace" class="panel pk-workspace-panel">
+            <section class="pk-guide content-section" id="fbr-income-tax-guide">
+        <h2>Pakistan FBR income tax readiness: practical guide</h2>
+        <p>This workspace helps creators, influencers and freelancers organise the records needed for an income-tax review. It is a preparation tool, not an FBR filing system or a tax-liability calculator.</p>
+
+        <h3>Who should use this assessment?</h3>
+        <p>Use it if you receive income from YouTube or other platforms, sponsorships, affiliate commissions, freelance marketplaces, overseas clients or local businesses. If you have more than one income stream, prepare a separate record for each source before combining the figures for your annual reconciliation.</p>
+
+        <h3>Understand the important FBR terms</h3>
+        <ul>
+          <li><strong>NTN:</strong> Your tax registration identification. Keep your registration details and any relevant profile information.</li>
+          <li><strong>IRIS:</strong> FBR's online tax system used for relevant registration, return and tax-related processes.</li>
+          <li><strong>ATL:</strong> The Active Taxpayer List. Check your actual status rather than assuming that submitting a return automatically resolves every ATL issue.</li>
+          <li><strong>Gross receipts:</strong> The amounts earned or received before deducting business costs. Reconcile platform statements, invoices and bank credits.</li>
+          <li><strong>Business expenses:</strong> Costs connected with earning business income. Keep invoices, receipts and payment evidence; do not assume every personal or mixed-use cost is deductible.</li>
+          <li><strong>Withholding tax:</strong> Tax deducted or collected by another party. Preserve certificates and bank evidence so the amounts can be reconciled separately.</li>
+        </ul>
+
+        <h3>Worked example: creator income reconciliation</h3>
+        <p>Suppose a creator's records for a period show the following amounts. These are illustrative figures, not a tax assessment.</p>
+        <div class="pk-guide-example">
+          <p><strong>Platform monetisation:</strong> PKR 2,400,000</p>
+          <p><strong>Sponsorship invoices:</strong> PKR 600,000</p>
+          <p><strong>Freelance client invoices:</strong> PKR 300,000</p>
+          <p><strong>Total recorded gross receipts:</strong> PKR 3,300,000</p>
+          <p><strong>Recorded business expenses:</strong> PKR 450,000</p>
+          <p><strong>Arithmetic surplus before tax adjustments:</strong> PKR 2,850,000</p>
+          <p><code>2,400,000 + 600,000 + 300,000 = 3,300,000</code></p>
+          <p><code>3,300,000 - 450,000 = 2,850,000</code></p>
+        </div>
+        <p>PKR 2,850,000 is only the arithmetic result of this example. It is not automatically taxable income. Tax classification, allowable deductions, timing, exemptions, adjustments and the applicable law must be reviewed separately.</p>
+
+        <h3>How to use the FBR readiness form</h3>
+        <ol>
+          <li>Select the tax year that matches the period being reviewed. Tax Year 2027 runs from 1 July 2026 to 30 June 2027; Tax Year 2026 runs from 1 July 2025 to 30 June 2026.</li>
+          <li>Select your legal taxpayer type and tax residency. If uncertain, do not guess; select the unsure option.</li>
+          <li>Report your actual NTN, IRIS and ATL status based on the records you can access.</li>
+          <li>Confirm whether all income sources have been recorded and whether expense evidence is available.</li>
+          <li>Review your return and wealth-statement records based on your circumstances. This form does not decide whether a wealth statement or a particular filing is legally required.</li>
+          <li>Check withholding certificates and bank deductions against the related income records.</li>
+          <li>Submit the form and use the result to identify missing evidence and matters needing professional review.</li>
+        </ol>
+
+        <h3>Documents to prepare</h3>
+        <ul>
+          <li>NTN and relevant FBR registration/profile records.</li>
+          <li>IRIS return acknowledgements and relevant tax-year records.</li>
+          <li>Platform annual statements and monthly earning reports.</li>
+          <li>Client contracts, invoices and payment confirmations.</li>
+          <li>Bank statements and inward-remittance evidence.</li>
+          <li>Business expense invoices, receipts and payment records.</li>
+          <li>Withholding certificates and tax deduction evidence.</li>
+          <li>Prior return and wealth-statement records, where relevant.</li>
+        </ul>
+
+        <h3>Common mistakes to avoid</h3>
+        <ul>
+          <li>Reporting only the amount deposited into a bank account while ignoring gross platform or invoice records.</li>
+          <li>Counting the same payment twice when a platform statement and bank credit describe one transaction.</li>
+          <li>Deducting personal spending as a business expense without reviewing its business connection and supporting evidence.</li>
+          <li>Treating withholding as an expense instead of separately recording tax deducted or collected.</li>
+          <li>Assuming every creator or freelancer has the same income classification or filing obligations.</li>
+        </ul>
+
+        <h3>Official references</h3>
+        <ul>
+          <li><a href="https://www.fbr.gov.pk/categ/income-tax-ordinance/326" target="_blank" rel="noopener">FBR: Income Tax Ordinance, 2001 and amendments</a></li>
+          <li><a href="https://www.fbr.gov.pk/withholding-taxes-rate-card/174298/174301" target="_blank" rel="noopener">FBR: withholding tax rate cards</a></li>
+          <li><a href="https://iris.fbr.gov.pk/" target="_blank" rel="noopener">FBR IRIS portal</a></li>
+        </ul>
+        <p class="pk-guide-caution">The applicable law and rate card depend on the tax year and facts of the case. This readiness assessment does not calculate taxable income, tax payable, refund, filing obligation or wealth-statement applicability. Confirm legal treatment with FBR guidance or a qualified Pakistan tax professional.</p>
+        <p><a href="/creator-stack-pkr-calculator/">Return to the main Pakistan Creator Stack Calculator</a></p>
+      </section>
+<section id="pk-fbr-workspace" class="panel pk-workspace-panel">
         <h2>1. FBR Income Tax Readiness</h2>
         <p class="sub">Prepare your FBR identity, income records, expenses, return information and wealth-statement evidence.</p>
         <form data-pk-assessment="fbr" novalidate>
@@ -533,6 +605,41 @@ const description = "Organise your Pakistan FBR income tax records, taxpayer det
       body { margin: 0; }
       .container { width: min(1100px, calc(100% - 32px)); margin: 0 auto; padding: 24px 0 48px; }
       .pk-workspace-panel { display: block !important; }
+          .pk-guide {
+        margin: 24px 0;
+        padding: 24px;
+        background: var(--white, #fff);
+        border: 1px solid var(--border, #e2e8f0);
+        border-radius: 16px;
+      }
+      .pk-guide h2 { margin: 0 0 14px; }
+      .pk-guide h3 { margin: 26px 0 9px; font-size: 19px; }
+      .pk-guide p, .pk-guide li { line-height: 1.75; }
+      .pk-guide li { margin: 7px 0; }
+      .pk-guide-example {
+        margin: 14px 0;
+        padding: 16px 18px;
+        border: 1px solid var(--border, #e2e8f0);
+        border-radius: 12px;
+        background: var(--background, #f8fafc);
+      }
+      .pk-guide-example p { margin: 7px 0; }
+      .pk-guide-example code {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        font-weight: 700;
+      }
+      .pk-guide-caution {
+        margin-top: 22px;
+        padding: 14px 16px;
+        border-left: 4px solid #d97706;
+        background: #fff7ed;
+        color: #7c2d12;
+        font-size: 14px;
+      }
+      @media (max-width: 700px) {
+        .pk-guide { padding: 17px; }
+      }
     </style>
     <script>
   import { assessPakistanWorkspace } from "../../../lib/pakistan-creator-stack/readiness";
