@@ -1,0 +1,608 @@
+---
+const title = "Pakistan Creator Platform Tax Assessment";
+const description = "Review creator platform monetisation, Section 154B considerations, withholding records and supporting evidence in Pakistan.";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | DollarDost</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href="https://dollardost.pages.dev/pakistan/creator-platform-tax-assessment/" />
+  </head>
+  <body>
+    <main class="container">
+      <p><a href="/creator-stack-pkr-calculator/">Back to PKR Creator Stack Calculator</a></p>
+      <header class="content-section">
+        <h1>Creator Platform Tax Assessment for Pakistan</h1>
+        <p>{description}</p>
+        <p>This standalone readiness workspace uses the same assessment engine as the Pakistan Creator Stack. Complete the fields and submit for an evidence-readiness review.</p>
+      </header>
+      <section id="pk-platform-workspace" class="panel pk-workspace-panel">
+        <h2>2. Creator Platform Tax Assessment</h2>
+        <p class="sub">Review social-media monetisation receipts, Section 154B withholding and supporting bank evidence.</p>
+        <p class="pk-assessment-note">
+          Section 154B concerns revenue received from social-media platforms, including payments through banking channels and intermediaries.
+          Its tax treatment differs by taxpayer circumstances. This assessment does not calculate tax payable.
+        </p>
+        <form data-pk-assessment="platform" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="pk-platform-residency">Tax residency</label>
+              <select id="pk-platform-residency" name="residency" required>
+                <option value="">Select status</option>
+                <option>Resident in Pakistan</option>
+                <option>Non-resident</option>
+                <option>Unsure</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-platform-atl">ATL status</label>
+              <select id="pk-platform-atl" name="atl" data-assessment required>
+                <option value="">Select status</option>
+                <option value="yes">On ATL</option>
+                <option value="no">Not on ATL</option>
+                <option value="unsure">Not checked</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-platform-income">Platform revenue records</label>
+              <select id="pk-platform-income" name="platformRecords" data-assessment required>
+                <option value="">Select status</option>
+                <option value="yes">Statements available for all platforms</option>
+                <option value="no">Statements missing</option>
+                <option value="unsure">Not reconciled</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-platform-bank">Bank / intermediary withholding</label>
+              <select id="pk-platform-bank" name="bankWithholding" data-assessment required>
+                <option value="">Select status</option>
+                <option value="yes">Deduction entries identified</option>
+                <option value="no">No deduction evidence found</option>
+                <option value="unsure">Needs bank confirmation</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-platform-certificate">Withholding certificate</label>
+              <select id="pk-platform-certificate" name="certificate" data-assessment required>
+                <option value="">Select status</option>
+                <option value="yes">Certificate / evidence obtained</option>
+                <option value="no">Not obtained</option>
+                <option value="unsure">Requested / pending</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-platform-reconcile">Bank credits reconciled to platform statements</label>
+              <select id="pk-platform-reconcile" name="reconciliation" data-assessment required>
+                <option value="">Select status</option>
+                <option value="yes">Reconciled</option>
+                <option value="no">Differences remain</option>
+                <option value="unsure">Not checked</option>
+              </select>
+            </div>
+          </div>
+          <h3>Income streams received</h3>
+          <div class="pk-check-grid" data-required-group="platform-income">
+            <label><input type="checkbox" name="incomeType" value="YouTube"> YouTube monetisation</label>
+            <label><input type="checkbox" name="incomeType" value="Facebook"> Facebook monetisation</label>
+            <label><input type="checkbox" name="incomeType" value="Instagram"> Instagram monetisation</label>
+            <label><input type="checkbox" name="incomeType" value="TikTok"> TikTok monetisation</label>
+            <label><input type="checkbox" name="incomeType" value="Sponsorships"> Sponsorships / brand deals</label>
+            <label><input type="checkbox" name="incomeType" value="Affiliate"> Affiliate commissions</label>
+            <label><input type="checkbox" name="incomeType" value="Other"> Other creator receipts</label>
+          </div>
+          <button class="primary-button" type="submit">Assess Creator Platform Tax Readiness</button>
+          <div class="pk-assessment-result" data-pk-result hidden aria-live="polite"></div>
+        </form>
+      </section>
+      <p class="content-section"><a href="/creator-stack-pkr-calculator/">Return to the main PKR Creator Stack Calculator</a></p>
+    </main>
+    <style is:global>
+
+      :root {
+        --primary: #0f172a;
+        --accent: #16a34a;
+        --accent-dark: #15803d;
+        --text: #172033;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --background: #f8fafc;
+        --white: #fff;
+        --warning-bg: #fff7ed;
+        --warning-border: #fed7aa;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        color: var(--text);
+        background: var(--background);
+        font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        line-height: 1.6;
+      }
+      a { color: var(--accent-dark); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      .container { width: min(1120px, calc(100% - 32px)); margin: auto; }
+      header { background: var(--white); border-bottom: 1px solid var(--border); }
+      .header-inner {
+        min-height: 68px; display: flex; align-items: center;
+        justify-content: space-between; gap: 20px;
+      }
+      .logo { color: var(--primary); font-size: 23px; font-weight: 850; letter-spacing: -1px; }
+      .logo span { color: var(--accent); }
+      nav { display: flex; gap: 22px; font-size: 14px; font-weight: 650; }
+      nav a { color: var(--text); }
+      .hero { padding: 48px 0 28px; text-align: center; }
+      .eyebrow {
+        display: inline-block; padding: 6px 13px; border-radius: 999px;
+        background: #dcfce7; color: var(--accent-dark);
+        font-size: 12px; font-weight: 800; letter-spacing: .06em;
+      }
+      h1 {
+        max-width: 850px; margin: 15px auto 12px;
+        font-size: clamp(32px, 5vw, 49px); line-height: 1.12; letter-spacing: -1.7px;
+      }
+      .hero p { max-width: 760px; margin: auto; color: var(--muted); font-size: 17px; }
+      .trust-note {
+        max-width: 900px; margin: 22px auto 0; padding: 13px 16px;
+        border: 1px solid var(--warning-border); border-radius: 12px;
+        background: var(--warning-bg); color: #7c2d12; font-size: 13px; text-align: left;
+      }
+      main { padding-bottom: 60px; }
+      .panel {
+        background: var(--white); border: 1px solid var(--border);
+        border-radius: 18px; padding: 24px; margin: 18px auto;
+        box-shadow: 0 8px 28px rgba(15, 23, 42, .045);
+      }
+      .panel h2 { margin: 0 0 6px; font-size: 23px; letter-spacing: -.5px; }
+      .sub { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+      .source-card {
+        border: 1px solid var(--border); border-radius: 14px;
+        padding: 20px; margin: 16px 0; background: #fff;
+      }
+      /* Visually separate the supporting details within each income source. */
+      .source-card .platform-fees,
+      .source-card .route-fields,
+      .source-card .source-country {
+        margin-top: 18px;
+        padding: 16px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: #f8fafc;
+      }
+
+      .source-card .platform-fees .section-title,
+      .source-card .route-fields .section-title,
+      .source-card .source-country .section-title {
+        margin-top: 0;
+        font-size: 15px;
+      }
+
+      .source-card .source-country + .source-country {
+        margin-top: 12px;
+      }
+      .source-card .source-details > summary {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 800;
+        list-style-position: outside;
+      }
+
+      .source-card .source-details > summary::marker {
+        color: var(--accent);
+      }
+
+      .source-card .source-details[open] > summary {
+        margin-bottom: 16px;
+      }
+
+      .source-card .source-details > summary:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 4px;
+        border-radius: 4px;
+      }
+      .source-heading {
+        display: flex; justify-content: space-between; align-items: center;
+        gap: 12px; margin-bottom: 16px;
+      }
+      .source-heading h3 { margin: 0; font-size: 18px; }
+      .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+      .field { min-width: 0; }
+      .field.full { grid-column: 1 / -1; }
+      label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; }
+      input, select {
+        width: 100%; min-height: 44px; padding: 10px 12px;
+        border: 1px solid #cbd5e1; border-radius: 9px;
+        background: #fff; color: var(--text); font: inherit; font-size: 14px;
+      }
+      input:focus, select:focus { outline: 2px solid #86efac; border-color: var(--accent); }
+      input::placeholder { color: #94a3b8; }
+      .hint { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+      .warning {
+        padding: 11px 13px; margin: 13px 0; border-radius: 10px;
+        border: 1px solid var(--warning-border); background: var(--warning-bg);
+        color: #7c2d12; font-size: 13px;
+      }
+      .info {
+        padding: 11px 13px; margin: 13px 0; border-radius: 10px;
+        border: 1px solid #bfdbfe; background: #eff6ff; color: #1e40af;
+        font-size: 13px;
+      }
+      .section-title { margin: 23px 0 12px; font-size: 16px; font-weight: 800; }
+      .check-row { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0; }
+      .check-row input { width: 18px; min-height: 18px; margin-top: 3px; }
+      .check-row label { margin: 0; font-weight: 550; }
+      .button-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+      button {
+        min-height: 44px; padding: 10px 17px; border: 0; border-radius: 9px;
+        background: var(--accent); color: #fff; font: inherit; font-weight: 750;
+        cursor: pointer;
+      }
+      button:hover { background: var(--accent-dark); }
+      button.secondary { background: #e2e8f0; color: var(--text); }
+      button.secondary:hover { background: #cbd5e1; }
+      button.remove { min-height: 34px; padding: 6px 10px; background: #fee2e2; color: #991b1b; font-size: 12px; }
+      button:disabled { cursor: not-allowed; opacity: .55; }
+      .primary-button { width: 100%; min-height: 52px; font-size: 16px; margin-top: 18px; }
+      .error {
+        display: none; padding: 13px; margin: 15px 0; border-radius: 10px;
+        border: 1px solid #fecaca; background: #fef2f2; color: #991b1b;
+      }
+      .field-validation-error {
+        margin: 6px 0 0;
+        color: #991b1b;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      #results { display: none; }
+      .result-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+      .metric { padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+      .metric span { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
+      .metric strong { display: block; margin-top: 5px; font-size: clamp(18px, 3vw, 25px); overflow-wrap: anywhere; }
+      .metric.highlight { border-color: #86efac; background: #f0fdf4; }
+      .result-list { padding-left: 20px; }
+      .result-list li { margin: 7px 0; }
+      .result-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      .result-table th, .result-table td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+      .result-table th { color: var(--muted); }
+      .disabled-features { color: var(--muted); font-size: 13px; }
+            .content-section {
+        max-width: 900px;
+        margin: 30px auto;
+        padding: 28px 30px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, 0.04);
+      }
+
+      .content-section h2 {
+        margin: 0 0 18px;
+        padding-bottom: 14px;
+        border-bottom: 2px solid #e2e8f0;
+        color: #0f172a;
+        font-size: 25px;
+        line-height: 1.3;
+      }
+
+      .content-section h3 {
+        margin: 26px 0 12px;
+        color: #1e293b;
+        font-size: 19px;
+        line-height: 1.4;
+      }
+
+      .content-section p,
+      .content-section li {
+        color: #475569;
+        line-height: 1.75;
+      }
+
+      .content-section ul {
+        padding-left: 22px;
+      }
+
+      .content-section li {
+        margin: 7px 0;
+      }
+
+      .content-section .table-wrap {
+        overflow-x: auto;
+        margin: 18px 0 26px;
+        border: 1px solid #dbe3ed;
+        border-radius: 12px;
+        background: #ffffff;
+      }
+
+      .content-section table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .content-section th,
+      .content-section td {
+        padding: 14px 16px;
+        border: 1px solid #e2e8f0;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      .content-section th {
+        background: #eff6ff;
+        color: #1e3a8a;
+        font-weight: 700;
+      }
+
+      .content-section tbody tr:nth-child(even) {
+        background: #f8fafc;
+      }
+
+      .content-section tbody tr:hover {
+        background: #f1f5f9;
+      }
+
+      .content-section details {
+        margin: 10px 0;
+        padding: 16px 18px;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: #f8fafc;
+      }
+
+      .content-section summary {
+        cursor: pointer;
+        color: #1e40af;
+        font-weight: 650;
+        line-height: 1.6;
+      }
+
+      .content-section details[open] {
+        background: #ffffff;
+        border-color: #bfdbfe;
+      }
+
+      .content-section details p {
+              .direct-answer {
+        margin: 28px 0;
+        padding: 22px 24px;
+        border: 1px solid #bfdbfe;
+        border-left: 5px solid #2563eb;
+        border-radius: 12px;
+        background: #eff6ff;
+      }
+
+      .direct-answer h3 {
+        margin: 0 0 12px;
+        color: #1e3a8a;
+        font-size: 19px;
+      }
+
+      .direct-answer p,
+      .direct-answer li {
+        color: #334155;
+      }
+
+      .direct-answer p:last-child {
+        margin-bottom: 0;
+      }
+
+      .direct-answer ol {
+        padding-left: 22px;
+      }
+
+      .direct-answer li {
+        margin: 7px 0;
+        line-height: 1.7;
+      }
+
+      @media (max-width: 700px) {
+        .direct-answer {
+          padding: 18px 16px;
+        }
+      }
+        margin: 12px 0 0;
+      }
+
+      @media (max-width: 700px) {
+        .content-section {
+          padding: 21px 17px;
+          margin: 22px auto;
+          border-radius: 14px;
+        }
+
+        .content-section h2 {
+          font-size: 22px;
+        }
+
+        .content-section th,
+        .content-section td {
+          padding: 11px 12px;
+          min-width: 130px;
+        }
+      }
+      footer { padding: 28px 0; background: var(--primary); color: #cbd5e1; font-size: 13px; }
+      footer a { color: #bbf7d0; }
+      [hidden] { display: none !important; }
+
+      @media (max-width: 700px) {
+        .header-inner { align-items: flex-start; flex-direction: column; padding: 13px 0; }
+        nav { flex-wrap: wrap; gap: 12px 17px; }
+        .hero { padding-top: 34px; }
+        .panel { padding: 17px; }
+        .source-card { padding: 14px; }
+        .form-grid, .result-grid { grid-template-columns: 1fr; }
+        .result-table { display: block; overflow-x: auto; white-space: nowrap; }
+      }
+          /* Pakistan Creator Stack assessment workspaces */
+      .pk-workspace-switcher { margin: 26px 0 18px; }
+      .pk-workspace-tabs {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .pk-workspace-tabs button {
+        width: 100%;
+        min-width: 0;
+        min-height: 48px;
+        margin: 0;
+        padding: 10px;
+        white-space: normal;
+        line-height: 1.3;
+      }
+      .pk-workspace-panel { margin: 18px 0; }
+      .pk-workspace-panel[hidden] { display: none !important; }
+      .pk-assessment-result {
+        margin-top: 20px;
+        padding: 18px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--background);
+      }
+      .pk-assessment-result h3 { margin-top: 0; }
+      .pk-assessment-result ul { padding-left: 22px; }
+      .pk-assessment-result li { margin: 6px 0; }
+      .pk-assessment-note {
+        padding: 12px 14px;
+        border-left: 4px solid var(--accent);
+        background: #f0fdf4;
+        font-size: 13px;
+      }
+      .pk-check-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 18px;
+      }
+      .pk-check-grid label {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        font-weight: 500;
+      }
+      .pk-check-grid input { margin-top: 5px; }
+      @media (max-width: 760px) {
+        .pk-workspace-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+      @media (max-width: 480px) {
+        .pk-workspace-tabs { grid-template-columns: 1fr 1fr; gap: 7px; }
+        .pk-workspace-tabs button { padding: 8px 5px; font-size: 12px; }
+        .pk-check-grid { grid-template-columns: 1fr; }
+      }
+
+      body { margin: 0; }
+      .container { width: min(1100px, calc(100% - 32px)); margin: 0 auto; padding: 24px 0 48px; }
+      .pk-workspace-panel { display: block !important; }
+    </style>
+    <script>
+  import { assessPakistanWorkspace } from "../../../lib/pakistan-creator-stack/readiness";
+
+  document.querySelectorAll<HTMLFormElement>("[data-pk-assessment]").forEach((assessmentForm) => {
+    assessmentForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const result = assessmentForm.querySelector<HTMLElement>("[data-pk-result]")!;
+      const workspace = assessmentForm.dataset.pkAssessment as
+        | "fbr" | "platform" | "export" | "provincial";
+
+      if (!assessmentForm.reportValidity()) return;
+
+      const formData = new FormData(assessmentForm);
+      const answers: Record<string, string> = {};
+
+      for (const [key, entry] of formData.entries()) {
+        if (typeof entry === "string" && key !== "incomeType") {
+          answers[key] = entry;
+        }
+      }
+
+      const incomeTypes = formData.getAll("incomeType").map(String);
+      const assessment = assessPakistanWorkspace(workspace, answers, incomeTypes);
+
+      result.replaceChildren();
+
+      const heading = document.createElement("h3");
+      heading.textContent =
+        assessment.status === "incomplete"
+          ? "More information required"
+          : assessment.status === "needs_review"
+            ? "Further evidence or review required"
+            : "Information entered — ready for professional review";
+      result.append(heading);
+
+      const summary = document.createElement("p");
+      summary.textContent =
+        `${assessment.confirmed} confirmed · ` +
+        `${assessment.outstanding} outstanding · ` +
+        `${assessment.requiringReview} requiring verification`;
+      result.append(summary);
+
+      if (assessment.missing.length > 0) {
+        const missingHeading = document.createElement("h4");
+        missingHeading.textContent = "Missing information";
+        result.append(missingHeading);
+
+        const missingList = document.createElement("ul");
+        assessment.missing.forEach((item) => {
+          const li = document.createElement("li");
+          li.textContent = item;
+          missingList.append(li);
+        });
+        result.append(missingList);
+      }
+
+      if (assessment.selectedIncomeTypes.length > 0) {
+        const income = document.createElement("p");
+        income.textContent =
+          "Selected income streams: " + assessment.selectedIncomeTypes.join(", ");
+        result.append(income);
+      }
+
+      if (assessment.jurisdictionNote) {
+        const jurisdiction = document.createElement("p");
+        jurisdiction.textContent = "Relevant authority: " + assessment.jurisdictionNote;
+        result.append(jurisdiction);
+      }
+
+      const detailHeading = document.createElement("h4");
+      detailHeading.textContent = "Assessment details";
+      result.append(detailHeading);
+
+      const details = document.createElement("ul");
+      assessment.details.forEach((item) => {
+        const li = document.createElement("li");
+        li.textContent = `${item.label}: ${item.value || "Not provided"} — ${item.state}`;
+        details.append(li);
+      });
+      result.append(details);
+
+      assessment.notes.forEach((note) => {
+        const paragraph = document.createElement("p");
+        paragraph.className = "pk-assessment-note";
+        paragraph.textContent = note;
+        result.append(paragraph);
+      });
+
+      const disclaimer = document.createElement("p");
+      disclaimer.className = "pk-assessment-note";
+      disclaimer.textContent =
+        "This is an information-readiness assessment based on your answers. " +
+        "It does not determine tax payable, legal eligibility, registration obligation, " +
+        "exemption, refund or final compliance status. Verify the applicable rules and " +
+        "documents with the relevant authority or a qualified Pakistani tax professional.";
+      result.append(disclaimer);
+
+      result.hidden = false;
+      result.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  });
+</script>
+  </body>
+</html>

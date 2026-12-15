@@ -1,4 +1,4 @@
-﻿---
+---
 const title = "PKR Creator Stack Calculator | Pakistan Creator Income & Payout Planner";
 const description =
   "Plan creator and freelance income in Pakistan. Model platform deductions, international payment routes, USD to PKR conversion, FX costs, business expenses and estimated cash after fees.";
@@ -415,7 +415,14 @@ const description =
         .pk-workspace-tabs button { padding: 8px 5px; font-size: 12px; }
         .pk-check-grid { grid-template-columns: 1fr; }
       }
-    </style>
+
+.pk-standalone-links { margin: 24px 0; padding: 20px; border: 1px solid var(--border, #d8dee8); border-radius: 14px; }
+.pk-standalone-links h3 { margin-top: 0; }
+.pk-standalone-link-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pk-standalone-link-grid a { display: block; padding: 14px; border: 1px solid var(--border, #d8dee8); border-radius: 10px; font-weight: 700; text-decoration: none; }
+.pk-standalone-link-grid a span { display: block; margin-top: 6px; font-size: .9rem; font-weight: 400; }
+@media (max-width: 640px) { .pk-standalone-link-grid { grid-template-columns: 1fr; } }
+</style>
   </head>
 
   <body>
@@ -925,6 +932,16 @@ const description =
             aria-controls="pk-provincial-workspace" aria-expanded="false">Provincial Sales Tax</button>
         </div>
         <p class="hint">All workspaces start closed. Opening one closes the previously opened workspace.</p>
+<section class="pk-standalone-links" aria-labelledby="pk-standalone-heading">
+  <h3 id="pk-standalone-heading">Pakistan tax and compliance workspaces</h3>
+  <p>Open a dedicated readiness assessment for the records and requirements relevant to your creator or freelance income.</p>
+  <div class="pk-standalone-link-grid">
+    <a href="/pakistan/fbr-income-tax-readiness/">FBR Income Tax Readiness <span>Review taxpayer details, income records, expenses and withholding evidence.</span></a>
+    <a href="/pakistan/creator-platform-tax-assessment/">Creator Platform Tax Assessment <span>Review platform monetisation, Section 154B and payout evidence.</span></a>
+    <a href="/pakistan/export-income-remittance-readiness/">Export Income &amp; Remittance Readiness <span>Organise foreign-client invoices, service details and bank remittance records.</span></a>
+    <a href="/pakistan/provincial-sales-tax-readiness/">Provincial Sales Tax Readiness <span>Identify the relevant authority and organise service and filing evidence.</span></a>
+  </div>
+</section>
       </section>
 
       <section id="pk-fbr-workspace" class="panel pk-workspace-panel" hidden>
@@ -936,8 +953,8 @@ const description =
               <label for="pk-fbr-tax-year">Tax year</label>
               <select id="pk-fbr-tax-year" name="taxYear" required>
                 <option value="">Select tax year</option>
-                <option value="2027">Tax Year 2027 (1 July 2026 â€“ 30 June 2027)</option>
-                <option value="2026">Tax Year 2026 (1 July 2025 â€“ 30 June 2026)</option>
+                <option value="2027">Tax Year 2027 (1 July 2026 – 30 June 2027)</option>
+                <option value="2026">Tax Year 2026 (1 July 2025 – 30 June 2026)</option>
               </select>
             </div>
             <div class="field">
@@ -1455,11 +1472,11 @@ const description =
 
         <h3>Official Pakistan references</h3>
         <ul>
-          <li><a href="https://www.sbp.org.pk/circulars/bprd-circular-no-05-of-2023" target="_blank" rel="noopener noreferrer">SBP Framework for Freelancers Accounts</a> â€” account framework and ESFCA context.</li>
-          <li><a href="https://www.sbp.org.pk/circulars/epd-circular-letter-no-06-of-2026" target="_blank" rel="noopener noreferrer">SBP facilitation for IT companies and freelancers (April 2026)</a> â€” revised processing and documentation instructions.</li>
-          <li><a href="https://www.sbp.org.pk/fe_manual/pdf/2018/Chapter-12.pdf" target="_blank" rel="noopener noreferrer">SBP Foreign Exchange Manual, Chapter 12</a> â€” export procedures and relevant service-export provisions; check the latest amendments.</li>
-          <li><a href="https://www.fbr.gov.pk/Categ/Income-Tax-Ordinance/326" target="_blank" rel="noopener noreferrer">FBR Income Tax Ordinance</a> â€” current published versions and amendments.</li>
-          <li><a href="https://www.fbr.gov.pk/withholding-taxes-rate-card/174298/174301" target="_blank" rel="noopener noreferrer">FBR withholding tax rate cards</a> â€” tax-year-specific rates and updates.</li>
+          <li><a href="https://www.sbp.org.pk/circulars/bprd-circular-no-05-of-2023" target="_blank" rel="noopener noreferrer">SBP Framework for Freelancers Accounts</a> — account framework and ESFCA context.</li>
+          <li><a href="https://www.sbp.org.pk/circulars/epd-circular-letter-no-06-of-2026" target="_blank" rel="noopener noreferrer">SBP facilitation for IT companies and freelancers (April 2026)</a> — revised processing and documentation instructions.</li>
+          <li><a href="https://www.sbp.org.pk/fe_manual/pdf/2018/Chapter-12.pdf" target="_blank" rel="noopener noreferrer">SBP Foreign Exchange Manual, Chapter 12</a> — export procedures and relevant service-export provisions; check the latest amendments.</li>
+          <li><a href="https://www.fbr.gov.pk/Categ/Income-Tax-Ordinance/326" target="_blank" rel="noopener noreferrer">FBR Income Tax Ordinance</a> — current published versions and amendments.</li>
+          <li><a href="https://www.fbr.gov.pk/withholding-taxes-rate-card/174298/174301" target="_blank" rel="noopener noreferrer">FBR withholding tax rate cards</a> — tax-year-specific rates and updates.</li>
         </ul>
       </section>
 
@@ -1549,7 +1566,7 @@ const description =
   <h3>1. USD to PKR: benchmark versus an illustrative payout</h3>
   <p>The SBP weighted-average customer buying rate (BID) for USD was PKR 275.9568 on 14 December 2026. At that benchmark, USD 500 equals PKR 137,978.40.</p>
   <p>Applying an <strong>illustrative 2% FX haircut</strong> gives an effective rate of PKR 270.437664 and approximately PKR 135,218.83 for USD 500. The difference is approximately PKR 2,759.57. The 2% is a scenario assumption, not a published provider fee or a guaranteed Pakistan payout rate.</p>
-  <p>Source: <a href="https://www.sbp.org.pk/currency/index.htm" target="_blank" rel="noopener noreferrer">State Bank of Pakistan â€“ daily exchange rates</a>.</p>
+  <p>Source: <a href="https://www.sbp.org.pk/currency/index.htm" target="_blank" rel="noopener noreferrer">State Bank of Pakistan – daily exchange rates</a>.</p>
 
   <h3>2. Platform revenue and freelancer fees</h3>
   <ul>
@@ -1561,18 +1578,18 @@ const description =
   <h3>3. How to enter figures and understand the calculation</h3>
   <p>Enter the amount and currency actually shown by your platform. Deduct a platform fee only if it has not already been taken out. Add payment-processing charges separately only when they are charged separately. Use your provider's quoted conversion rate; if you use the SBP benchmark for comparison, enter any assumed haircut separately and label it as an estimate.</p>
   <ul>
-    <li>Percentage fee = fee basis Ã— fee percentage Ã· 100.</li>
+    <li>Percentage fee = fee basis × fee percentage Ã· 100.</li>
     <li>Fee after a fixed charge = percentage fee + fixed fee.</li>
-    <li>Illustrative rate after an FX haircut = reference rate Ã— (1 âˆ’ haircut percentage Ã· 100).</li>
-    <li>Converted amount = amount in source currency Ã— effective exchange rate.</li>
-    <li>Estimated amount after a chosen reserve = amount before reserve âˆ’ reserve amount.</li>
+    <li>Illustrative rate after an FX haircut = reference rate × (1 − haircut percentage Ã· 100).</li>
+    <li>Converted amount = amount in source currency × effective exchange rate.</li>
+    <li>Estimated amount after a chosen reserve = amount before reserve − reserve amount.</li>
   </ul>
   <p><strong>Avoid double-counting:</strong> if your entered amount is already after a platform deduction, do not deduct that fee again. If it is already net of payment processing, do not enter the same charge again. The tax-reserve field is a cash-planning estimate, not a Pakistan tax calculation.</p>
 
   <h3>4. Pakistan tax, withholding and banking context</h3>
   <p>Pakistan's Finance Act 2026 introduced section 154B concerning withholding on revenue received from social media platforms. The applicable treatment can depend on residency, taxpayer status and the current rate schedule. Check the current FBR law, rate card and your withholding certificate rather than assuming one rate applies to every creator receipt.</p>
   <p>SBP's freelancer-account framework and related facilitation apply subject to their eligibility and documentation conditions; not every sponsorship, platform payment or creator receipt automatically qualifies as an IT export receipt. Provincial sales tax treatment for services also depends on the relevant province and service classification.</p>
-  <p>Sources: <a href="https://fbr.gov.pk/Budget2026-27/FinanceAct.html" target="_blank" rel="noopener noreferrer">FBR Finance Act 2026</a> Â· <a href="https://www.fbr.gov.pk/withholding-taxes-rate-card/174298/174301" target="_blank" rel="noopener noreferrer">FBR withholding tax rate card</a> Â· <a href="https://www.sbp.org.pk/circulars/bprd-circular-no-05-of-2023" target="_blank" rel="noopener noreferrer">SBP freelancer account framework</a> Â· <a href="https://www.sbp.org.pk/circulars/epd-circular-letter-no-06-of-2026" target="_blank" rel="noopener noreferrer">SBP 2026 facilitation circular</a>.</p>
+  <p>Sources: <a href="https://fbr.gov.pk/Budget2026-27/FinanceAct.html" target="_blank" rel="noopener noreferrer">FBR Finance Act 2026</a> · <a href="https://www.fbr.gov.pk/withholding-taxes-rate-card/174298/174301" target="_blank" rel="noopener noreferrer">FBR withholding tax rate card</a> · <a href="https://www.sbp.org.pk/circulars/bprd-circular-no-05-of-2023" target="_blank" rel="noopener noreferrer">SBP freelancer account framework</a> · <a href="https://www.sbp.org.pk/circulars/epd-circular-letter-no-06-of-2026" target="_blank" rel="noopener noreferrer">SBP 2026 facilitation circular</a>.</p>
   <p><em>These examples explain estimated cash flow only. They do not calculate final tax, establish eligibility for a tax regime or determine the rate a bank or provider will actually pay.</em></p>
 </section>
 <section class="content-section" id="faqs">
@@ -2583,13 +2600,13 @@ if (selectedStage === "net_received") {
               ? "More information required"
               : assessment.status === "needs_review"
                 ? "Further evidence or review required"
-                : "Information entered â€” ready for professional review";
+                : "Information entered — ready for professional review";
           result.append(heading);
 
           const summary = document.createElement("p");
           summary.textContent =
-            `${assessment.confirmed} confirmed Â· ` +
-            `${assessment.outstanding} outstanding Â· ` +
+            `${assessment.confirmed} confirmed · ` +
+            `${assessment.outstanding} outstanding · ` +
             `${assessment.requiringReview} requiring verification`;
           result.append(summary);
 
@@ -2627,7 +2644,7 @@ if (selectedStage === "net_received") {
           const details = document.createElement("ul");
           assessment.details.forEach((item) => {
             const li = document.createElement("li");
-            li.textContent = `${item.label}: ${item.value || "Not provided"} â€” ${item.state}`;
+            li.textContent = `${item.label}: ${item.value || "Not provided"} — ${item.state}`;
             details.append(li);
           });
           result.append(details);
