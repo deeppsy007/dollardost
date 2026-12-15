@@ -1,4 +1,4 @@
----
+﻿---
 const title = "PKR Creator Stack Calculator | Pakistan Creator Income & Payout Planner";
 const description =
   "Plan creator and freelance income in Pakistan. Model platform deductions, international payment routes, USD to PKR conversion, FX costs, business expenses and estimated cash after fees.";
@@ -360,6 +360,60 @@ const description =
         .source-card { padding: 14px; }
         .form-grid, .result-grid { grid-template-columns: 1fr; }
         .result-table { display: block; overflow-x: auto; white-space: nowrap; }
+      }
+          /* Pakistan Creator Stack assessment workspaces */
+      .pk-workspace-switcher { margin: 26px 0 18px; }
+      .pk-workspace-tabs {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .pk-workspace-tabs button {
+        width: 100%;
+        min-width: 0;
+        min-height: 48px;
+        margin: 0;
+        padding: 10px;
+        white-space: normal;
+        line-height: 1.3;
+      }
+      .pk-workspace-panel { margin: 18px 0; }
+      .pk-workspace-panel[hidden] { display: none !important; }
+      .pk-assessment-result {
+        margin-top: 20px;
+        padding: 18px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--background);
+      }
+      .pk-assessment-result h3 { margin-top: 0; }
+      .pk-assessment-result ul { padding-left: 22px; }
+      .pk-assessment-result li { margin: 6px 0; }
+      .pk-assessment-note {
+        padding: 12px 14px;
+        border-left: 4px solid var(--accent);
+        background: #f0fdf4;
+        font-size: 13px;
+      }
+      .pk-check-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 18px;
+      }
+      .pk-check-grid label {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        font-weight: 500;
+      }
+      .pk-check-grid input { margin-top: 5px; }
+      @media (max-width: 760px) {
+        .pk-workspace-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+      @media (max-width: 480px) {
+        .pk-workspace-tabs { grid-template-columns: 1fr 1fr; gap: 7px; }
+        .pk-workspace-tabs button { padding: 8px 5px; font-size: 12px; }
+        .pk-check-grid { grid-template-columns: 1fr; }
       }
     </style>
   </head>
@@ -854,6 +908,403 @@ const description =
         </p>
       </section>
 
+      <section id="pakistan-creator-workspaces" class="panel pk-workspace-switcher">
+        <h2>Pakistan Creator Stack compliance workspaces</h2>
+        <p class="sub">
+          Four separate assessments for Pakistan-based creators and freelancers.
+          These workspaces do not alter your cash-flow calculation.
+        </p>
+        <div class="pk-workspace-tabs">
+          <button type="button" class="primary-button" data-pk-workspace-target="fbr"
+            aria-controls="pk-fbr-workspace" aria-expanded="false">FBR Income Tax</button>
+          <button type="button" class="primary-button" data-pk-workspace-target="platform"
+            aria-controls="pk-platform-workspace" aria-expanded="false">Platform Tax</button>
+          <button type="button" class="primary-button" data-pk-workspace-target="export"
+            aria-controls="pk-export-workspace" aria-expanded="false">Export & Remittance</button>
+          <button type="button" class="primary-button" data-pk-workspace-target="provincial"
+            aria-controls="pk-provincial-workspace" aria-expanded="false">Provincial Sales Tax</button>
+        </div>
+        <p class="hint">All workspaces start closed. Opening one closes the previously opened workspace.</p>
+      </section>
+
+      <section id="pk-fbr-workspace" class="panel pk-workspace-panel" hidden>
+        <h2>1. FBR Income Tax Readiness</h2>
+        <p class="sub">Prepare your FBR identity, income records, expenses, return information and wealth-statement evidence.</p>
+        <form data-pk-assessment="fbr" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="pk-fbr-tax-year">Tax year</label>
+              <select id="pk-fbr-tax-year" name="taxYear" required>
+                <option value="">Select tax year</option>
+                <option value="2027">Tax Year 2027 (1 July 2026 â€“ 30 June 2027)</option>
+                <option value="2026">Tax Year 2026 (1 July 2025 â€“ 30 June 2026)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-fbr-taxpayer">Legal taxpayer type</label>
+              <select id="pk-fbr-taxpayer" name="taxpayerType" data-assessment required>
+                <option value="">Select legal form</option>
+                <option>Individual</option>
+                <option>Association of persons</option>
+                <option>Company</option>
+                <option>Unsure</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-fbr-residency">Tax residency</label>
+              <select id="pk-fbr-residency" name="taxResidency" data-assessment required>
+                <option value="">Select residency status</option>
+                <option>Resident</option>
+                <option>Non-resident</option>
+                <option>Unsure</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="pk-fbr-ntn">NTN / registration status</label>
+              <select id="pk-fbr-ntn" name="ntn" data-assessment required>
+                <option value="">Select status</option>
+                <option value="yes">Registered / NTN available</option>
+                <option value="no">Not registered</option>
+                <option value="unsure">Unsure</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-fbr-iris">IRIS access</label>
+              <select id="pk-fbr-iris" name="iris" data-assessment required>
+                <option value="">Select status</option>
+                <option value="yes">Access available</option>
+                <option value="no">No access</option>
+                <option value="unsure">Unsure</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-fbr-atl">Active Taxpayer List status</label>
+              <select id="pk-fbr-atl" name="atl" data-assessment required>
+                <option value="">Select status</option>
+                <option value="yes">Currently on ATL</option>
+                <option value="no">Not on ATL</option>
+                <option value="unsure">Not checked</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-fbr-income">Income records</label>
+              <select id="pk-fbr-income" name="incomeRecords" data-assessment required>
+                <option value="">Select status</option>
+                <option value="yes">All income sources recorded</option>
+                <option value="no">Some income is missing</option>
+                <option value="unsure">Not reconciled</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-fbr-expenses">Business expense evidence</label>
+              <select id="pk-fbr-expenses" name="expenses" data-assessment required>
+                <option value="">Select status</option>
+                <option value="yes">Invoices and payment records available</option>
+                <option value="no">Records are incomplete</option>
+                <option value="unsure">Needs review</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-fbr-return">Income tax return</label>
+              <select id="pk-fbr-return" name="return" data-assessment required>
+                <option value="">Select status</option>
+                <option value="yes">Filed for selected tax year</option>
+                <option value="no">Not filed</option>
+                <option value="unsure">Filing status unknown</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-fbr-wealth">Wealth statement</label>
+              <select id="pk-fbr-wealth" name="wealthStatement" data-assessment required>
+                <option value="">Select status</option>
+                <option value="yes">Prepared / filed where applicable</option>
+                <option value="no">Not prepared</option>
+                <option value="unsure">Applicability needs review</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-fbr-withholding">Withholding certificates and tax credits</label>
+              <select id="pk-fbr-withholding" name="withholding" data-assessment required>
+                <option value="">Select status</option>
+                <option value="yes">Collected and reconciled</option>
+                <option value="no">Evidence missing</option>
+                <option value="unsure">Not reconciled</option>
+              </select>
+            </div>
+          </div>
+          <button class="primary-button" type="submit">Assess FBR Income Tax Readiness</button>
+          <div class="pk-assessment-result" data-pk-result hidden aria-live="polite"></div>
+        </form>
+      </section>
+
+      <section id="pk-platform-workspace" class="panel pk-workspace-panel" hidden>
+        <h2>2. Creator Platform Tax Assessment</h2>
+        <p class="sub">Review social-media monetisation receipts, Section 154B withholding and supporting bank evidence.</p>
+        <p class="pk-assessment-note">
+          Section 154B concerns revenue received from social-media platforms, including payments through banking channels and intermediaries.
+          Its tax treatment differs by taxpayer circumstances. This assessment does not calculate tax payable.
+        </p>
+        <form data-pk-assessment="platform" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="pk-platform-residency">Tax residency</label>
+              <select id="pk-platform-residency" name="residency" required>
+                <option value="">Select status</option>
+                <option>Resident in Pakistan</option>
+                <option>Non-resident</option>
+                <option>Unsure</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-platform-atl">ATL status</label>
+              <select id="pk-platform-atl" name="atl" data-assessment required>
+                <option value="">Select status</option>
+                <option value="yes">On ATL</option>
+                <option value="no">Not on ATL</option>
+                <option value="unsure">Not checked</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-platform-income">Platform revenue records</label>
+              <select id="pk-platform-income" name="platformRecords" data-assessment required>
+                <option value="">Select status</option>
+                <option value="yes">Statements available for all platforms</option>
+                <option value="no">Statements missing</option>
+                <option value="unsure">Not reconciled</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-platform-bank">Bank / intermediary withholding</label>
+              <select id="pk-platform-bank" name="bankWithholding" data-assessment required>
+                <option value="">Select status</option>
+                <option value="yes">Deduction entries identified</option>
+                <option value="no">No deduction evidence found</option>
+                <option value="unsure">Needs bank confirmation</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-platform-certificate">Withholding certificate</label>
+              <select id="pk-platform-certificate" name="certificate" data-assessment required>
+                <option value="">Select status</option>
+                <option value="yes">Certificate / evidence obtained</option>
+                <option value="no">Not obtained</option>
+                <option value="unsure">Requested / pending</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-platform-reconcile">Bank credits reconciled to platform statements</label>
+              <select id="pk-platform-reconcile" name="reconciliation" data-assessment required>
+                <option value="">Select status</option>
+                <option value="yes">Reconciled</option>
+                <option value="no">Differences remain</option>
+                <option value="unsure">Not checked</option>
+              </select>
+            </div>
+          </div>
+          <h3>Income streams received</h3>
+          <div class="pk-check-grid" data-required-group="platform-income">
+            <label><input type="checkbox" name="incomeType" value="YouTube"> YouTube monetisation</label>
+            <label><input type="checkbox" name="incomeType" value="Facebook"> Facebook monetisation</label>
+            <label><input type="checkbox" name="incomeType" value="Instagram"> Instagram monetisation</label>
+            <label><input type="checkbox" name="incomeType" value="TikTok"> TikTok monetisation</label>
+            <label><input type="checkbox" name="incomeType" value="Sponsorships"> Sponsorships / brand deals</label>
+            <label><input type="checkbox" name="incomeType" value="Affiliate"> Affiliate commissions</label>
+            <label><input type="checkbox" name="incomeType" value="Other"> Other creator receipts</label>
+          </div>
+          <button class="primary-button" type="submit">Assess Creator Platform Tax Readiness</button>
+          <div class="pk-assessment-result" data-pk-result hidden aria-live="polite"></div>
+        </form>
+      </section>
+
+      <section id="pk-export-workspace" class="panel pk-workspace-panel" hidden>
+        <h2>3. Export Income & Remittance Readiness</h2>
+        <p class="sub">Review foreign-client service income, Section 154A considerations, PSEB status and banking evidence.</p>
+        <form data-pk-assessment="export" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="pk-export-service">Exported service</label>
+              <select id="pk-export-service" name="service" required>
+                <option value="">Select service</option>
+                <option>Software / IT services</option>
+                <option>IT-enabled services</option>
+                <option>Design / video / creative services</option>
+                <option>Digital marketing / content services</option>
+                <option>Other professional services</option>
+                <option>Mixed / unsure</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-export-pseb">PSEB registration</label>
+              <select id="pk-export-pseb" name="pseb" data-assessment>
+                <option value="">Select status</option>
+                <option value="yes">Registered and current</option>
+                <option value="no">Not registered</option>
+                <option value="unsure">Eligibility / status unknown</option>
+                <option value="not_applicable">Not applicable / not an IT export</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-export-contract">Foreign-client contract / work order</label>
+              <select id="pk-export-contract" name="contract" data-assessment required>
+                <option value="">Select status</option>
+                <option value="yes">Available</option>
+                <option value="no">Not available</option>
+                <option value="unsure">Needs review</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-export-invoice">Invoices and service evidence</label>
+              <select id="pk-export-invoice" name="invoices" data-assessment required>
+                <option value="">Select status</option>
+                <option value="yes">Invoices and delivery evidence available</option>
+                <option value="no">Records incomplete</option>
+                <option value="unsure">Needs review</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-export-account">Bank account arrangement</label>
+              <select id="pk-export-account" name="account" data-assessment required>
+                <option value="">Select status</option>
+                <option value="yes">Relevant PKR / eligible foreign-currency account confirmed</option>
+                <option value="no">Not arranged</option>
+                <option value="unsure">Bank confirmation needed</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-export-declaration">SBP / bank service declaration</label>
+              <select id="pk-export-declaration" name="declaration" data-assessment required>
+                <option value="">Select status</option>
+                <option value="yes">One-time declaration completed where required</option>
+                <option value="no">Not completed</option>
+                <option value="unsure">Bank confirmation needed</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-export-purpose">Bank-assigned purpose / service code</label>
+              <select id="pk-export-purpose" name="purposeCode" data-assessment required>
+                <option value="">Select status</option>
+                <option value="yes">Confirmed with bank</option>
+                <option value="no">Not confirmed</option>
+                <option value="unsure">Needs bank clarification</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-export-remittance">Remittance evidence</label>
+              <select id="pk-export-remittance" name="remittance" data-assessment required>
+                <option value="">Select status</option>
+                <option value="yes">Bank credit advice / remittance evidence retained</option>
+                <option value="no">Evidence missing</option>
+                <option value="unsure">Not reconciled</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-export-tax">Section 154A tax deduction / certificate records</label>
+              <select id="pk-export-tax" name="taxEvidence" data-assessment>
+                <option value="">Select status</option>
+                <option value="yes">Applicable deduction and evidence reviewed</option>
+                <option value="no">Not reviewed / evidence missing</option>
+                <option value="unsure">Tax treatment needs review</option>
+              </select>
+            </div>
+          </div>
+          <p class="hint">The 2026 SBP facilitation measures describe a one-time service declaration and bank-assigned codes. Do not assume Form R is required for every individual receipt.</p>
+          <button class="primary-button" type="submit">Assess Export & Remittance Readiness</button>
+          <div class="pk-assessment-result" data-pk-result hidden aria-live="polite"></div>
+        </form>
+      </section>
+
+      <section id="pk-provincial-workspace" class="panel pk-workspace-panel" hidden>
+        <h2>4. Provincial Sales Tax Readiness</h2>
+        <p class="sub">Identify the relevant provincial authority and organise service-classification, registration and filing evidence.</p>
+        <form data-pk-assessment="provincial" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="pk-prov-province">Province / territory</label>
+              <select id="pk-prov-province" name="province" required>
+                <option value="">Select jurisdiction</option>
+                <option>Punjab</option>
+                <option>Sindh</option>
+                <option>Khyber Pakhtunkhwa</option>
+                <option>Balochistan</option>
+                <option>Islamabad Capital Territory</option>
+                <option>Azad Jammu and Kashmir</option>
+                <option>Gilgit-Baltistan</option>
+                <option>Multiple / unsure</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-prov-service">Main service supplied</label>
+              <select id="pk-prov-service" name="service" required>
+                <option value="">Select service</option>
+                <option>Software / IT services</option>
+                <option>Design / video production</option>
+                <option>Advertising / digital marketing</option>
+                <option>Content creation / influencer services</option>
+                <option>Consulting / professional services</option>
+                <option>Mixed / other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-prov-classification">Service tax classification reviewed</label>
+              <select id="pk-prov-classification" name="classification" data-assessment required>
+                <option value="">Select status</option>
+                <option value="yes">Relevant schedule / classification checked</option>
+                <option value="no">Not checked</option>
+                <option value="unsure">Needs authority / professional review</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-prov-location">Place of business and service delivery reviewed</label>
+              <select id="pk-prov-location" name="location" data-assessment required>
+                <option value="">Select status</option>
+                <option value="yes">Relevant locations documented</option>
+                <option value="no">Not documented</option>
+                <option value="unsure">Jurisdiction unclear</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-prov-registration">Provincial registration</label>
+              <select id="pk-prov-registration" name="registration" data-assessment required>
+                <option value="">Select status</option>
+                <option value="yes">Registered where required</option>
+                <option value="no">Not registered / not assessed</option>
+                <option value="unsure">Registration obligation needs review</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-prov-returns">Provincial returns and payment records</label>
+              <select id="pk-prov-returns" name="returns" data-assessment required>
+                <option value="">Select status</option>
+                <option value="yes">Applicable filings reconciled</option>
+                <option value="no">Outstanding / missing</option>
+                <option value="unsure">Filing obligation not confirmed</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-prov-invoices">Invoices and client records</label>
+              <select id="pk-prov-invoices" name="invoices" data-assessment required>
+                <option value="">Select status</option>
+                <option value="yes">Records available</option>
+                <option value="no">Records incomplete</option>
+                <option value="unsure">Needs review</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pk-prov-withholding">Provincial withholding evidence</label>
+              <select id="pk-prov-withholding" name="withholding" data-assessment required>
+                <option value="">Select status</option>
+                <option value="yes">Relevant certificates / deductions reconciled</option>
+                <option value="no">Evidence missing</option>
+                <option value="unsure">Applicability not confirmed</option>
+              </select>
+            </div>
+          </div>
+          <button class="primary-button" type="submit">Assess Provincial Sales Tax Readiness</button>
+          <div class="pk-assessment-result" data-pk-result hidden aria-live="polite"></div>
+        </form>
+      </section>
             <section class="content-section">
         <h2>How Pakistan-based creators can use the PKR Creator Stack</h2>
         <p>
@@ -1004,11 +1455,11 @@ const description =
 
         <h3>Official Pakistan references</h3>
         <ul>
-          <li><a href="https://www.sbp.org.pk/circulars/bprd-circular-no-05-of-2023" target="_blank" rel="noopener noreferrer">SBP Framework for Freelancers Accounts</a> — account framework and ESFCA context.</li>
-          <li><a href="https://www.sbp.org.pk/circulars/epd-circular-letter-no-06-of-2026" target="_blank" rel="noopener noreferrer">SBP facilitation for IT companies and freelancers (April 2026)</a> — revised processing and documentation instructions.</li>
-          <li><a href="https://www.sbp.org.pk/fe_manual/pdf/2018/Chapter-12.pdf" target="_blank" rel="noopener noreferrer">SBP Foreign Exchange Manual, Chapter 12</a> — export procedures and relevant service-export provisions; check the latest amendments.</li>
-          <li><a href="https://www.fbr.gov.pk/Categ/Income-Tax-Ordinance/326" target="_blank" rel="noopener noreferrer">FBR Income Tax Ordinance</a> — current published versions and amendments.</li>
-          <li><a href="https://www.fbr.gov.pk/withholding-taxes-rate-card/174298/174301" target="_blank" rel="noopener noreferrer">FBR withholding tax rate cards</a> — tax-year-specific rates and updates.</li>
+          <li><a href="https://www.sbp.org.pk/circulars/bprd-circular-no-05-of-2023" target="_blank" rel="noopener noreferrer">SBP Framework for Freelancers Accounts</a> â€” account framework and ESFCA context.</li>
+          <li><a href="https://www.sbp.org.pk/circulars/epd-circular-letter-no-06-of-2026" target="_blank" rel="noopener noreferrer">SBP facilitation for IT companies and freelancers (April 2026)</a> â€” revised processing and documentation instructions.</li>
+          <li><a href="https://www.sbp.org.pk/fe_manual/pdf/2018/Chapter-12.pdf" target="_blank" rel="noopener noreferrer">SBP Foreign Exchange Manual, Chapter 12</a> â€” export procedures and relevant service-export provisions; check the latest amendments.</li>
+          <li><a href="https://www.fbr.gov.pk/Categ/Income-Tax-Ordinance/326" target="_blank" rel="noopener noreferrer">FBR Income Tax Ordinance</a> â€” current published versions and amendments.</li>
+          <li><a href="https://www.fbr.gov.pk/withholding-taxes-rate-card/174298/174301" target="_blank" rel="noopener noreferrer">FBR withholding tax rate cards</a> â€” tax-year-specific rates and updates.</li>
         </ul>
       </section>
 
@@ -1098,7 +1549,7 @@ const description =
   <h3>1. USD to PKR: benchmark versus an illustrative payout</h3>
   <p>The SBP weighted-average customer buying rate (BID) for USD was PKR 275.9568 on 14 December 2026. At that benchmark, USD 500 equals PKR 137,978.40.</p>
   <p>Applying an <strong>illustrative 2% FX haircut</strong> gives an effective rate of PKR 270.437664 and approximately PKR 135,218.83 for USD 500. The difference is approximately PKR 2,759.57. The 2% is a scenario assumption, not a published provider fee or a guaranteed Pakistan payout rate.</p>
-  <p>Source: <a href="https://www.sbp.org.pk/currency/index.htm" target="_blank" rel="noopener noreferrer">State Bank of Pakistan – daily exchange rates</a>.</p>
+  <p>Source: <a href="https://www.sbp.org.pk/currency/index.htm" target="_blank" rel="noopener noreferrer">State Bank of Pakistan â€“ daily exchange rates</a>.</p>
 
   <h3>2. Platform revenue and freelancer fees</h3>
   <ul>
@@ -1110,18 +1561,18 @@ const description =
   <h3>3. How to enter figures and understand the calculation</h3>
   <p>Enter the amount and currency actually shown by your platform. Deduct a platform fee only if it has not already been taken out. Add payment-processing charges separately only when they are charged separately. Use your provider's quoted conversion rate; if you use the SBP benchmark for comparison, enter any assumed haircut separately and label it as an estimate.</p>
   <ul>
-    <li>Percentage fee = fee basis × fee percentage ÷ 100.</li>
+    <li>Percentage fee = fee basis Ã— fee percentage Ã· 100.</li>
     <li>Fee after a fixed charge = percentage fee + fixed fee.</li>
-    <li>Illustrative rate after an FX haircut = reference rate × (1 − haircut percentage ÷ 100).</li>
-    <li>Converted amount = amount in source currency × effective exchange rate.</li>
-    <li>Estimated amount after a chosen reserve = amount before reserve − reserve amount.</li>
+    <li>Illustrative rate after an FX haircut = reference rate Ã— (1 âˆ’ haircut percentage Ã· 100).</li>
+    <li>Converted amount = amount in source currency Ã— effective exchange rate.</li>
+    <li>Estimated amount after a chosen reserve = amount before reserve âˆ’ reserve amount.</li>
   </ul>
   <p><strong>Avoid double-counting:</strong> if your entered amount is already after a platform deduction, do not deduct that fee again. If it is already net of payment processing, do not enter the same charge again. The tax-reserve field is a cash-planning estimate, not a Pakistan tax calculation.</p>
 
   <h3>4. Pakistan tax, withholding and banking context</h3>
   <p>Pakistan's Finance Act 2026 introduced section 154B concerning withholding on revenue received from social media platforms. The applicable treatment can depend on residency, taxpayer status and the current rate schedule. Check the current FBR law, rate card and your withholding certificate rather than assuming one rate applies to every creator receipt.</p>
   <p>SBP's freelancer-account framework and related facilitation apply subject to their eligibility and documentation conditions; not every sponsorship, platform payment or creator receipt automatically qualifies as an IT export receipt. Provincial sales tax treatment for services also depends on the relevant province and service classification.</p>
-  <p>Sources: <a href="https://fbr.gov.pk/Budget2026-27/FinanceAct.html" target="_blank" rel="noopener noreferrer">FBR Finance Act 2026</a> · <a href="https://www.fbr.gov.pk/withholding-taxes-rate-card/174298/174301" target="_blank" rel="noopener noreferrer">FBR withholding tax rate card</a> · <a href="https://www.sbp.org.pk/circulars/bprd-circular-no-05-of-2023" target="_blank" rel="noopener noreferrer">SBP freelancer account framework</a> · <a href="https://www.sbp.org.pk/circulars/epd-circular-letter-no-06-of-2026" target="_blank" rel="noopener noreferrer">SBP 2026 facilitation circular</a>.</p>
+  <p>Sources: <a href="https://fbr.gov.pk/Budget2026-27/FinanceAct.html" target="_blank" rel="noopener noreferrer">FBR Finance Act 2026</a> Â· <a href="https://www.fbr.gov.pk/withholding-taxes-rate-card/174298/174301" target="_blank" rel="noopener noreferrer">FBR withholding tax rate card</a> Â· <a href="https://www.sbp.org.pk/circulars/bprd-circular-no-05-of-2023" target="_blank" rel="noopener noreferrer">SBP freelancer account framework</a> Â· <a href="https://www.sbp.org.pk/circulars/epd-circular-letter-no-06-of-2026" target="_blank" rel="noopener noreferrer">SBP 2026 facilitation circular</a>.</p>
   <p><em>These examples explain estimated cash flow only. They do not calculate final tax, establish eligibility for a tax regime or determine the rate a bank or provider will actually pay.</em></p>
 </section>
 <section class="content-section" id="faqs">
@@ -1245,6 +1696,7 @@ const description =
 
     <script>
       import { calculateCreatorStack } from "../../lib/creator-stack/calculate";
+      import { assessPakistanWorkspace } from "../../lib/pakistan-creator-stack/readiness";
       import {
         platformPresets,
         paymentRoutePresets,
@@ -2069,6 +2521,137 @@ if (selectedStage === "net_received") {
         }
       });
 
+      // Pakistan country-specific workspace switching
+      const pkWorkspaceButtons = Array.from(
+        document.querySelectorAll<HTMLButtonElement>("[data-pk-workspace-target]")
+      );
+      const pkWorkspacePanels = Array.from(
+        document.querySelectorAll<HTMLElement>(".pk-workspace-panel")
+      );
+
+      pkWorkspaceButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const target = button.dataset.pkWorkspaceTarget;
+          const panel = document.querySelector<HTMLElement>(`#pk-${target}-workspace`);
+          if (!panel) return;
+
+          const alreadyOpen = button.getAttribute("aria-expanded") === "true";
+
+          pkWorkspaceButtons.forEach((item) => item.setAttribute("aria-expanded", "false"));
+          pkWorkspacePanels.forEach((item) => {
+            item.hidden = true;
+            item.style.display = "none";
+          });
+
+          if (!alreadyOpen) {
+            panel.hidden = false;
+            panel.style.display = "block";
+            button.setAttribute("aria-expanded", "true");
+            panel.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+      });
+
+      // Independent, tested Pakistan workspace assessments.
+      document.querySelectorAll<HTMLFormElement>("[data-pk-assessment]").forEach((assessmentForm) => {
+        assessmentForm.addEventListener("submit", (event) => {
+          event.preventDefault();
+
+          const result = assessmentForm.querySelector<HTMLElement>("[data-pk-result]")!;
+          const workspace = assessmentForm.dataset.pkAssessment as
+            | "fbr" | "platform" | "export" | "provincial";
+
+          if (!assessmentForm.reportValidity()) return;
+
+          const formData = new FormData(assessmentForm);
+          const answers: Record<string, string> = {};
+
+          for (const [key, entry] of formData.entries()) {
+            if (typeof entry === "string" && key !== "incomeType") {
+              answers[key] = entry;
+            }
+          }
+
+          const incomeTypes = formData.getAll("incomeType").map(String);
+          const assessment = assessPakistanWorkspace(workspace, answers, incomeTypes);
+
+          result.replaceChildren();
+
+          const heading = document.createElement("h3");
+          heading.textContent =
+            assessment.status === "incomplete"
+              ? "More information required"
+              : assessment.status === "needs_review"
+                ? "Further evidence or review required"
+                : "Information entered â€” ready for professional review";
+          result.append(heading);
+
+          const summary = document.createElement("p");
+          summary.textContent =
+            `${assessment.confirmed} confirmed Â· ` +
+            `${assessment.outstanding} outstanding Â· ` +
+            `${assessment.requiringReview} requiring verification`;
+          result.append(summary);
+
+          if (assessment.missing.length > 0) {
+            const missingHeading = document.createElement("h4");
+            missingHeading.textContent = "Missing information";
+            result.append(missingHeading);
+
+            const missingList = document.createElement("ul");
+            assessment.missing.forEach((item) => {
+              const li = document.createElement("li");
+              li.textContent = item;
+              missingList.append(li);
+            });
+            result.append(missingList);
+          }
+
+          if (assessment.selectedIncomeTypes.length > 0) {
+            const income = document.createElement("p");
+            income.textContent =
+              "Selected income streams: " + assessment.selectedIncomeTypes.join(", ");
+            result.append(income);
+          }
+
+          if (assessment.jurisdictionNote) {
+            const jurisdiction = document.createElement("p");
+            jurisdiction.textContent = "Relevant authority: " + assessment.jurisdictionNote;
+            result.append(jurisdiction);
+          }
+
+          const detailHeading = document.createElement("h4");
+          detailHeading.textContent = "Assessment details";
+          result.append(detailHeading);
+
+          const details = document.createElement("ul");
+          assessment.details.forEach((item) => {
+            const li = document.createElement("li");
+            li.textContent = `${item.label}: ${item.value || "Not provided"} â€” ${item.state}`;
+            details.append(li);
+          });
+          result.append(details);
+
+          assessment.notes.forEach((note) => {
+            const paragraph = document.createElement("p");
+            paragraph.className = "pk-assessment-note";
+            paragraph.textContent = note;
+            result.append(paragraph);
+          });
+
+          const disclaimer = document.createElement("p");
+          disclaimer.className = "pk-assessment-note";
+          disclaimer.textContent =
+            "This is an information-readiness assessment based on your answers. " +
+            "It does not determine tax payable, legal eligibility, registration obligation, " +
+            "exemption, refund or final compliance status. Verify the applicable rules and " +
+            "documents with the relevant authority or a qualified Pakistani tax professional.";
+          result.append(disclaimer);
+
+          result.hidden = false;
+          result.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      });
       addSource();
     </script>
   </body>
