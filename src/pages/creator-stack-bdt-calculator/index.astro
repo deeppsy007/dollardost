@@ -1,0 +1,2121 @@
+---
+const title = "BDT Creator Stack Calculator | Bangladesh Creator Income & Payout Planner";
+const description =
+  "Plan creator and freelance income in Bangladesh. Model platform deductions, international payment routes, USD to BDT conversion, FX costs, business expenses and estimated cash after fees.";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://dollardost.pages.dev/creator-stack-bdt-calculator/" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content="https://dollardost.pages.dev/creator-stack-bdt-calculator/" />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0f172a" />
+
+    <style>
+      :root {
+        --primary: #0f172a;
+        --accent: #16a34a;
+        --accent-dark: #15803d;
+        --text: #172033;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --background: #f8fafc;
+        --white: #fff;
+        --warning-bg: #fff7ed;
+        --warning-border: #fed7aa;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        color: var(--text);
+        background: var(--background);
+        font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        line-height: 1.6;
+      }
+      a { color: var(--accent-dark); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      .container { width: min(1120px, calc(100% - 32px)); margin: auto; }
+      header { background: var(--white); border-bottom: 1px solid var(--border); }
+      .header-inner {
+        min-height: 68px; display: flex; align-items: center;
+        justify-content: space-between; gap: 20px;
+      }
+      .logo { color: var(--primary); font-size: 23px; font-weight: 850; letter-spacing: -1px; }
+      .logo span { color: var(--accent); }
+      nav { display: flex; gap: 22px; font-size: 14px; font-weight: 650; }
+      nav a { color: var(--text); }
+      .hero { padding: 48px 0 28px; text-align: center; }
+      .eyebrow {
+        display: inline-block; padding: 6px 13px; border-radius: 999px;
+        background: #dcfce7; color: var(--accent-dark);
+        font-size: 12px; font-weight: 800; letter-spacing: .06em;
+      }
+      h1 {
+        max-width: 850px; margin: 15px auto 12px;
+        font-size: clamp(32px, 5vw, 49px); line-height: 1.12; letter-spacing: -1.7px;
+      }
+      .hero p { max-width: 760px; margin: auto; color: var(--muted); font-size: 17px; }
+      .trust-note {
+        max-width: 900px; margin: 22px auto 0; padding: 13px 16px;
+        border: 1px solid var(--warning-border); border-radius: 12px;
+        background: var(--warning-bg); color: #7c2d12; font-size: 13px; text-align: left;
+      }
+      main { padding-bottom: 60px; }
+      .panel {
+        background: var(--white); border: 1px solid var(--border);
+        border-radius: 18px; padding: 24px; margin: 18px auto;
+        box-shadow: 0 8px 28px rgba(15, 23, 42, .045);
+      }
+      .panel h2 { margin: 0 0 6px; font-size: 23px; letter-spacing: -.5px; }
+      .sub { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+      .source-card {
+        border: 1px solid var(--border); border-radius: 14px;
+        padding: 20px; margin: 16px 0; background: #fff;
+      }
+      /* Visually separate the supporting details within each income source. */
+      .source-card .platform-fees,
+      .source-card .route-fields,
+      .source-card .source-country {
+        margin-top: 18px;
+        padding: 16px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: #f8fafc;
+      }
+
+      .source-card .platform-fees .section-title,
+      .source-card .route-fields .section-title,
+      .source-card .source-country .section-title {
+        margin-top: 0;
+        font-size: 15px;
+      }
+
+      .source-card .source-country + .source-country {
+        margin-top: 12px;
+      }
+      .source-card .source-details > summary {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 800;
+        list-style-position: outside;
+      }
+
+      .source-card .source-details > summary::marker {
+        color: var(--accent);
+      }
+
+      .source-card .source-details[open] > summary {
+        margin-bottom: 16px;
+      }
+
+      .source-card .source-details > summary:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 4px;
+        border-radius: 4px;
+      }
+      .source-heading {
+        display: flex; justify-content: space-between; align-items: center;
+        gap: 12px; margin-bottom: 16px;
+      }
+      .source-heading h3 { margin: 0; font-size: 18px; }
+      .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+      .field { min-width: 0; }
+      .field.full { grid-column: 1 / -1; }
+      label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; }
+      input, select {
+        width: 100%; min-height: 44px; padding: 10px 12px;
+        border: 1px solid #cbd5e1; border-radius: 9px;
+        background: #fff; color: var(--text); font: inherit; font-size: 14px;
+      }
+      input:focus, select:focus { outline: 2px solid #86efac; border-color: var(--accent); }
+      input::placeholder { color: #94a3b8; }
+      .hint { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+      .warning {
+        padding: 11px 13px; margin: 13px 0; border-radius: 10px;
+        border: 1px solid var(--warning-border); background: var(--warning-bg);
+        color: #7c2d12; font-size: 13px;
+      }
+      .info {
+        padding: 11px 13px; margin: 13px 0; border-radius: 10px;
+        border: 1px solid #bfdbfe; background: #eff6ff; color: #1e40af;
+        font-size: 13px;
+      }
+      .section-title { margin: 23px 0 12px; font-size: 16px; font-weight: 800; }
+      .check-row { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0; }
+      .check-row input { width: 18px; min-height: 18px; margin-top: 3px; }
+      .check-row label { margin: 0; font-weight: 550; }
+      .button-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+      button {
+        min-height: 44px; padding: 10px 17px; border: 0; border-radius: 9px;
+        background: var(--accent); color: #fff; font: inherit; font-weight: 750;
+        cursor: pointer;
+      }
+      button:hover { background: var(--accent-dark); }
+      button.secondary { background: #e2e8f0; color: var(--text); }
+      button.secondary:hover { background: #cbd5e1; }
+      button.remove { min-height: 34px; padding: 6px 10px; background: #fee2e2; color: #991b1b; font-size: 12px; }
+      button:disabled { cursor: not-allowed; opacity: .55; }
+      .primary-button { width: 100%; min-height: 52px; font-size: 16px; margin-top: 18px; }
+      .error {
+        display: none; padding: 13px; margin: 15px 0; border-radius: 10px;
+        border: 1px solid #fecaca; background: #fef2f2; color: #991b1b;
+      }
+      .field-validation-error {
+        margin: 6px 0 0;
+        color: #991b1b;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      #results { display: none; }
+      .result-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+      .metric { padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+      .metric span { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
+      .metric strong { display: block; margin-top: 5px; font-size: clamp(18px, 3vw, 25px); overflow-wrap: anywhere; }
+      .metric.highlight { border-color: #86efac; background: #f0fdf4; }
+      .result-list { padding-left: 20px; }
+      .result-list li { margin: 7px 0; }
+      .result-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      .result-table th, .result-table td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+      .result-table th { color: var(--muted); }
+      .disabled-features { color: var(--muted); font-size: 13px; }
+            .content-section {
+        max-width: 900px;
+        margin: 30px auto;
+        padding: 28px 30px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, 0.04);
+      }
+
+      .content-section h2 {
+        margin: 0 0 18px;
+        padding-bottom: 14px;
+        border-bottom: 2px solid #e2e8f0;
+        color: #0f172a;
+        font-size: 25px;
+        line-height: 1.3;
+      }
+
+      .content-section h3 {
+        margin: 26px 0 12px;
+        color: #1e293b;
+        font-size: 19px;
+        line-height: 1.4;
+      }
+
+      .content-section p,
+      .content-section li {
+        color: #475569;
+        line-height: 1.75;
+      }
+
+      .content-section ul {
+        padding-left: 22px;
+      }
+
+      .content-section li {
+        margin: 7px 0;
+      }
+
+      .content-section .table-wrap {
+        overflow-x: auto;
+        margin: 18px 0 26px;
+        border: 1px solid #dbe3ed;
+        border-radius: 12px;
+        background: #ffffff;
+      }
+
+      .content-section table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .content-section th,
+      .content-section td {
+        padding: 14px 16px;
+        border: 1px solid #e2e8f0;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      .content-section th {
+        background: #eff6ff;
+        color: #1e3a8a;
+        font-weight: 700;
+      }
+
+      .content-section tbody tr:nth-child(even) {
+        background: #f8fafc;
+      }
+
+      .content-section tbody tr:hover {
+        background: #f1f5f9;
+      }
+
+      .content-section details {
+        margin: 10px 0;
+        padding: 16px 18px;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: #f8fafc;
+      }
+
+      .content-section summary {
+        cursor: pointer;
+        color: #1e40af;
+        font-weight: 650;
+        line-height: 1.6;
+      }
+
+      .content-section details[open] {
+        background: #ffffff;
+        border-color: #bfdbfe;
+      }
+
+      .content-section details p {
+              .direct-answer {
+        margin: 28px 0;
+        padding: 22px 24px;
+        border: 1px solid #bfdbfe;
+        border-left: 5px solid #2563eb;
+        border-radius: 12px;
+        background: #eff6ff;
+      }
+
+      .direct-answer h3 {
+        margin: 0 0 12px;
+        color: #1e3a8a;
+        font-size: 19px;
+      }
+
+      .direct-answer p,
+      .direct-answer li {
+        color: #334155;
+      }
+
+      .direct-answer p:last-child {
+        margin-bottom: 0;
+      }
+
+      .direct-answer ol {
+        padding-left: 22px;
+      }
+
+      .direct-answer li {
+        margin: 7px 0;
+        line-height: 1.7;
+      }
+
+      @media (max-width: 700px) {
+        .direct-answer {
+          padding: 18px 16px;
+        }
+      }
+        margin: 12px 0 0;
+      }
+
+      @media (max-width: 700px) {
+        .content-section {
+          padding: 21px 17px;
+          margin: 22px auto;
+          border-radius: 14px;
+        }
+
+        .content-section h2 {
+          font-size: 22px;
+        }
+
+        .content-section th,
+        .content-section td {
+          padding: 11px 12px;
+          min-width: 130px;
+        }
+      }
+      footer { padding: 28px 0; background: var(--primary); color: #cbd5e1; font-size: 13px; }
+      footer a { color: #bbf7d0; }
+      [hidden] { display: none !important; }
+
+      @media (max-width: 700px) {
+        .header-inner { align-items: flex-start; flex-direction: column; padding: 13px 0; }
+        nav { flex-wrap: wrap; gap: 12px 17px; }
+        .hero { padding-top: 34px; }
+        .panel { padding: 17px; }
+        .source-card { padding: 14px; }
+        .form-grid, .result-grid { grid-template-columns: 1fr; }
+        .result-table { display: block; overflow-x: auto; white-space: nowrap; }
+      }
+          /* Bangladesh Creator Stack assessment workspaces */
+      .pk-workspace-switcher { margin: 26px 0 18px; }
+      .pk-workspace-tabs {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .pk-workspace-tabs button {
+        width: 100%;
+        min-width: 0;
+        min-height: 48px;
+        margin: 0;
+        padding: 10px;
+        white-space: normal;
+        line-height: 1.3;
+      }
+      .pk-workspace-panel { margin: 18px 0; }
+      .pk-workspace-panel[hidden] { display: none !important; }
+      .pk-assessment-result {
+        margin-top: 20px;
+        padding: 18px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--background);
+      }
+      .pk-assessment-result h3 { margin-top: 0; }
+      .pk-assessment-result ul { padding-left: 22px; }
+      .pk-assessment-result li { margin: 6px 0; }
+      .pk-assessment-note {
+        padding: 12px 14px;
+        border-left: 4px solid var(--accent);
+        background: #f0fdf4;
+        font-size: 13px;
+      }
+      .pk-check-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 18px;
+      }
+      .pk-check-grid label {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        font-weight: 500;
+      }
+      .pk-check-grid input { margin-top: 5px; }
+      @media (max-width: 760px) {
+        .pk-workspace-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+      @media (max-width: 480px) {
+        .pk-workspace-tabs { grid-template-columns: 1fr 1fr; gap: 7px; }
+        .pk-workspace-tabs button { padding: 8px 5px; font-size: 12px; }
+        .pk-check-grid { grid-template-columns: 1fr; }
+      }
+
+.pk-standalone-links { margin: 24px 0; padding: 20px; border: 1px solid var(--border, #d8dee8); border-radius: 14px; }
+.pk-standalone-links h3 { margin-top: 0; }
+.pk-standalone-link-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pk-standalone-link-grid a { display: block; padding: 14px; border: 1px solid var(--border, #d8dee8); border-radius: 10px; font-weight: 700; text-decoration: none; }
+.pk-standalone-link-grid a span { display: block; margin-top: 6px; font-size: .9rem; font-weight: 400; }
+@media (max-width: 640px) { .pk-standalone-link-grid { grid-template-columns: 1fr; } }
+</style>
+  </head>
+
+  <body>
+    <header>
+      <div class="container header-inner">
+        <a class="logo" href="/">Dollar<span>Dost</span></a>
+        <nav aria-label="Main navigation">
+          <a href="/">Home</a>
+          <a href="/#tools">Tools</a>
+          <a href="/#about">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <section class="hero container">
+      <span class="eyebrow">CREATOR STACK CALCULATOR</span>
+      <h1>What do you really keep from your creator income in Bangladesh?</h1>
+      <p>
+        Combine income from platforms, clients and digital products.
+        Account for platform deductions, payout fees and currency conversion
+        to estimate what reaches you.
+      </p>
+      <div class="trust-note">
+        <strong>Important:</strong> This calculator uses the fees, rates and
+        assumptions you enter. Unverified provider presets are not treated as
+        confirmed prices. Results are estimates, not financial, legal or tax advice.
+      </div>
+    </section>
+
+    <main class="container">
+      <section class="panel">
+        <h2>Creator income and international payouts in Bangladesh</h2>
+        <p class="sub">
+          Combine income from multiple platforms, clients and creator businesses.
+          Model deductions and convert payout amounts into Bangladeshi rupees (BDT).
+        </p>
+        <p class="hint">
+          Enter the exchange rate, provider markup and processing fees shown by your
+          own payment provider or transaction. No Bangladesh payout rate or provider fee
+          is assumed or prefilled. This is a cash-flow planning tool, not a Bangladeshi
+          tax-liability calculator; any tax reserve is an amount you enter yourself.
+        </p>
+        <p>
+          <a href="/creator-stack-calculator/">Explore the Global Creator Stack Calculator</a>
+          for the country-neutral version and other currency workflows.
+        </p>
+      </section>
+<form id="creator-stack-form" class="panel" novalidate>
+        <h2>1. Your income sources</h2>
+        <p class="sub">
+          Add each platform, client, affiliate or product income stream separately.
+          You can combine different currencies and payout routes.
+        </p>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="reporting-currency">Reporting currency</label>
+            <select id="reporting-currency" required>
+              <option value="" disabled>Select reporting currency</option>
+              <option value="INR">INR  -  Indian Rupee</option>
+              <option value="USD">USD  -  US Dollar</option>
+              <option value="EUR">EUR  -  Euro</option>
+              <option value="GBP">GBP  -  British Pound</option>
+              <option value="PHP">PHP  -  Philippine Peso</option>
+              <option value="NGN">NGN  -  Nigerian Naira</option>
+              <option value="BDT" selected>BDT  -  Bangladeshi Taka</option>
+              <option value="BDT">BDT  -  Bangladeshi Taka</option>
+              <option value="CAD">CAD  -  Canadian Dollar</option>
+              <option value="AUD">AUD  -  Australian Dollar</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="income-sources"></div>
+
+
+        <template id="income-source-template">
+          <article class="source-card">
+            <div class="source-heading">
+              <h3>Income source</h3>
+              <button type="button" class="remove">Remove</button>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label>Platform, client or income name</label>
+                <input data-field="name" required maxlength="100" placeholder="e.g. YouTube, freelance client" />
+              </div>
+              <div class="field">
+                <label>Income category</label>
+                <select data-field="category" required>
+                  <option value="" selected disabled>Select a category</option>
+                  <option value="youtube">YouTube</option>
+                  <option value="sponsorship">Sponsorship</option>
+                  <option value="freelance">Freelance</option>
+                  <option value="affiliate">Affiliate</option>
+                  <option value="digital_product">Digital product</option>
+                  <option value="ugc">UGC</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Amount</label>
+                <input data-field="amount" type="number" min="0.01" step="any" required placeholder="Enter amount" />
+              </div>
+              <div class="field">
+                <label>Currency of this amount</label>
+                <select data-field="currency" required>
+                  <option value="" selected disabled>Select amount currency</option>
+                  <option value="USD">USD</option>
+                  <option value="INR">INR</option>
+                  <option value="EUR">EUR</option>
+                  <option value="GBP">GBP</option>
+                  <option value="PHP">PHP</option>
+                  <option value="NGN">NGN</option>
+                  <option value="BDT">BDT</option>
+                  <option value="BDT">BDT</option>
+                  <option value="CAD">CAD</option>
+                  <option value="AUD">AUD</option>
+                </select>
+              </div>
+                            <div class="field" data-cash-date-field hidden>
+                <label>Income receipt date</label>
+                <input data-field="cashDate" type="date" />
+                <p class="hint">When this income was received in your account.</p>
+              </div>
+              <div class="field">
+                <label>What does this amount represent?</label>
+                <select data-field="amountStage" required>
+                  <option value="contract_amount">Before platform fees / deductions</option>
+                  <option value="after_platform">After platform fees / deductions</option>
+                  <option value="net_received">Already received in my account</option>
+                </select>
+              </div>
+              <div class="field" data-received-currency hidden>
+                <label>Currency already received</label>
+                <select data-field="receivedCurrency">
+                  <option value="USD">USD</option><option value="INR">INR</option>
+                  <option value="EUR">EUR</option><option value="GBP">GBP</option>
+                  <option value="PHP">PHP</option><option value="NGN">NGN</option>
+                  <option value="BDT">BDT</option><option value="BDT">BDT</option>
+                  <option value="CAD">CAD</option><option value="AUD">AUD</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="youtube-question warning" hidden>
+              <strong>YouTube revenue stage - required:</strong>
+              <p>Is this amount before YouTube share, or YouTube Studio estimated revenue?</p>
+              <div class="check-row">
+                <input type="radio" data-field="youtubeStage" value="before_share" />
+                <label>Before YouTube share (gross amount before platform share)</label>
+              </div>
+              <div class="check-row">
+                <input type="radio" data-field="youtubeStage" value="studio_estimate" />
+                <label>YouTube Studio estimated revenue (creator-side estimate after YouTube share)</label>
+              </div>
+              <p class="hint">The second choice prevents the calculator from deducting YouTube's share a second time.</p>
+            </div>
+
+            <div class="platform-fees">
+              <div class="form-grid">
+                <div class="field">
+                  <label>Platform fee preset</label>
+                  <select data-field="platformPreset">
+                    <option value="manual" selected>Manual / other platform</option>
+                    <option value="youtube">YouTube</option>
+                    <option value="upwork">Upwork</option>
+                    <option value="fiverr">Fiverr</option>
+                    <option value="gumroad">Gumroad</option>
+                    <option value="kofi">Ko-fi</option>
+                  </select>
+                </div>
+                <div class="field" data-platform-variant-field hidden>
+                  <label>Platform fee type</label>
+                  <select data-field="platformVariant"></select>
+                </div>
+              </div>
+              <div class="section-title">Platform fee</div>
+              <div class="warning">
+                <strong>Enter your fee.</strong> No verified fee is being assumed
+                for this preset. Check your current contract, account or transaction
+                statement. A blank fee is not zero.
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label>Platform fee (%)</label>
+                  <input data-field="platformFeePercent" type="number" min="0" max="100" step="any" placeholder="Enter your fee percentage" />
+                </div>
+                <div class="field">
+                  <label>Fixed platform fee</label>
+                  <input data-field="platformFixedFee" type="number" min="0" step="any" placeholder="Enter fixed fee (use 0 if none)" />
+                </div>
+                <div class="field">
+                  <label>Fixed fee currency basis</label>
+                  <select data-field="platformFixedFeeCurrency">
+                    <option value="source">Source currency</option>
+                    <option value="payout">Payout currency</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <details class="route-fields source-details">
+              <div class="field">
+                <label>Payment route preset</label>
+                <select data-field="paymentRoutePreset">
+                  <option value="manual" selected>Manual / enter your Bangladesh payout route</option>
+                </select>
+                <p class="hint">Presets identify the provider and its published information. They do not fill unverified rates or fees.</p>
+              </div>
+              <summary>Payment and payout route</summary>
+              <div class="warning">
+                <strong>Enter your own route details.</strong> Provider names are
+                not fee or rate confirmations. Reference rate, FX markup and
+                processing fees must come from your current account or transaction.
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label>Payment provider</label>
+                  <input data-field="providerName" required placeholder="Enter provider name" />
+                </div>
+                <div class="field">
+                  <label>Payout country code</label>
+                  <input data-field="payoutCountryCode" required minlength="2" maxlength="2" pattern="[A-Za-z]{2}" value="BD" placeholder="BD" />
+                </div>
+                <div class="field">
+                  <label>Payout currency</label>
+                  <select data-field="payoutCurrency" required>
+                    <option value="INR">INR</option><option value="USD">USD</option>
+                    <option value="EUR">EUR</option><option value="GBP">GBP</option>
+                    <option value="PHP">PHP</option><option value="NGN">NGN</option>
+                    <option value="BDT" selected>BDT</option><option value="BDT">BDT</option>
+                    <option value="CAD">CAD</option><option value="AUD">AUD</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Reference exchange rate (source currency to payout currency)</label>
+                  <input data-field="referenceExchangeRate" type="number" min="0.0000001" step="any" required placeholder="Enter rate from your source" />
+                </div>
+                <div class="field">
+                  <label>FX markup (%)</label>
+                  <input data-field="fxMarkupPercent" type="number" min="0" max="99.999999" step="any" required placeholder="Enter markup; use 0 if none" />
+                </div>
+                <div class="field">
+                  <label>Processing fee (%)</label>
+                  <input data-field="processingPercent" type="number" min="0" max="100" step="any" placeholder="Enter processing percentage" />
+                </div>
+                <div class="field">
+                  <label>Fixed processing fee</label>
+                  <input data-field="processingFixed" type="number" min="0" step="any" placeholder="Enter fixed fee" />
+                </div>
+                <div class="field">
+                  <label>Fixed processing fee currency</label>
+                  <select data-field="processingFixedCurrency">
+                    <option value="source">Source currency</option>
+                    <option value="payout">Payout currency</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Processing fee basis</label>
+                  <select data-field="processingBasis">
+                    <option value="source_amount">Source amount</option>
+                    <option value="payout_amount">Payout amount</option>
+                  </select>
+                </div>
+              </div>
+              <div class="check-row">
+                <input type="checkbox" data-field="noProcessingFee" />
+                <label>I checked my route and confirmed there is no processing fee.</label>
+              </div>
+              <p class="hint">If you do not know the processing fee, do not check this box. Find the current fee first.</p>
+            </details>
+
+            <details class="field source-country source-details">
+              <summary>Client and source details</summary>
+              <div class="form-grid">
+                <div class="field">
+                  <label>Client / payer country code</label>
+                  <input data-field="clientCountryCode" required minlength="2" maxlength="2" pattern="[A-Za-z]{2}" placeholder="e.g. US" />
+                </div>
+                <div class="field">
+                  <label>Client type</label>
+                  <select data-field="clientType">
+                    <option value="direct_client">Direct client</option>
+                    <option value="platform">Platform</option>
+                    <option value="brand">Brand</option>
+                    <option value="affiliate_network">Affiliate network</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Is this a US-source payment?</label>
+                  <select data-field="isUsSource">
+                    <option value="unknown">Not established / unsure</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                  </select>
+                </div>
+              </div>
+              <p class="hint">Do not infer US-source status from the payer's country alone. Establish it from the applicable tax documentation.</p>
+            </details>
+
+
+
+            <div class="section-title">Reporting-currency conversion</div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Source currency to reporting currency rate</label>
+                <input data-field="sourceReportingRate" type="number" min="0.0000001" step="any" placeholder="Enter rate; not needed for same currency" />
+                <p class="hint">Use the rate for 1 unit of source currency in your reporting currency.</p>
+              </div>
+              <div class="field payout-reporting-field">
+                <label>Payout currency to reporting currency rate</label>
+                <input data-field="payoutReportingRate" type="number" min="0.0000001" step="any" placeholder="Enter rate; not needed for same currency" />
+                <p class="hint">Use the rate for 1 unit of payout currency in your reporting currency.</p>
+              </div>
+            </div>
+          </article>
+        </template>
+
+        <div class="button-row">
+          <button type="button" class="secondary" id="add-income-source">+ Add another income source</button>
+        </div>
+
+<section class="source-card" id="reporting-period-panel">
+          <h3>Optional reporting period</h3>
+          <p class="hint">Use this to calculate income and expenses for a specific period. Leave disabled for an unrestricted calculation.</p>
+          <div class="check-row">
+            <input id="reporting-period-enabled" type="checkbox" />
+            <label for="reporting-period-enabled">Calculate for a specific reporting period</label>
+          </div>
+          <div id="reporting-period-fields" class="form-grid" hidden>
+            <div class="field">
+              <label for="period-start">Period start date</label>
+              <input id="period-start" type="date" />
+            </div>
+            <div class="field">
+              <label for="period-end">Period end date</label>
+              <input id="period-end" type="date" />
+            </div>
+          </div>
+        </section>
+
+
+
+
+        <section id="business-expenses" class="source-card">
+          <h2>3. Business expenses</h2>
+          <p class="sub">
+            Track business-related costs separately from platform and payment fees.
+            Expenses are for cash-flow planning and are not automatically tax-deductible.
+          </p>
+
+          <div id="expense-list"></div>
+
+          <template id="expense-template">
+            <article class="source-card expense-card">
+              <div class="source-heading">
+                <h3>Business expense</h3>
+                <button type="button" class="remove">Remove</button>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label>Expense description</label>
+                  <input data-field="description" required maxlength="120" placeholder="e.g. Editing software subscription" />
+                </div>
+                <div class="field">
+                  <label>Category</label>
+                  <select data-field="category" required>
+                    <option value="" selected disabled>Select category</option>
+                    <option value="software">Software</option>
+                    <option value="equipment">Equipment</option>
+                    <option value="contractor">Contractor</option>
+                    <option value="marketing">Marketing</option>
+                    <option value="internet">Internet</option>
+                    <option value="workspace">Workspace</option>
+                    <option value="travel">Travel</option>
+                    <option value="banking">Banking</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Amount</label>
+                  <input data-field="amount" type="number" min="0.01" step="any" required placeholder="Enter expense amount" />
+                </div>
+                <div class="field">
+                  <label>Currency</label>
+                  <select data-field="currency" required>
+                    <option value="" selected disabled>Select currency</option>
+                    <option value="USD">USD</option>
+                    <option value="INR">INR</option>
+                    <option value="EUR">EUR</option>
+                    <option value="GBP">GBP</option>
+                    <option value="PHP">PHP</option>
+                    <option value="NGN">NGN</option>
+                    <option value="BDT">BDT</option>
+                    <option value="BDT">BDT</option>
+                    <option value="CAD">CAD</option>
+                    <option value="AUD">AUD</option>
+                  </select>
+                </div>
+                <div class="field" data-expense-fx-field hidden>
+                  <label>Exchange rate to reporting currency</label>
+                  <input data-field="fxRate" type="number" min="0.00000001" step="any" placeholder="Enter rate" />
+                  <p class="hint">How much one unit of this expense currency is worth in your reporting currency. This is a user-entered estimate, not a verified live rate.</p>
+                </div>
+                <div class="field">
+                  <label>Expense date</label>
+                  <input data-field="date" type="date" required />
+                </div>
+                <div class="field">
+                  <label>Payment status</label>
+                  <select data-field="status" required>
+                    <option value="paid">Paid</option>
+                    <option value="unpaid">Unpaid / outstanding</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label>Related income source (optional)</label>
+                  <select data-field="linkedIncomeSourceId">
+                    <option value="">Not linked to a specific source</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label>Note (optional)</label>
+                  <input data-field="note" maxlength="250" placeholder="Optional note" />
+                </div>
+              </div>
+            </article>
+          </template>
+
+          <div class="button-row">
+            <button type="button" class="secondary" id="add-business-expense">+ Add business expense</button>
+          </div>
+                </section>
+
+        <div class="section-title">4. Optional tax reserve planning</div>
+        <div class="info">
+          This is an optional user-entered planning reserve, not a tax calculation
+          or tax payable amount. Do not use a tax reference preset unless its
+          converter returns verified and you have independently confirmed eligibility.
+        </div>
+        <div class="check-row">
+          <input id="tax-enabled" type="checkbox" />
+          <label for="tax-enabled">Include a user-entered tax reserve estimate</label>
+        </div>
+        <div id="tax-fields" class="form-grid" hidden>
+          <div class="field">
+            <label for="tax-percent">My planning reserve (%)</label>
+            <input id="tax-percent" type="number" min="0" max="100" step="any" placeholder="Enter your own reserve percentage" />
+          </div>
+          <div class="field">
+            <label for="tax-base">Apply reserve to</label>
+            <select id="tax-base">
+              <option value="amount_received">Amount received</option>
+              <option value="gross">Gross income (only when gross is known for all sources)</option>
+            </select>
+          </div>
+          <div class="field full">
+            <div class="check-row">
+              <input id="tax-eligibility-confirmed" type="checkbox" />
+              <label for="tax-eligibility-confirmed">
+                I have independently confirmed the tax treatment and my eligibility
+                for the planning assumption I am entering.
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div id="form-error" class="error" role="alert"></div>
+        <button class="primary-button" type="submit">Calculate my Creator Stack</button>
+      </form>
+
+      <section id="results" class="panel" aria-live="polite">
+        <h2>5. Your estimated Creator Stack</h2>
+        <p class="sub">Calculated from the information and assumptions you entered.</p>
+        <div id="result-metrics" class="result-grid"></div>
+        <h3 class="section-title">Income source breakdown</h3>
+        <div id="source-breakdown"></div>
+        <h3 class="section-title">Business expenses and cash flow</h3>
+        <div id="expense-breakdown"></div>
+        <h3 class="section-title">Where money is leaking</h3>
+        <div id="leak-breakdown"></div>
+        <h3 class="section-title">Compliance checklist</h3>
+        <div id="compliance-breakdown"></div>
+
+        <p class="disabled-features">
+          What-if comparisons: not available yet. Export: not available yet.
+          These features remain disabled.
+        </p>
+      </section>
+
+      <section id="bangladesh-creator-workspaces" class="panel pk-workspace-switcher">
+  <h2>Bangladesh Creator Stack readiness workspaces</h2>
+  <p class="sub">Four separate assessments for Bangladesh-based creators and freelancers. These organise records and do not calculate tax payable or decide legal eligibility.</p>
+  <div class="pk-workspace-tabs">
+    <button type="button" class="primary-button" data-bd-workspace-target="income-tax" aria-controls="bd-income-tax-workspace" aria-expanded="false">Income Tax & Exemption</button>
+    <button type="button" class="primary-button" data-bd-workspace-target="platform" aria-controls="bd-platform-workspace" aria-expanded="false">Creator Platform Income</button>
+    <button type="button" class="primary-button" data-bd-workspace-target="export" aria-controls="bd-export-workspace" aria-expanded="false">Export & Remittance</button>
+    <button type="button" class="primary-button" data-bd-workspace-target="vat" aria-controls="bd-vat-workspace" aria-expanded="false">VAT & Service Classification</button>
+  </div>
+  <p class="hint">All workspaces start closed. Opening one closes the previously opened workspace.</p>
+  <section class="pk-standalone-links" aria-labelledby="bd-standalone-heading">
+    <h3 id="bd-standalone-heading">Bangladesh tax and compliance workspaces</h3>
+    <div class="pk-standalone-link-grid">
+      <a href="/bangladesh/income-tax-readiness/">Income Tax & Exemption Readiness <span>Organise TIN, income, return and exemption evidence.</span></a>
+      <a href="/bangladesh/creator-platform-income-assessment/">Creator Platform Income Assessment <span>Reconcile platform statements, deductions and bank receipts.</span></a>
+      <a href="/bangladesh/export-income-remittance-readiness/">Export Income & Remittance Readiness <span>Review export records, remittances and bank documentation.</span></a>
+      <a href="/bangladesh/vat-service-classification-readiness/">VAT & Service Classification Readiness <span>Organise service descriptions and VAT records.</span></a>
+    </div>
+  </section>
+</section>
+
+<section id="bd-income-tax-workspace" class="panel pk-workspace-panel" hidden>
+  <h2>1. Bangladesh Income Tax & Exemption Readiness</h2>
+  <p class="sub">Organise taxpayer, income, return and supporting evidence. Finance Act 2026 amended the Sixth Schedule to include freelancing and content creation. This assessment does not decide whether a receipt qualifies for exemption.</p>
+  <form data-bd-assessment="income-tax" novalidate>
+    <div class="form-grid">
+      <div class="field"><label for="bd-tax-year">Income year / assessment year</label><select id="bd-tax-year" name="taxYear" required><option value="">Select year</option><option>2026Ã¢â‚¬â€œ27</option><option>2025Ã¢â‚¬â€œ26</option><option>Other / unsure</option></select></div>
+      <div class="field"><label for="bd-taxpayer">Taxpayer type</label><select id="bd-taxpayer" name="taxpayerType" required><option value="">Select type</option><option>Individual</option><option>Partnership / firm</option><option>Company</option><option>Other / unsure</option></select></div>
+      <div class="field"><label for="bd-residency">Tax residency</label><select id="bd-residency" name="residency" required><option value="">Select status</option><option>Bangladesh resident</option><option>Non-resident</option><option>Unsure</option></select></div>
+      <div class="field"><label for="bd-etin">e-TIN status</label><select id="bd-etin" name="eTin" required><option value="">Select status</option><option value="yes">Available</option><option value="no">Not obtained</option><option value="unsure">Unsure</option></select></div>
+      <div class="field"><label for="bd-income-records">Income records</label><select id="bd-income-records" name="incomeRecords" required><option value="">Select status</option><option value="yes">All sources recorded</option><option value="no">Some sources missing</option><option value="unsure">Not reconciled</option></select></div>
+      <div class="field"><label for="bd-bank-evidence">Banking-channel evidence</label><select id="bd-bank-evidence" name="bankEvidence" required><option value="">Select status</option><option value="yes">Statements and credits retained</option><option value="no">Evidence missing</option><option value="unsure">Needs reconciliation</option></select></div>
+      <div class="field"><label for="bd-platform-statements">Platform statements</label><select id="bd-platform-statements" name="platformStatements" required><option value="">Select status</option><option value="yes">Available</option><option value="no">Missing</option><option value="unsure">Needs review</option></select></div>
+      <div class="field"><label for="bd-contracts">Contracts and invoices</label><select id="bd-contracts" name="contractsInvoices" required><option value="">Select status</option><option value="yes">Available</option><option value="no">Missing</option><option value="unsure">Needs review</option></select></div>
+      <div class="field"><label for="bd-expenses">Expense records</label><select id="bd-expenses" name="expenseRecords" required><option value="">Select status</option><option value="yes">Available</option><option value="no">Incomplete</option><option value="unsure">Needs review</option></select></div>
+      <div class="field"><label for="bd-withholding">Withholding evidence</label><select id="bd-withholding" name="withholdingEvidence" required><option value="">Select status</option><option value="yes">Collected</option><option value="no">Missing</option><option value="unsure">Needs review</option></select></div>
+      <div class="field"><label for="bd-return">Return status</label><select id="bd-return" name="returnStatus" required><option value="">Select status</option><option value="yes">Filed / records available</option><option value="no">Not filed / records missing</option><option value="unsure">Needs checking</option></select></div>
+      <div class="field"><label for="bd-exemption">Exemption conditions reviewed</label><select id="bd-exemption" name="exemptionReview" required><option value="">Select status</option><option value="yes">Current law reviewed</option><option value="no">Not reviewed</option><option value="unsure">Professional review needed</option></select></div>
+    </div>
+    <button class="primary-button" type="submit">Assess Income Tax Readiness</button>
+    <div class="pk-assessment-result" data-bd-result hidden aria-live="polite"></div>
+  </form>
+</section>
+
+<section id="bd-platform-workspace" class="panel pk-workspace-panel" hidden>
+  <h2>2. Creator Platform Income Assessment</h2>
+  <p class="sub">Reconcile platform revenue, platform deductions, tax deductions, payout statements and bank credits.</p>
+  <form data-bd-assessment="platform" novalidate>
+    <div class="form-grid">
+      <div class="field"><label for="bd-platform-records">Platform earnings statements</label><select id="bd-platform-records" name="platformRecords" required><option value="">Select status</option><option value="yes">Available</option><option value="no">Missing</option><option value="unsure">Not reconciled</option></select></div>
+      <div class="field"><label for="bd-gross-revenue">Gross revenue records</label><select id="bd-gross-revenue" name="grossRevenue" required><option value="">Select status</option><option value="yes">Gross revenue recorded</option><option value="no">Not separated</option><option value="unsure">Needs review</option></select></div>
+      <div class="field"><label for="bd-platform-deductions">Platform deductions</label><select id="bd-platform-deductions" name="platformDeductions" required><option value="">Select status</option><option value="yes">Separately recorded</option><option value="no">Missing</option><option value="unsure">Needs review</option></select></div>
+      <div class="field"><label for="bd-tax-deductions">Tax deductions</label><select id="bd-tax-deductions" name="taxDeductions" required><option value="">Select status</option><option value="yes">Evidence available</option><option value="no">Missing</option><option value="unsure">Needs review</option></select></div>
+      <div class="field"><label for="bd-payout-statements">Payout statements</label><select id="bd-payout-statements" name="payoutStatements" required><option value="">Select status</option><option value="yes">Available</option><option value="no">Missing</option><option value="unsure">Needs review</option></select></div>
+      <div class="field"><label for="bd-bank-credits">Bank credits</label><select id="bd-bank-credits" name="bankCredits" required><option value="">Select status</option><option value="yes">Identified</option><option value="no">Missing</option><option value="unsure">Needs reconciliation</option></select></div>
+      <div class="field"><label for="bd-platform-reconciliation">Platform-to-bank reconciliation</label><select id="bd-platform-reconciliation" name="reconciliation" required><option value="">Select status</option><option value="yes">Reconciled</option><option value="no">Differences remain</option><option value="unsure">Not checked</option></select></div>
+    </div>
+    <h3>Income streams</h3>
+    <div class="pk-check-grid">
+      <label><input type="checkbox" name="incomeType" value="YouTube"> YouTube</label>
+      <label><input type="checkbox" name="incomeType" value="Facebook"> Facebook</label>
+      <label><input type="checkbox" name="incomeType" value="Sponsorships"> Sponsorships</label>
+      <label><input type="checkbox" name="incomeType" value="Affiliate"> Affiliate</label>
+      <label><input type="checkbox" name="incomeType" value="Freelance services"> Freelance services</label>
+      <label><input type="checkbox" name="incomeType" value="Digital products"> Digital products</label>
+      <label><input type="checkbox" name="incomeType" value="Other"> Other</label>
+    </div>
+    <button class="primary-button" type="submit">Assess Creator Platform Income</button>
+    <div class="pk-assessment-result" data-bd-result hidden aria-live="polite"></div>
+  </form>
+</section>
+
+<section id="bd-export-workspace" class="panel pk-workspace-panel" hidden>
+  <h2>3. Export Income & Remittance Readiness</h2>
+  <p class="sub">Organise electronic evidence for non-physical service exports and inward remittances.</p>
+  <p class="pk-assessment-note">Bangladesh Bank FE Circular No. 22 dated 22 July 2026 describes documentation, Form-C, OPGSP and ERQ arrangements. Transaction limits and retention treatment require confirmation against the circular and with your bank.</p>
+  <form data-bd-assessment="export" novalidate>
+    <div class="form-grid">
+      <div class="field"><label for="bd-export-service">Service category</label><select id="bd-export-service" name="service" required><option value="">Select service</option><option>Software / IT services</option><option>Other ICT-related services</option><option>Creative / design / video services</option><option>Freelance professional services</option><option>Content creation / platform revenue</option><option>Mixed / unsure</option></select></div>
+      <div class="field"><label for="bd-export-client">Client country</label><select id="bd-export-client" name="clientCountry" required><option value="">Select location</option><option>Outside Bangladesh</option><option>Bangladesh</option><option>Mixed / unsure</option></select></div>
+      <div class="field"><label for="bd-export-contract">Contract / client communication</label><select id="bd-export-contract" name="contract" required><option value="">Select status</option><option value="yes">Available</option><option value="no">Missing</option><option value="unsure">Needs review</option></select></div>
+      <div class="field"><label for="bd-export-invoices">Invoices</label><select id="bd-export-invoices" name="invoices" required><option value="">Select status</option><option value="yes">Available</option><option value="no">Missing</option><option value="unsure">Needs review</option></select></div>
+      <div class="field"><label for="bd-export-platform">Platform statements</label><select id="bd-export-platform" name="platformStatements" required><option value="">Select status</option><option value="yes">Available</option><option value="no">Missing</option><option value="unsure">Needs review</option></select></div>
+      <div class="field"><label for="bd-export-remittance">Inward-remittance evidence</label><select id="bd-export-remittance" name="remittanceEvidence" required><option value="">Select status</option><option value="yes">Bank advice / message retained</option><option value="no">Missing</option><option value="unsure">Needs bank confirmation</option></select></div>
+      <div class="field"><label for="bd-export-formc">Form-C position</label><select id="bd-export-formc" name="formC" required><option value="">Select status</option><option value="yes">Bank-confirmed evidence available</option><option value="no">Not reviewed</option><option value="unsure">Needs bank confirmation</option></select></div>
+      <div class="field"><label for="bd-export-opgsp">OPGSP channel</label><select id="bd-export-opgsp" name="opgsp" required><option value="">Select status</option><option value="yes">Used / records available</option><option value="no">Not used</option><option value="unsure">Needs review</option></select></div>
+      <div class="field"><label for="bd-export-purpose">Purpose code</label><select id="bd-export-purpose" name="purposeCode" required><option value="">Select status</option><option value="yes">Confirmed with bank</option><option value="no">Not confirmed</option><option value="unsure">Needs clarification</option></select></div>
+      <div class="field"><label for="bd-export-account">Bank account arrangement</label><select id="bd-export-account" name="account" required><option value="">Select status</option><option value="yes">Bank records available</option><option value="no">Not arranged</option><option value="unsure">Needs review</option></select></div>
+      <div class="field"><label for="bd-export-erq">ERQ retention position</label><select id="bd-export-erq" name="erq" required><option value="">Select status</option><option value="yes">Bank confirmed applicable treatment</option><option value="no">Not arranged</option><option value="unsure">Eligibility needs bank review</option></select></div>
+      <div class="field"><label for="bd-export-tax">Tax evidence</label><select id="bd-export-tax" name="taxEvidence" required><option value="">Select status</option><option value="yes">Available</option><option value="no">Missing</option><option value="unsure">Needs review</option></select></div>
+    </div>
+    <button class="primary-button" type="submit">Assess Export & Remittance Readiness</button>
+    <div class="pk-assessment-result" data-bd-result hidden aria-live="polite"></div>
+  </form>
+</section>
+
+<section id="bd-vat-workspace" class="panel pk-workspace-panel" hidden>
+  <h2>4. VAT & Service Classification Readiness</h2>
+  <p class="sub">Organise facts for review of the actual supply, recipient, NBR service classification and current SROs. Do not assume all creator income shares one VAT treatment.</p>
+  <form data-bd-assessment="vat" novalidate>
+    <div class="form-grid">
+      <div class="field"><label for="bd-vat-service">Service / supply</label><select id="bd-vat-service" name="service" required><option value="">Select service</option><option>Content creation</option><option>Freelance services</option><option>Software / IT</option><option>Advertising / sponsorship</option><option>Affiliate marketing</option><option>Digital products</option><option>Mixed / other</option></select></div>
+      <div class="field"><label for="bd-vat-description">Service description</label><select id="bd-vat-description" name="serviceDescription" required><option value="">Select status</option><option value="yes">Documented</option><option value="no">Not documented</option><option value="unsure">Needs clarification</option></select></div>
+      <div class="field"><label for="bd-vat-recipient">Recipient location</label><select id="bd-vat-recipient" name="recipient" required><option value="">Select location</option><option>Bangladesh</option><option>Outside Bangladesh</option><option>Both</option><option>Unsure</option></select></div>
+      <div class="field"><label for="bd-vat-income-type">Income type</label><select id="bd-vat-income-type" name="incomeType" required><option value="">Select type</option><option>Platform monetisation</option><option>Sponsorship</option><option>Freelance service</option><option>Affiliate</option><option>Digital product</option><option>Other / mixed</option></select></div>
+      <div class="field"><label for="bd-vat-classification">NBR classification</label><select id="bd-vat-classification" name="classification" required><option value="">Select status</option><option value="yes">Current official schedule reviewed</option><option value="no">Not reviewed</option><option value="unsure">Needs professional review</option></select></div>
+      <div class="field"><label for="bd-vat-sro">Applicable SRO evidence</label><select id="bd-vat-sro" name="sroEvidence" required><option value="">Select status</option><option value="yes">Official SRO checked</option><option value="no">Not checked</option><option value="unsure">Needs verification</option></select></div>
+      <div class="field"><label for="bd-vat-bin">BIN status</label><select id="bd-vat-bin" name="binStatus" required><option value="">Select status</option><option value="yes">BIN available</option><option value="no">No BIN</option><option value="unsure">Not checked</option></select></div>
+      <div class="field"><label for="bd-vat-registration">Registration / enlistment position</label><select id="bd-vat-registration" name="registrationReview" required><option value="">Select status</option><option value="yes">Reviewed and documented</option><option value="no">Not reviewed</option><option value="unsure">Needs NBR / professional review</option></select></div>
+      <div class="field"><label for="bd-vat-invoices">Invoice records</label><select id="bd-vat-invoices" name="invoiceRecords" required><option value="">Select status</option><option value="yes">Available</option><option value="no">Incomplete</option><option value="unsure">Needs review</option></select></div>
+      <div class="field"><label for="bd-vat-returns">Return status</label><select id="bd-vat-returns" name="returnStatus" required><option value="">Select status</option><option value="yes">Records available</option><option value="no">Missing</option><option value="unsure">Applicability not confirmed</option></select></div>
+    </div>
+    <button class="primary-button" type="submit">Assess VAT & Service Classification Readiness</button>
+    <div class="pk-assessment-result" data-bd-result hidden aria-live="polite"></div>
+  </form>
+</section><section class="content-section" id="bangladesh-creator-income-guide">
+  <h2>Bangladesh Creator Stack: income, tax and payout guide</h2>
+  <p><strong>Bangladesh guidance checked: 17 December 2026.</strong> This calculator plans creator cash flow in Bangladeshi Taka (BDT). It uses the exchange rates and charges you enter; it does not assume a bank rate, payment-provider fee or tax outcome.</p>
+
+  <h3>1. Creator income in Bangladesh</h3>
+  <p>Creators and freelancers in Bangladesh may receive local campaign payments, foreign platform earnings, freelance project fees, advertising revenue, affiliate commissions and digital-product sales. Keep each income source identifiable because the contract, service supplied, payer, payment route and applicable tax treatment may differ.</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Income source</th><th>Bangladesh example</th><th>Records to retain</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Platform monetisation</td><td>YouTube or another creator-platform payout</td><td>Platform earnings report, payout statement and bank credit</td></tr>
+        <tr><td>Freelance services</td><td>Software, design, editing, writing or online professional work</td><td>Client agreement, work evidence, invoice and remittance record</td></tr>
+        <tr><td>Foreign sponsorship</td><td>Campaign payment from an overseas brand</td><td>Campaign contract, deliverables, invoice and payment evidence</td></tr>
+        <tr><td>Local sponsorship</td><td>Campaign payment from a Bangladeshi business</td><td>Agreement, invoice, receipt and any tax deduction evidence</td></tr>
+        <tr><td>Affiliate and digital sales</td><td>Commission, course, template or downloadable product</td><td>Sales report, customer/payment records and settlement statement</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>2. Bangladesh income-tax treatment: Finance Act 2026</h3>
+  <p>The Finance Act 2026, Act No. 96 of 2026, amended the Sixth Schedule of the Income Tax Act 2023. Section 157 replaced paragraph 21(t) with the wording <strong>freelancing and content creation</strong>. The Act came into effect on 1 July 2026.</p>
+  <p>This is a Bangladesh income-tax provision, not a foreign-country tax rule. Do not automatically classify every receipt from an online platform, sponsorship, affiliate programme, product sale or membership as qualifying income solely because the recipient is a creator. Identify the activity that generated the receipt and check the complete current statutory provision before relying on the exemption.</p>
+  <p>Keep platform statements, client contracts, invoices, delivery evidence, bank credits, expense records and tax deduction certificates together. The calculator does not decide whether a particular receipt qualifies for an exemption, calculate taxable income or determine tax payable.</p>
+
+  <h3>3. Bangladesh VAT: a separate statutory provision</h3>
+  <p>The Finance Act 2026 amended the First Schedule, Part II (services exempt from VAT), paragraph 8 (Personal Services), by adding clause (6)(f): services provided by content creators and freelancers.</p>
+  <p>This is a specific Bangladesh VAT schedule entry. Check whether the actual service supplied falls within that wording and review the current Act, schedules and applicable amendments. Do not automatically extend a service exemption to a separate sale of goods, digital products or another transaction without checking its legal character. Income-tax and VAT treatment are separate questions.</p>
+  <p>For VAT records, retain service descriptions, contracts, invoices, customer location, transaction records, BIN information where relevant and the statutory basis relied upon. This readiness tool does not decide registration obligations or calculate VAT.</p>
+
+  <h3>4. Bangladesh Bank: foreign service-export receipts</h3>
+  <p>Bangladesh Bank FEPD-1 Circular No. 22, dated 22 July 2026, addresses foreign-exchange transactions by freelancers and individual service exporters providing non-physical services, including ICT, BPO and online professional services. It recognises electronic evidence such as emails, contracts, invoices where available, platform statements, digital communications and inward-remittance messages.</p>
+  <ul>
+    <li><strong>Form-C:</strong> the circular permits eligible inward remittances up to USD 20,000 or equivalent to be credited without Form-C. Transactions exceeding that threshold generally require online Form-C (ICT), subject to other applicable instructions. This is a transaction-level threshold, not an annual income allowance.</li>
+    <li><strong>OPGSP:</strong> the circular provides for small-value service-export proceeds through recognised Online Payment Gateway Service Providers, with a maximum of USD 10,000 or equivalent per transaction. This is not an annual creator-income limit.</li>
+    <li><strong>ERQ retention:</strong> the foreign-exchange framework provides for retention of up to 50% of net export earnings for qualifying software, data entry/processing and other ICT-related services, and up to 30% for other legitimate services. The service category and eligibility must be confirmed with the authorised dealer bank.</li>
+    <li><strong>Conversion and records:</strong> the remaining portion is converted into Taka and credited to local currency accounts under the applicable framework. Banks also apply relevant tax, KYC, AML/CFT, repatriation and reporting requirements.</li>
+  </ul>
+  <p>Do not assume that every advertising payout, sponsorship, affiliate commission or platform receipt qualifies for a particular export-service category or ERQ treatment. Ask your authorised dealer bank to confirm the correct purpose code, documents, route and account treatment.</p>
+
+  <h3>5. Bangladesh payout methods and actual costs</h3>
+  <ul>
+    <li><strong>Google AdSense and YouTube:</strong> Google's country payment-method table lists cheque and wire transfer for Bangladesh. It does not list EFT or Hyperwallet for Bangladesh. A listed wire option does not mean every bank account accepts it or that the transfer is free. Confirm incoming-wire capability and charges with your bank.</li>
+    <li><strong>YouTube revenue share:</strong> the published Watch Page ads share is 55% of eligible net ad revenue. Shorts use a different Creator Pool allocation, and fan-funding features have separate terms. Do not apply the Watch Page percentage to all YouTube earnings.</li>
+    <li><strong>Upwork:</strong> the current freelancer service fee is variable, from 0% to 15% depending on the contract. Use the percentage displayed for your own contract. For illustration only, a 10% fee on USD 500 is USD 50, leaving USD 450 before withdrawal, bank and conversion costs.</li>
+    <li><strong>Bank and intermediary charges:</strong> enter the actual receiving-bank charge, intermediary deduction, payment-provider withdrawal fee and exchange-rate spread only when confirmed. Do not assume a universal Bangladesh fee or a particular provider route is available to every account.</li>
+  </ul>
+
+  <h3>6. Worked Bangladesh cash-flow examples</h3>
+  <p><strong>Example A: hypothetical USD to BDT conversion.</strong> Suppose a creator enters USD 500 and a hypothetical reference rate of BDT 120 per USD. The reference conversion is BDT 60,000. This is an illustrative input, not a live Bangladesh exchange-rate quotation.</p>
+  <p>If the creator separately models a hypothetical 2% FX haircut, the effective rate becomes BDT 117.60 per USD and the converted amount becomes BDT 58,800 before any separately entered processing or bank charges. The BDT 1,200 difference illustrates the effect of an assumed spread; it is not a published bank fee.</p>
+  <p><strong>Example B: mixed creator income.</strong> A Bangladesh-based creator records USD 250 from a platform, USD 600 from a separate overseas freelance project and BDT 40,000 from a local brand campaign. Enter the two foreign-currency receipts separately in USD and the local campaign in BDT. Apply only the deductions that have not already been taken from the amounts entered.</p>
+  <p>For both examples, compare the calculator result with the platform statement, provider receipt, inward-remittance advice and final BDT bank credit. The calculator is a cash-flow estimate, not proof of the amount a bank will credit.</p>
+
+  <h3>7. How to enter Bangladesh payout costs</h3>
+  <ol>
+    <li>Enter each platform, client, sponsorship or product income source separately.</li>
+    <li>Choose the currency in which the income was earned or paid.</li>
+    <li>Record platform or marketplace deductions only if they have not already been deducted from the amount entered.</li>
+    <li>Enter the actual bank or payment-provider fee shown for the transaction.</li>
+    <li>Use the exchange rate quoted for your actual payout. Add an FX markup only when you want to model an additional spread.</li>
+    <li>Compare the estimate with the final BDT credit and adjust the inputs to reconcile any difference.</li>
+    <li>Keep the contract, invoice, platform statement, bank advice and fee evidence for your Bangladesh tax and remittance records.</li>
+  </ol>
+
+  <h3>8. Calculation formulas</h3>
+  <ul>
+    <li>Percentage fee = fee basis multiplied by fee percentage, divided by 100.</li>
+    <li>Combined fee = percentage fee plus any separately charged fixed fee.</li>
+    <li>Effective FX rate = reference rate multiplied by (1 minus the assumed FX haircut percentage divided by 100).</li>
+    <li>Converted amount = source-currency amount multiplied by effective FX rate.</li>
+    <li>Estimated BDT after separate payout charges = converted amount minus separately entered charges.</li>
+    <li>Amount after optional reserve = amount before reserve minus the reserve amount you choose.</li>
+  </ul>
+  <p><strong>Avoid double-counting:</strong> if an entered amount is already net of a platform fee, do not deduct that fee again. If a provider has already converted the payment and deducted its charges, do not apply the same costs a second time. The optional reserve is your cash-planning input, not a Bangladesh tax calculation.</p>
+
+  <h3>9. Official Bangladesh references</h3>
+  <ul>
+    <li><a href="https://bdlaws.minlaw.gov.bd/act-1725/section-59531.html?lang=en" target="_blank" rel="noopener noreferrer">Bangladesh Finance Act 2026, Section 157</a> - amendment to the Income Tax Act 2023 Sixth Schedule concerning freelancing and content creation.</li>
+    <li><a href="https://nbr.gov.bd/uploads/acts/Finance_Act_2026.pdf" target="_blank" rel="noopener noreferrer">Bangladesh Finance Act 2026 - official NBR PDF</a> - includes the VAT Act 2012 First Schedule and Income Tax Act 2023 amendments.</li>
+    <li><a href="https://www.bb.org.bd/mediaroom/circulars/fepd/jul222026fepd-122e.pdf" target="_blank" rel="noopener noreferrer">Bangladesh Bank FEPD-1 Circular No. 22, 22 July 2026</a> - freelancer and individual service-export foreign-exchange procedures.</li>
+    <li><a href="https://www.bb.org.bd/mediaroom/circulars/fepd/jul302026fepd-126e.pdf" target="_blank" rel="noopener noreferrer">Bangladesh Bank foreign-exchange circular, 30 July 2026</a> - consolidated foreign-exchange guidance, including freelancer service exports and ERQ provisions.</li>
+    <li><a href="https://nbr.gov.bd/regulations/sros/vat-sros/20/eng/contents/eng" target="_blank" rel="noopener noreferrer">National Board of Revenue VAT SRO directory</a> - check current statutory regulatory orders and amendments.</li>
+    <li><a href="https://support.google.com/adsense/answer/1714397?hl=en" target="_blank" rel="noopener noreferrer">Google AdSense payment methods</a> - country-specific AdSense and YouTube payment options.</li>
+    <li><a href="https://support.google.com/youtube/answer/72902?hl=en" target="_blank" rel="noopener noreferrer">YouTube Partner earnings overview</a> - published revenue-share terms.</li>
+    <li><a href="https://support.upwork.com/hc/en-us/articles/211062538-Learn-about-the-Freelancer-Service-Fee" target="_blank" rel="noopener noreferrer">Upwork Freelancer Service Fee</a> - current variable contract fee information.</li>
+  </ul>
+
+  <p><em>This page provides Bangladesh-focused cash-flow planning and record-readiness information. It does not calculate income tax or VAT payable, decide exemption eligibility, determine a filing obligation or replace confirmation from NBR or an authorised dealer bank.</em></p>
+</section>
+<section class="content-section" id="faqs">
+  <h2>Bangladesh Creator Stack Calculator: frequently asked questions</h2>
+
+  <details>
+    <summary>Does Bangladesh income-tax law include freelancing and content creation in its exempt-income schedule?</summary>
+    <p>Yes. Section 157 of the Finance Act 2026 amended paragraph 21(t) of Part I of the Sixth Schedule to the Income Tax Act 2023 to refer to freelancing and content creation. Whether a particular receipt qualifies depends on the activity and the applicable law. This calculator does not determine exemption eligibility.</p>
+  </details>
+
+  <details>
+    <summary>Are services provided by content creators and freelancers listed as VAT-exempt in Bangladesh?</summary>
+    <p>The Finance Act 2026 amended the First Schedule, Part II, paragraph 8 of the VAT Act 2012 to include services provided by content creators and freelancers in the exempt-services list. Check that the actual service supplied fits the statutory description. Do not automatically apply that treatment to a separate product sale or unrelated transaction.</p>
+  </details>
+
+  <details>
+    <summary>Can I treat all YouTube, sponsorship and affiliate receipts as the same income?</summary>
+    <p>No. Keep platform monetisation, freelance service fees, sponsorships, affiliate commissions, local campaigns and digital-product sales separately identifiable. Their underlying activity and transaction facts may differ.</p>
+  </details>
+
+  <details>
+    <summary>What does Bangladesh Bank require for freelancer service-export receipts?</summary>
+    <p>Bangladesh Bank FE Circular No. 22 describes electronic evidence such as contracts, invoices where available, platform statements, digital communications and inward-remittance messages. Your authorised dealer bank can confirm the documents and purpose code for your payment route.</p>
+  </details>
+
+  <details>
+    <summary>When is Form-C required for a freelancer remittance?</summary>
+    <p>Under FE Circular No. 22, eligible inward remittances up to USD 20,000 or equivalent may be credited without Form-C. Transactions above that amount generally require online Form-C (ICT), subject to other applicable instructions. This is a transaction-level threshold, not an annual income limit.</p>
+  </details>
+
+  <details>
+    <summary>What is the OPGSP limit for small-value service-export proceeds?</summary>
+    <p>FE Circular No. 22 provides a maximum of USD 10,000 or equivalent per transaction through the specified OPGSP route. It is not a universal annual limit for creator earnings.</p>
+  </details>
+
+  <details>
+    <summary>Can a Bangladesh freelancer retain foreign-currency export earnings?</summary>
+    <p>The foreign-exchange framework provides ERQ retention of up to 50% for qualifying software, data entry/processing and other ICT-related services, and up to 30% for other legitimate services. Eligibility and service classification must be confirmed with the authorised dealer bank.</p>
+  </details>
+
+  <details>
+    <summary>Which Google AdSense and YouTube payment methods are listed for Bangladesh?</summary>
+    <p>Google lists cheque and wire transfer for Bangladesh AdSense and YouTube payment accounts. The table does not list EFT or Hyperwallet. Confirm whether your own bank account accepts the selected payment route and ask about its charges.</p>
+  </details>
+
+  <details>
+    <summary>Does this calculator calculate Bangladesh income tax or VAT?</summary>
+    <p>No. It estimates cash flow from the income, fee and exchange-rate inputs you provide. It does not calculate Bangladesh income tax, VAT, withholding, tax credits, refunds or final tax payable. The optional reserve is only a planning amount you choose.</p>
+  </details>
+
+  <details>
+    <summary>What records should Bangladesh creators keep for foreign payments?</summary>
+    <p>Keep platform statements, contracts, invoices, service descriptions, provider fee statements, inward-remittance messages, bank advice, BDT credit records and any tax deduction evidence. Ask your bank whether additional documents are needed for your specific route.</p>
+  </details>
+</section>
+
+    </main>
+
+    <footer>
+      <div class="container">
+        DollarDost | Creator income tools |
+        <a href="/">Back to DollarDost</a>
+      </div>
+    </footer>
+
+    <script>
+      import { calculateCreatorStack } from "../../lib/creator-stack/calculate";
+      import { assessBangladeshWorkspace } from "../../lib/bangladesh-creator-stack/readiness";
+      import {
+        platformPresets,
+        paymentRoutePresets,
+        toEnginePlatformPreset,
+        toEnginePaymentRoute,
+      } from "../../lib/creator-stack/presets";
+      import type {
+        CreatorStackInput,
+        IncomeSource,
+        BusinessExpense,
+        FxRate,
+        TaxReserve,
+      } from "../../lib/creator-stack/types";
+
+      const form = document.querySelector<HTMLFormElement>("#creator-stack-form")!;
+      const sourcesContainer = document.querySelector<HTMLDivElement>("#income-sources")!;
+      const sourceTemplate = document.querySelector<HTMLTemplateElement>("#income-source-template")!;
+      const addSourceButton = document.querySelector<HTMLButtonElement>("#add-income-source")!;
+      const expenseContainer = document.querySelector<HTMLDivElement>("#expense-list")!;
+      const expenseTemplate = document.querySelector<HTMLTemplateElement>("#expense-template")!;
+      const addExpenseButton = document.querySelector<HTMLButtonElement>("#add-business-expense")!;
+      const reportingPeriodEnabled = document.querySelector<HTMLInputElement>("#reporting-period-enabled")!;
+      const reportingPeriodFields = document.querySelector<HTMLDivElement>("#reporting-period-fields")!;
+      const periodStart = document.querySelector<HTMLInputElement>("#period-start")!;
+      const periodEnd = document.querySelector<HTMLInputElement>("#period-end")!;
+      const errorBox = document.querySelector<HTMLDivElement>("#form-error")!;
+      const results = document.querySelector<HTMLElement>("#results")!;
+      const taxEnabled = document.querySelector<HTMLInputElement>("#tax-enabled")!;
+      const taxFields = document.querySelector<HTMLDivElement>("#tax-fields")!;
+      let sourceCounter = 0;
+      let expenseCounter = 0;
+
+      const value = (root: ParentNode, field: string): string => {
+        const element = root.querySelector<HTMLInputElement | HTMLSelectElement>(`[data-field="${field}"]`);
+        return element?.value.trim() ?? "";
+      };
+
+      const numberValue = (root: ParentNode, field: string): number => {
+        const raw = value(root, field);
+        if (raw === "") throw new Error(`Please enter ${field.replaceAll(/([A-Z])/g, " $1").toLowerCase()}.`);
+        const parsed = Number(raw);
+        if (!Number.isFinite(parsed)) throw new Error(`Invalid number for ${field}.`);
+        return parsed;
+      };
+
+      function updateSourceCard(card: HTMLElement) {
+        const category = value(card, "category");
+        const isYouTube = category === "youtube";
+        const youtubeQuestion = card.querySelector<HTMLElement>(".youtube-question")!;
+
+        const receivedCurrency = card.querySelector<HTMLElement>("[data-received-currency]")!;
+        const platformFees = card.querySelector<HTMLElement>(".platform-fees")!;
+        const routeFields = card.querySelector<HTMLElement>(".route-fields")!;
+
+        youtubeQuestion.hidden = !isYouTube;
+
+        const selectedStage = value(card, "amountStage");
+
+        receivedCurrency.hidden = selectedStage !== "net_received";
+        platformFees.hidden = selectedStage !== "contract_amount";
+        routeFields.hidden = selectedStage === "net_received";
+
+        const sourceCurrency = value(card, "currency");
+const payoutCurrency = value(card, "payoutCurrency");
+
+const receivedCurrencySelect =
+  card.querySelector<HTMLSelectElement>('[data-field="receivedCurrency"]')!;
+
+if (selectedStage === "net_received") {
+  receivedCurrencySelect.value = sourceCurrency;
+  receivedCurrencySelect.disabled = true;
+} else {
+  receivedCurrencySelect.disabled = false;
+}
+        const reportingCurrency = (document.querySelector<HTMLSelectElement>("#reporting-currency")!).value;
+        const sourceRate = card.querySelector<HTMLInputElement>('[data-field="sourceReportingRate"]')!;
+        const payoutRate = card.querySelector<HTMLInputElement>('[data-field="payoutReportingRate"]')!;
+
+        sourceRate.required = sourceCurrency !== reportingCurrency;
+        sourceRate.disabled = sourceCurrency === reportingCurrency;
+        if (sourceRate.disabled) sourceRate.value = "";
+
+        payoutRate.required = selectedStage !== "net_received" && payoutCurrency !== reportingCurrency;
+        payoutRate.disabled = selectedStage === "net_received" || payoutCurrency === reportingCurrency;
+        if (payoutRate.disabled) payoutRate.value = "";
+
+        const noProcessing = card.querySelector<HTMLInputElement>('[data-field="noProcessingFee"]')!;
+        const processingPercent = card.querySelector<HTMLInputElement>('[data-field="processingPercent"]')!;
+        const processingFixed = card.querySelector<HTMLInputElement>('[data-field="processingFixed"]')!;
+        processingPercent.required = selectedStage !== "net_received" && !noProcessing.checked;
+        processingFixed.required = selectedStage !== "net_received" && !noProcessing.checked;
+        processingPercent.disabled = selectedStage === "net_received" || noProcessing.checked;
+        processingFixed.disabled = selectedStage === "net_received" || noProcessing.checked;
+
+        routeFields.querySelectorAll<HTMLInputElement | HTMLSelectElement>("input, select").forEach((control) => {
+          if (control.dataset.field === "processingPercent" || control.dataset.field === "processingFixed") return;
+          control.disabled = selectedStage === "net_received";
+        });
+      }
+
+      function refreshPlatformPreset(card: HTMLElement) {
+        const presetSelect = card.querySelector<HTMLSelectElement>('[data-field="platformPreset"]')!;
+        const variantSelect = card.querySelector<HTMLSelectElement>('[data-field="platformVariant"]')!;
+        const variantField = card.querySelector<HTMLElement>("[data-platform-variant-field]")!;
+
+        const presetId = presetSelect.value;
+        variantSelect.replaceChildren();
+
+        const draft = presetId === "manual"
+          ? undefined
+          : platformPresets[presetId as keyof typeof platformPresets];
+
+        if (!draft?.variants?.length) {
+          variantField.hidden = true;
+          return;
+        }
+
+        draft.variants.forEach((variant) => {
+          variantSelect.add(new Option(variant.label, variant.id));
+        });
+
+        variantField.hidden = false;
+      }
+
+
+      function addSource() {
+        sourceCounter += 1;
+        const fragment = sourceTemplate.content.cloneNode(true) as DocumentFragment;
+        const card = fragment.querySelector<HTMLElement>(".source-card")!;
+        card.dataset.sourceId = `income-${sourceCounter}`;
+        card.querySelector<HTMLHeadingElement>("h3")!.textContent = `Income source ${sourceCounter}`;
+
+        card.querySelector<HTMLButtonElement>(".remove")!.addEventListener("click", () => {
+          const removedSourceId = card.dataset.sourceId;
+          card.remove();
+
+          expenseContainer.querySelectorAll<HTMLSelectElement>('[data-field="linkedIncomeSourceId"]').forEach((select) => {
+            if (select.value === removedSourceId) select.value = "";
+          });
+          [...sourcesContainer.querySelectorAll<HTMLElement>(".source-card")].forEach((item, index) => {
+            item.querySelector("h3")!.textContent = `Income source ${index + 1}`;
+          });
+          refreshExpenseSourceOptions();
+
+        });
+
+        const categorySelect = card.querySelector<HTMLSelectElement>('[data-field="category"]')!;
+        const stageSelect = card.querySelector<HTMLSelectElement>('[data-field="amountStage"]')!;
+        const youtubeRadios = [...card.querySelectorAll<HTMLInputElement>('[data-field="youtubeStage"]')];
+        let selectedYoutubeRadio: HTMLInputElement | null =
+          youtubeRadios.find((radio) => radio.checked) ?? null;
+
+        categorySelect.addEventListener("change", () => {
+          if (categorySelect.value !== "youtube") {
+            youtubeRadios.forEach((radio) => {
+              radio.checked = false;
+            });
+            selectedYoutubeRadio = null;
+          }
+
+          updateSourceCard(card);
+        });
+
+        stageSelect.addEventListener("change", () => updateSourceCard(card));
+        card.querySelector<HTMLSelectElement>('[data-field="currency"]')!.addEventListener("change", () => updateSourceCard(card));
+        card.querySelector<HTMLSelectElement>('[data-field="payoutCurrency"]')!.addEventListener("change", () => updateSourceCard(card));
+
+        youtubeRadios.forEach((radio) => {
+          radio.addEventListener("click", () => {
+            if (selectedYoutubeRadio !== radio) return;
+
+            radio.checked = false;
+            selectedYoutubeRadio = null;
+          });
+
+          radio.addEventListener("change", () => {
+            youtubeRadios.forEach((otherRadio) => {
+              if (otherRadio !== radio) otherRadio.checked = false;
+            });
+
+            selectedYoutubeRadio = radio;
+          });
+        });
+        card.querySelector<HTMLSelectElement>('[data-field="platformPreset"]')!.addEventListener("change", () => {
+          refreshPlatformPreset(card);
+        });
+
+        card.querySelector<HTMLSelectElement>('[data-field="paymentRoutePreset"]')!.addEventListener("change", () => {
+          const routeId = value(card, "paymentRoutePreset");
+
+          if (routeId !== "manual") {
+            const routeDraft = paymentRoutePresets[routeId as keyof typeof paymentRoutePresets];
+
+            if (routeDraft) {
+              card.querySelector<HTMLInputElement>('[data-field="providerName"]')!.value = routeDraft.provider;
+              card.querySelector<HTMLInputElement>('[data-field="payoutCountryCode"]')!.value =
+                routeDraft.corridor.payoutCountryCode;
+              card.querySelector<HTMLSelectElement>('[data-field="payoutCurrency"]')!.value =
+                routeDraft.corridor.toCurrency;
+            }
+          }
+        });
+
+
+
+        card.querySelector<HTMLInputElement>('[data-field="noProcessingFee"]')!.addEventListener("change", () => updateSourceCard(card));
+        sourcesContainer.append(fragment);
+        updateSourceCard(card);
+
+        const cashDate = card.querySelector<HTMLInputElement>('[data-field="cashDate"]')!;
+        cashDate.required = reportingPeriodEnabled.checked;
+        cashDate.closest<HTMLElement>("[data-cash-date-field]")!.hidden = !reportingPeriodEnabled.checked;
+
+        refreshExpenseSourceOptions();
+
+      }
+
+      function updateExpenseCard(card: HTMLElement) {
+        const currency = value(card, "currency").toUpperCase();
+        const reportingCurrency = document.querySelector<HTMLSelectElement>("#reporting-currency")!.value;
+        const fxField = card.querySelector<HTMLElement>("[data-expense-fx-field]")!;
+        const fxInput = card.querySelector<HTMLInputElement>('[data-field="fxRate"]')!;
+        const needsRate = currency !== "" && currency !== reportingCurrency;
+
+        fxField.hidden = !needsRate;
+        fxInput.required = needsRate;
+        fxInput.disabled = !needsRate;
+
+        if (!needsRate) fxInput.value = "";
+      }
+
+      function refreshExpenseSourceOptions() {
+        const sources = [...sourcesContainer.querySelectorAll<HTMLElement>(".source-card")];
+
+        expenseContainer.querySelectorAll<HTMLSelectElement>('[data-field="linkedIncomeSourceId"]').forEach((select) => {
+          const previousValue = select.value;
+          select.replaceChildren(new Option("Not linked to a specific source", ""));
+
+          sources.forEach((source, index) => {
+            select.add(new Option(
+              value(source, "name") || `Income source ${index + 1}`,
+              source.dataset.sourceId || "",
+            ));
+          });
+
+          select.value = sources.some((source) => source.dataset.sourceId === previousValue)
+            ? previousValue
+            : "";
+        });
+      }
+
+      function addExpense() {
+        expenseCounter += 1;
+
+        const fragment = expenseTemplate.content.cloneNode(true) as DocumentFragment;
+        const card = fragment.querySelector<HTMLElement>(".expense-card")!;
+        card.dataset.expenseId = `expense-${expenseCounter}`;
+        card.querySelector<HTMLHeadingElement>("h3")!.textContent = `Business expense ${expenseCounter}`;
+
+        card.querySelector<HTMLButtonElement>(".remove")!.addEventListener("click", () => {
+          card.remove();
+
+          [...expenseContainer.querySelectorAll<HTMLElement>(".expense-card")].forEach((item, index) => {
+            item.querySelector("h3")!.textContent = `Business expense ${index + 1}`;
+          });
+        });
+
+        card.querySelector<HTMLSelectElement>('[data-field="currency"]')!.addEventListener("change", () => {
+          updateExpenseCard(card);
+        });
+
+        expenseContainer.append(fragment);
+        updateExpenseCard(card);
+        refreshExpenseSourceOptions();
+      }
+
+      addExpenseButton.addEventListener("click", addExpense);
+
+      reportingPeriodEnabled.addEventListener("change", () => {
+        const enabled = reportingPeriodEnabled.checked;
+        reportingPeriodFields.hidden = !enabled;
+        periodStart.required = enabled;
+        periodEnd.required = enabled;
+
+        sourcesContainer.querySelectorAll<HTMLElement>(".source-card").forEach((card) => {
+          const cashDate = card.querySelector<HTMLInputElement>('[data-field="cashDate"]');
+          if (cashDate) {
+            cashDate.required = enabled;
+            cashDate.closest<HTMLElement>("[data-cash-date-field]")!.hidden = !enabled;
+          }
+        });
+      });
+      addSourceButton.addEventListener("click", addSource);
+      document.querySelector<HTMLSelectElement>("#reporting-currency")!.addEventListener("change", () => {
+        sourcesContainer.querySelectorAll<HTMLElement>(".source-card").forEach(updateSourceCard);
+        expenseContainer.querySelectorAll<HTMLElement>(".expense-card").forEach(updateExpenseCard);
+      });
+      taxEnabled.addEventListener("change", () => {
+        taxFields.hidden = !taxEnabled.checked;
+        document.querySelector<HTMLInputElement>("#tax-percent")!.required = taxEnabled.checked;
+        document.querySelector<HTMLInputElement>("#tax-eligibility-confirmed")!.required = taxEnabled.checked;
+      });
+
+      function formatMoney(amount: number, currency: string): string {
+        try {
+          return new Intl.NumberFormat(undefined, {
+            style: "currency",
+            currency,
+            maximumFractionDigits: 2,
+          }).format(amount);
+        } catch {
+          return `${amount.toFixed(2)} ${currency}`;
+        }
+      }
+
+      function metric(label: string, amount: number, currency: string, highlight = false): HTMLElement {
+        const box = document.createElement("div");
+        box.className = `metric${highlight ? " highlight" : ""}`;
+        const caption = document.createElement("span");
+        caption.textContent = label;
+        const strong = document.createElement("strong");
+        strong.textContent = formatMoney(amount, currency);
+        box.append(caption, strong);
+        return box;
+      }
+
+      function renderResults(result: ReturnType<typeof calculateCreatorStack>) {
+        const metrics = document.querySelector<HTMLDivElement>("#result-metrics")!;
+        metrics.replaceChildren(
+          metric("After fees & reserve (before expenses)", result.estimatedTakeHome, result.reportingCurrency, true),
+          metric("Income entered", result.totalEnteredIncome, result.reportingCurrency),
+          metric("Total modeled deductions", result.totalDeductions, result.reportingCurrency),
+          metric("Platform fees", result.totalPlatformFees, result.reportingCurrency),
+          metric("FX costs", result.totalFxCost, result.reportingCurrency),
+          metric("Payment processing", result.totalPaymentProcessingFees, result.reportingCurrency),
+          metric("Tax reserve estimate", result.estimatedTaxReserve, result.reportingCurrency),
+          metric("Before tax reserve", result.amountBeforeTaxReserve, result.reportingCurrency),
+          metric("Payment-route costs", result.totalPaymentRouteCosts, result.reportingCurrency),
+          metric("Total paid business expenses", result.totalPaidExpensesReporting, result.reportingCurrency),
+          metric("Outstanding business expenses", result.totalUnpaidExpensesReporting, result.reportingCurrency),
+          metric("Cash after paid expenses (before reserve)", result.cashAfterPaidExpenses, result.reportingCurrency),
+          metric("Estimated available cash (after reserve)", result.estimatedAvailableCash, result.reportingCurrency),
+          metric("Projected cash after all expenses and reserve", result.projectedCashAfterAllExpensesAndReserve, result.reportingCurrency),
+        );
+
+        const breakdown = document.querySelector<HTMLDivElement>("#source-breakdown")!;
+        breakdown.replaceChildren();
+        const table = document.createElement("table");
+        table.className = "result-table";
+        const headings = ["Income source", "Platform fee preset", "Preset status", "Entered", "Platform fee", "FX cost", "Processing", "Received"];
+        const head = document.createElement("tr");
+        headings.forEach((heading) => {
+          const th = document.createElement("th");
+          th.textContent = heading;
+          head.append(th);
+        });
+        const thead = document.createElement("thead");
+        thead.append(head);
+        const tbody = document.createElement("tbody");
+        result.sourceResults.forEach((source) => {
+          const row = document.createElement("tr");
+          const cells = [
+            source.sourceName,
+            source.platformFeePresetLabel ?? "-",
+            source.platformFeePresetVerificationStatus === "verified"
+              ? "Verified"
+              : source.platformFeePresetVerificationStatus === "user_entered"
+                ? "User-entered"
+                : source.platformFeePresetVerificationStatus === "estimate"
+                  ? "Estimate"
+                  : source.platformFeePresetVerificationStatus === "unverified"
+                    ? "Unverified"
+                    : "-",
+            formatMoney(source.originalAmount, source.currency),
+            formatMoney(source.platformFee, source.currency),
+            formatMoney(source.fxCost, source.payoutCurrency),
+            formatMoney(source.paymentProcessingFee, source.payoutCurrency),
+            formatMoney(source.amountReceived, source.payoutCurrency),
+          ];
+          cells.forEach((content) => {
+            const td = document.createElement("td");
+            td.textContent = content;
+            row.append(td);
+          });
+          tbody.append(row);
+        });
+        table.append(thead, tbody);
+        breakdown.append(table);
+        const expenseBox = document.querySelector<HTMLDivElement>("#expense-breakdown")!;
+        expenseBox.replaceChildren();
+
+        if (result.expenseResults.length === 0) {
+          expenseBox.textContent = "No business expenses entered.";
+        } else {
+          const expenseTable = document.createElement("table");
+          expenseTable.className = "result-table";
+
+          const expenseHeadings = ["Expense", "Category", "Status", "Date", "Entered amount", "Reporting amount", "Conversion"];
+          const expenseHead = document.createElement("tr");
+
+          expenseHeadings.forEach((heading) => {
+            const th = document.createElement("th");
+            th.textContent = heading;
+            expenseHead.append(th);
+          });
+
+          const expenseThead = document.createElement("thead");
+          expenseThead.append(expenseHead);
+
+          const expenseTbody = document.createElement("tbody");
+
+          result.expenseResults.forEach((expense) => {
+            const row = document.createElement("tr");
+            const cells = [
+              expense.description,
+              expense.category,
+              expense.status === "paid" ? "Paid" : "Unpaid",
+              expense.date,
+              formatMoney(expense.amount, expense.currency),
+              formatMoney(expense.reportingAmount, result.reportingCurrency),
+              expense.currency.toUpperCase() === result.reportingCurrency.toUpperCase()
+                ? "No FX conversion"
+                : expense.isEstimate
+                  ? "User-entered FX estimate"
+                  : "Verified FX rate",
+            ];
+
+            cells.forEach((content) => {
+              const td = document.createElement("td");
+              td.textContent = content;
+              row.append(td);
+            });
+
+            expenseTbody.append(row);
+          });
+
+          expenseTable.append(expenseThead, expenseTbody);
+          expenseBox.append(expenseTable);
+        }
+
+        const leakBox = document.querySelector<HTMLDivElement>("#leak-breakdown")!;
+        leakBox.replaceChildren();
+        if (result.leakReport.length === 0) {
+          leakBox.textContent = "No modeled fee leakage was reported from the values entered.";
+        } else {
+          const list = document.createElement("ul");
+          list.className = "result-list";
+          result.leakReport.forEach((leak) => {
+            const item = document.createElement("li");
+            item.textContent =
+              `${leak.sourceName}: ${leak.leakType} - ${formatMoney(leak.costReporting, result.reportingCurrency)}. ${leak.action}` +
+              (leak.isEstimate ? " (Estimate / unverified input)" : "");
+            list.append(item);
+          });
+          leakBox.append(list);
+        }
+
+        const complianceBox = document.querySelector<HTMLDivElement>("#compliance-breakdown")!;
+        complianceBox.replaceChildren();
+        if (result.complianceChecklist.length === 0) {
+          complianceBox.textContent = "No verified compliance rules were supplied to this calculation. Check the rules that apply to your own circumstances.";
+        } else {
+          const list = document.createElement("ul");
+          list.className = "result-list";
+          result.complianceChecklist.forEach((entry) => {
+            const item = document.createElement("li");
+            item.textContent = `${entry.label}: ${entry.appliesComputed ? "Potentially applies - review" : "Not matched by the entered conditions"} (${entry.jurisdiction}). ${entry.why}`;
+            list.append(item);
+          });
+          complianceBox.append(list);
+        }
+
+        results.style.display = "block";
+        results.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function buildInput(): CreatorStackInput {
+        const reportingCurrency = document.querySelector<HTMLSelectElement>("#reporting-currency")!.value;
+        const cards = [...sourcesContainer.querySelectorAll<HTMLElement>(".source-card")];
+        if (cards.length === 0) throw new Error("Add at least one income source.");
+
+        const fxRatesToReporting: Record<string, FxRate> = {};
+        const addReportingRate = (currency: string, rawRate: string) => {
+          if (currency === reportingCurrency) return;
+          if (!rawRate) throw new Error(`Enter the ${currency} to ${reportingCurrency} reporting exchange rate.`);
+          const rate = Number(rawRate);
+          if (!Number.isFinite(rate) || rate <= 0) throw new Error(`The ${currency} to ${reportingCurrency} rate must be greater than zero.`);
+
+          const key = `${currency}_${reportingCurrency}`;
+          const existing = fxRatesToReporting[key];
+
+          if (existing && Math.abs(existing.rate - rate) > 1e-12) {
+            throw new Error(`Use the same ${currency} to ${reportingCurrency} exchange rate for income and expenses.`);
+          }
+
+          fxRatesToReporting[key] = existing ?? {
+            rate,
+            verificationStatus: "user_entered",
+            note: "Exchange rate entered by the user.",
+          };
+        };
+
+        const incomeSources: IncomeSource[] = cards.map((card, index) => {
+          const category = value(card, "category") as IncomeSource["category"];
+          let amountStage = value(card, "amountStage") as IncomeSource["amountStage"];
+
+
+          const currency = value(card, "currency").toUpperCase();
+          const amount = numberValue(card, "amount");
+          const clientCountryCode = value(card, "clientCountryCode").toUpperCase();
+          const isUsChoice = value(card, "isUsSource");
+          const isUsSource = isUsChoice === "unknown" ? undefined : isUsChoice === "yes";
+
+          let platformFeePercent = 0;
+          let platformFixedFee = 0;
+          let platformFixedFeeCurrency: "source" | "payout" = "source";
+
+          if (amountStage === "contract_amount") {
+            platformFeePercent = numberValue(card, "platformFeePercent");
+            platformFixedFee = numberValue(card, "platformFixedFee");
+            platformFixedFeeCurrency = value(card, "platformFixedFeeCurrency") as "source" | "payout";
+          }
+
+          const source: IncomeSource = {
+            id: card.dataset.sourceId || `income-${index + 1}`,
+            name: value(card, "name"),
+            category,
+            amount,
+            currency,
+            amountStage,
+            platformFeePercent,
+            platformFixedFee,
+            platformFixedFeeCurrency,
+            clientCountryCode,
+            clientType: value(card, "clientType") as IncomeSource["clientType"],
+            isUsSource,
+          };
+          if (amountStage === "contract_amount") {
+            const platformPresetId = value(card, "platformPreset");
+
+            if (platformPresetId !== "manual") {
+              const platformDraft = platformPresets[
+                platformPresetId as keyof typeof platformPresets
+              ];
+
+              if (!platformDraft) {
+                throw new Error("Select a valid platform preset.");
+              }
+
+              let effectiveDraft = platformDraft;
+
+              if (platformDraft.variants?.length) {
+                const variantId = value(card, "platformVariant");
+                const variant = platformDraft.variants.find((item) => item.id === variantId);
+
+                if (!variant) {
+                  throw new Error(`Select a fee type for ${platformDraft.provider}.`);
+                }
+
+                effectiveDraft = {
+                  ...platformDraft,
+                  id: `${platformDraft.id}_${variant.id}`,
+                  fee: variant.fee,
+                  note: `${platformDraft.note} ${variant.note}`,
+                };
+              }
+
+              const enteredPlatformFee = {
+                percent: numberValue(card, "platformFeePercent"),
+                fixedAmount: numberValue(card, "platformFixedFee"),
+                fixedCurrency: value(card, "platformFixedFeeCurrency") as "source" | "payout",
+              };
+
+              source.platformFeePreset = toEnginePlatformPreset(
+                effectiveDraft,
+                enteredPlatformFee,
+              );
+            }
+          }
+
+
+          if (reportingPeriodEnabled.checked) {
+            source.cashDate = value(card, "cashDate");
+          }
+
+          if (amountStage === "net_received") {
+            const receivedCurrency = value(card, "receivedCurrency").toUpperCase() || currency;
+            source.receivedCurrency = receivedCurrency;
+            addReportingRate(receivedCurrency, value(card, "sourceReportingRate"));
+          } else {
+            const payoutCurrency = value(card, "payoutCurrency").toUpperCase();
+            addReportingRate(currency, value(card, "sourceReportingRate"));
+            addReportingRate(payoutCurrency, value(card, "payoutReportingRate"));
+
+            const noProcessingFee = card.querySelector<HTMLInputElement>('[data-field="noProcessingFee"]')!.checked;
+            let processingFee: IncomeSource["paymentRoute"] extends infer _T ? import("../../lib/creator-stack/types").PaymentFeeModel : never;
+
+            if (noProcessingFee) {
+              processingFee = { kind: "none" };
+            } else {
+              const percent = numberValue(card, "processingPercent");
+              const fixedAmount = numberValue(card, "processingFixed");
+              processingFee = {
+                kind: "percentage_plus_fixed",
+                percentageFee: {
+                  percent,
+                  basis: value(card, "processingBasis") as "source_amount" | "payout_amount",
+                },
+                fixedFee: {
+                  amount: fixedAmount,
+                  currency: value(card, "processingFixedCurrency") as "source" | "payout",
+                },
+              };
+            }
+
+            const routePresetId = value(card, "paymentRoutePreset");
+
+            if (routePresetId !== "manual") {
+              const routeDraft = paymentRoutePresets[
+                routePresetId as keyof typeof paymentRoutePresets
+              ];
+
+              if (!routeDraft) {
+                throw new Error("Select a valid payment-route preset.");
+              }
+
+              if (
+                currency !== routeDraft.corridor.fromCurrency ||
+                payoutCurrency !== routeDraft.corridor.toCurrency ||
+                value(card, "payoutCountryCode").toUpperCase() !== routeDraft.corridor.payoutCountryCode
+              ) {
+                throw new Error(
+                  `${routeDraft.provider} preset currently represents the ${routeDraft.corridor.fromCurrency} to ${routeDraft.corridor.toCurrency} route for ${routeDraft.corridor.payoutCountryCode}. Adjust the source and payout currencies/country or choose Manual.`
+                );
+              }
+
+              source.paymentRoute = toEnginePaymentRoute(
+                routeDraft,
+                numberValue(card, "referenceExchangeRate"),
+                numberValue(card, "fxMarkupPercent"),
+                processingFee,
+              );
+            } else {
+                source.paymentRoute = {
+                  providerName: value(card, "providerName"),
+                  payoutCountryCode: value(card, "payoutCountryCode").toUpperCase(),
+                  payoutCurrency,
+                  referenceExchangeRate: numberValue(card, "referenceExchangeRate"),
+                  fxMarkupPercent: numberValue(card, "fxMarkupPercent"),
+                  processingFee,
+                  availability: "unknown",
+                  availabilityNote: "Availability has not been independently confirmed.",
+                  verificationStatus: "user_entered",
+                  note: "Payment route values entered by the user; not provider-verified.",
+                };
+            }
+          }
+
+          return source;
+        });
+
+        const reportingPeriod = reportingPeriodEnabled.checked
+          ? {
+              startDate: periodStart.value,
+              endDate: periodEnd.value,
+            }
+          : undefined;
+
+        const businessExpenses: BusinessExpense[] = [
+          ...expenseContainer.querySelectorAll<HTMLElement>(".expense-card"),
+        ].map((card, index) => {
+          const currency = value(card, "currency").toUpperCase();
+
+          if (currency !== reportingCurrency) {
+            addReportingRate(currency, value(card, "fxRate"));
+          }
+
+          const linkedIncomeSourceId = value(card, "linkedIncomeSourceId");
+          const note = value(card, "note");
+
+          const expense: BusinessExpense = {
+            id: card.dataset.expenseId || `expense-${index + 1}`,
+            description: value(card, "description"),
+            category: value(card, "category") as BusinessExpense["category"],
+            amount: numberValue(card, "amount"),
+            currency,
+            date: value(card, "date"),
+            status: value(card, "status") as BusinessExpense["status"],
+          };
+
+          if (linkedIncomeSourceId) {
+            expense.linkedIncomeSourceId = linkedIncomeSourceId;
+          }
+
+          if (note) {
+            expense.note = note;
+          }
+
+          return expense;
+        });
+        const taxIsEnabled = taxEnabled.checked;
+        const taxPercentInput = document.querySelector<HTMLInputElement>("#tax-percent")!;
+        const eligibilityConfirmed = document.querySelector<HTMLInputElement>("#tax-eligibility-confirmed")!.checked;
+
+        if (taxIsEnabled && !eligibilityConfirmed) {
+          throw new Error("To include a tax reserve estimate, independently confirm the tax treatment and eligibility for your planning assumption.");
+        }
+
+        const taxReserve: TaxReserve = {
+          enabled: taxIsEnabled,
+          percent: taxIsEnabled ? Number(taxPercentInput.value) : 0,
+          base: document.querySelector<HTMLSelectElement>("#tax-base")!.value as TaxReserve["base"],
+          verificationStatus: "user_entered",
+          eligibility: {
+            status: taxIsEnabled && eligibilityConfirmed ? "confirmed" : "not_confirmed",
+            note: "User-entered planning reserve. This is not a determination of tax payable.",
+          },
+          note: "Planning estimate only; not tax payable.",
+        };
+
+        return {
+          incomeSources,
+          ...(reportingPeriod ? { reportingPeriod } : {}),
+          businessExpenses,
+          reportingCurrency,
+          taxReserve,
+          fxRatesToReporting,
+          future: {
+            whatIfEnabled: false,
+            exportEnabled: false,
+          },
+        };
+      }
+
+      const clearFieldValidationMessage = (event: Event) => {
+        const control = event.target;
+
+        if (
+          !(control instanceof HTMLInputElement) &&
+          !(control instanceof HTMLSelectElement) &&
+          !(control instanceof HTMLTextAreaElement)
+        ) {
+          return;
+        }
+
+        const field = control.closest<HTMLElement>(".field");
+        const message = field?.querySelector<HTMLElement>("[data-validation-error]");
+
+        if (!message) return;
+
+        if (control.validity.valid) {
+          message.remove();
+          return;
+        }
+
+        const label = field?.querySelector("label")?.textContent?.trim();
+        const validationMessage =
+          control.validationMessage || "Please complete this field.";
+
+        message.textContent = label
+          ? `${label}: ${validationMessage}`
+          : validationMessage;
+      };
+
+      form.addEventListener("input", clearFieldValidationMessage);
+      form.addEventListener("change", clearFieldValidationMessage);
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        errorBox.style.display = "none";
+        errorBox.textContent = "";
+
+        try {
+          // Remove messages from the previous submission.
+          form.querySelectorAll<HTMLElement>("[data-validation-error]").forEach((message) => {
+            message.remove();
+          });
+
+          const invalidControls = form.querySelectorAll<
+            HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+          >("input:invalid, select:invalid, textarea:invalid");
+
+          invalidControls.forEach((control) => {
+            const collapsedSection = control.closest("details");
+            if (collapsedSection) collapsedSection.open = true;
+
+            const field = control.closest<HTMLElement>(".field");
+            const validationMessage =
+              control.validationMessage || "Please complete this field.";
+
+            if (field) {
+              const message = document.createElement("p");
+              message.className = "field-validation-error";
+              message.dataset.validationError = "true";
+              message.setAttribute("role", "alert");
+
+              const label = field.querySelector("label")?.textContent?.trim();
+              message.textContent = label
+                ? `${label}: ${validationMessage}`
+                : validationMessage;
+
+              field.append(message);
+            } else if (!errorBox.textContent) {
+              errorBox.textContent = validationMessage;
+              errorBox.style.display = "block";
+            }
+          });
+
+          // Keep the previous results visible if validation fails.
+          if (!form.reportValidity()) return;
+
+          results.style.display = "none";
+          const input = buildInput();
+          const result = calculateCreatorStack(input);
+          renderResults(result);
+
+        } catch (error) {
+          errorBox.textContent = error instanceof Error ? error.message : "Something went wrong. Check your entries and try again.";
+          errorBox.style.display = "block";
+          errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      });
+
+      // Bangladesh country-specific workspace switching
+      const bdWorkspaceButtons = Array.from(
+        document.querySelectorAll<HTMLButtonElement>("[data-bd-workspace-target]")
+      );
+      const bdWorkspacePanels = Array.from(
+        document.querySelectorAll<HTMLElement>("#bd-income-tax-workspace, #bd-platform-workspace, #bd-export-workspace, #bd-vat-workspace")
+      );
+
+      bdWorkspaceButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const target = button.dataset.bdWorkspaceTarget;
+          const panel = document.querySelector<HTMLElement>(`#bd-${target}-workspace`);
+          if (!panel) return;
+          const alreadyOpen = button.getAttribute("aria-expanded") === "true";
+          bdWorkspaceButtons.forEach((item) => item.setAttribute("aria-expanded", "false"));
+          bdWorkspacePanels.forEach((item) => { item.hidden = true; item.style.display = "none"; });
+          if (!alreadyOpen) {
+            panel.hidden = false;
+            panel.style.display = "block";
+            button.setAttribute("aria-expanded", "true");
+            panel.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+      });
+
+      document.querySelectorAll<HTMLFormElement>("[data-bd-assessment]").forEach((assessmentForm) => {
+        assessmentForm.addEventListener("submit", (event) => {
+          event.preventDefault();
+          if (!assessmentForm.reportValidity()) return;
+
+          const result = assessmentForm.querySelector<HTMLElement>("[data-bd-result]")!;
+          const workspace = assessmentForm.dataset.bdAssessment as
+            | "income-tax" | "platform" | "export" | "vat";
+          const formData = new FormData(assessmentForm);
+          const answers: Record<string, string> = {};
+
+          for (const [key, entry] of formData.entries()) {
+            if (typeof entry === "string" && key !== "incomeType") answers[key] = entry;
+          }
+
+          const incomeTypes = formData.getAll("incomeType").map(String);
+          const assessment = assessBangladeshWorkspace(workspace, answers, incomeTypes);
+          result.replaceChildren();
+
+          const heading = document.createElement("h3");
+          heading.textContent = assessment.status === "incomplete"
+            ? "More information required"
+            : assessment.status === "needs_review"
+              ? "Further evidence or review required"
+              : "Information entered - ready for professional review";
+          result.append(heading);
+
+          const summary = document.createElement("p");
+          summary.textContent = `${assessment.confirmed} confirmed | ${assessment.outstanding} outstanding | ${assessment.requiringReview} requiring verification`;
+          result.append(summary);
+
+          if (assessment.selectedIncomeTypes.length) {
+            const income = document.createElement("p");
+            income.textContent = "Selected income streams: " + assessment.selectedIncomeTypes.join(", ");
+            result.append(income);
+          }
+
+          if (assessment.missing.length) {
+            const missingHeading = document.createElement("h4");
+            missingHeading.textContent = "Missing information";
+            result.append(missingHeading);
+
+            const list = document.createElement("ul");
+            assessment.missing.forEach((item) => {
+              const li = document.createElement("li");
+              li.textContent = item;
+              list.append(li);
+            });
+            result.append(list);
+          }
+
+          const detailHeading = document.createElement("h4");
+          detailHeading.textContent = "Assessment details";
+          result.append(detailHeading);
+
+          const details = document.createElement("ul");
+          assessment.details.forEach((item) => {
+            const li = document.createElement("li");
+              li.textContent = `${item.label}: ${item.value || "Not provided"} - ${item.state}`;
+            details.append(li);
+          });
+          result.append(details);
+
+          assessment.notes.forEach((note) => {
+            const paragraph = document.createElement("p");
+            paragraph.className = "pk-assessment-note";
+            paragraph.textContent = note;
+            result.append(paragraph);
+          });
+
+          const disclaimer = document.createElement("p");
+          disclaimer.className = "pk-assessment-note";
+          disclaimer.textContent = "This is an information-readiness assessment based on your answers. It does not calculate tax payable, decide exemption or VAT eligibility, determine registration or filing obligations, or confirm compliance. Verify current law, transaction facts and bank requirements with the relevant Bangladesh authority, authorised dealer bank or qualified professional.";
+          result.append(disclaimer);
+
+          result.hidden = false;
+          result.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      });
+      addSource();
+    </script>
+  </body>
+</html>

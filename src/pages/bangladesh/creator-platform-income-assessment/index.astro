@@ -1,0 +1,242 @@
+---
+const title = "Bangladesh Creator Platform Income Assessment";
+const description = "Reconcile Bangladesh creator platform revenue, deductions, payout statements, tax deductions and bank credits.";
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title} | DollarDost</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href="https://dollardost.pages.dev/bangladesh/creator-platform-income-assessment/" />
+</head>
+<body>
+<main class="container">
+  <nav><a href="/creator-stack-bdt-calculator/">Back to BDT Creator Stack Calculator</a></nav>
+  <header>
+    <h1>Creator Platform Income Assessment for Bangladesh</h1>
+    <p>{description}</p>
+    <p>This standalone Bangladesh readiness workspace uses the same assessment engine as the BDT Creator Stack. It organises records for review; it is not a tax filing system or a legal determination.</p>
+  </header>
+
+  <section class="panel">
+    <h2>Bangladesh Creator Platform Income Assessment</h2>
+    <form data-bd-assessment="platform" novalidate>
+      <div class="form-grid">
+        <div class="field">
+  <label for="bd-platformrecords">Platform earnings statements</label>
+  <select id="bd-platformrecords" name="platformRecords" required>
+    <option value="">Select status</option>
+    <option value="yes">Yes / evidence available</option>
+    <option value="no">No / missing</option>
+    <option value="unsure">Unsure / needs review</option>
+  </select>
+</div>
+<div class="field">
+  <label for="bd-grossrevenue">Gross revenue recorded separately</label>
+  <select id="bd-grossrevenue" name="grossRevenue" required>
+    <option value="">Select status</option>
+    <option value="yes">Yes / evidence available</option>
+    <option value="no">No / missing</option>
+    <option value="unsure">Unsure / needs review</option>
+  </select>
+</div>
+<div class="field">
+  <label for="bd-platformdeductions">Platform deductions recorded</label>
+  <select id="bd-platformdeductions" name="platformDeductions" required>
+    <option value="">Select status</option>
+    <option value="yes">Yes / evidence available</option>
+    <option value="no">No / missing</option>
+    <option value="unsure">Unsure / needs review</option>
+  </select>
+</div>
+<div class="field">
+  <label for="bd-taxdeductions">Tax deductions identified</label>
+  <select id="bd-taxdeductions" name="taxDeductions" required>
+    <option value="">Select status</option>
+    <option value="yes">Yes / evidence available</option>
+    <option value="no">No / missing</option>
+    <option value="unsure">Unsure / needs review</option>
+  </select>
+</div>
+<div class="field">
+  <label for="bd-payoutstatements">Payout statements retained</label>
+  <select id="bd-payoutstatements" name="payoutStatements" required>
+    <option value="">Select status</option>
+    <option value="yes">Yes / evidence available</option>
+    <option value="no">No / missing</option>
+    <option value="unsure">Unsure / needs review</option>
+  </select>
+</div>
+<div class="field">
+  <label for="bd-bankcredits">Bank credits identified</label>
+  <select id="bd-bankcredits" name="bankCredits" required>
+    <option value="">Select status</option>
+    <option value="yes">Yes / evidence available</option>
+    <option value="no">No / missing</option>
+    <option value="unsure">Unsure / needs review</option>
+  </select>
+</div>
+<div class="field">
+  <label for="bd-reconciliation">Platform-to-bank reconciliation</label>
+  <select id="bd-reconciliation" name="reconciliation" required>
+    <option value="">Select status</option>
+    <option value="yes">Yes / evidence available</option>
+    <option value="no">No / missing</option>
+    <option value="unsure">Unsure / needs review</option>
+  </select>
+</div>
+      </div>
+      <h2>Income streams</h2>
+<div class="check-grid"><label class="check"><input type="checkbox" name="incomeType" value="YouTube"> YouTube</label>
+<label class="check"><input type="checkbox" name="incomeType" value="Facebook"> Facebook</label>
+<label class="check"><input type="checkbox" name="incomeType" value="Sponsorships"> Sponsorships</label>
+<label class="check"><input type="checkbox" name="incomeType" value="Affiliate commissions"> Affiliate commissions</label>
+<label class="check"><input type="checkbox" name="incomeType" value="Freelance services"> Freelance services</label>
+<label class="check"><input type="checkbox" name="incomeType" value="Digital products"> Digital products</label>
+<label class="check"><input type="checkbox" name="incomeType" value="Other creator income"> Other creator income</label></div>
+      <button type="submit">Assess Platform Income Records</button>
+      <div class="result" data-bd-result hidden aria-live="polite"></div>
+    </form>
+  </section>
+
+  <section class="guide">
+    <h2>Bangladesh guide</h2>
+    <p>For Bangladesh creators, reconcile the platform's gross earnings with platform fees, tax deductions, payout statements and the amount credited through the receiving bank or payment channel. Google lists cheque and wire transfer as available AdSense and YouTube payment methods for Bangladesh; availability of a method does not establish its bank charges or the net amount received. Enter actual provider charges from your own statement rather than assuming a standard fee.</p>
+    <h3>How to use this assessment</h3>
+    <ol>
+      <li>Select the options that accurately describe your own records.</li>
+      <li>Use the unsure option when the legal or documentary position has not been checked.</li>
+      <li>Keep the underlying statements, invoices, contracts and bank evidence available.</li>
+      <li>Submit the form to identify missing records and matters requiring review.</li>
+    </ol>
+    <h3>Official references</h3>
+    <ul>
+      <li><a href="https://bdlaws.minlaw.gov.bd/" target="_blank" rel="noopener">Bangladesh Laws — official legislation database</a></li>
+      <li><a href="https://nbr.gov.bd/" target="_blank" rel="noopener">National Board of Revenue (NBR)</a></li>
+      <li><a href="https://www.bb.org.bd/" target="_blank" rel="noopener">Bangladesh Bank</a></li>
+    </ul>
+    <p class="caution">This assessment does not calculate final tax payable, refund, exemption eligibility, VAT payable or statutory registration obligation. Confirm the applicable current law and your facts with the relevant authority or a qualified Bangladesh professional.</p>
+  </section>
+
+  <section class="guide" id="faqs">
+    <h2>Frequently asked questions</h2>
+    <details><summary>Should I record gross platform revenue or only the bank deposit?</summary><p>Keep both. Record gross earnings, platform deductions, tax deductions and net payout separately.</p></details>
+<details><summary>Are YouTube and AdSense wire transfers available in Bangladesh?</summary><p>Google&#39;s payment-method information lists wire transfer and cheque for Bangladesh. Confirm current account availability in your own payment profile.</p></details>
+<details><summary>Are sponsorships automatically treated like platform advertising income?</summary><p>No. Record sponsorship contracts and payments separately for classification and tax review.</p></details>
+<details><summary>Does this assessment calculate tax on platform income?</summary><p>No. It checks whether statements, deductions and bank credits are organised and reconciled.</p></details>
+  </section>
+</main>
+
+<script>
+import { assessBangladeshWorkspace } from "../../../lib/bangladesh-creator-stack/readiness";
+
+const form = document.querySelector<HTMLFormElement>("[data-bd-assessment]");
+const result = form?.querySelector<HTMLElement>("[data-bd-result]");
+
+form?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!form || !result) return;
+
+  const formData = new FormData(form);
+  const answers: Record<string, string> = {};
+
+  for (const [key, value] of formData.entries()) {
+    if (key !== "incomeType" && typeof value === "string") {
+      answers[key] = value;
+    }
+  }
+
+  const selectedIncomeTypes = formData.getAll("incomeType").map(String);
+  const assessment = assessBangladeshWorkspace(
+    "platform",
+    answers,
+    selectedIncomeTypes,
+  );
+
+  const statusLabels = {
+    incomplete: "Incomplete - information is missing",
+    needs_review: "Needs review - evidence or confirmation is outstanding",
+    ready_for_review: "Ready for professional review",
+  };
+
+  result.replaceChildren();
+  const heading = document.createElement("h3");
+  heading.textContent = statusLabels[assessment.status];
+  result.append(heading);
+
+  const summary = document.createElement("p");
+  summary.textContent =
+    `Confirmed: ${assessment.confirmed} | Outstanding: ${assessment.outstanding} | Requiring review: ${assessment.requiringReview}`;
+  result.append(summary);
+
+  if (assessment.missing.length) {
+    const missingHeading = document.createElement("h4");
+    missingHeading.textContent = "Information still required";
+    result.append(missingHeading);
+    const missingList = document.createElement("ul");
+    for (const item of assessment.missing) {
+      const li = document.createElement("li");
+      li.textContent = item;
+      missingList.append(li);
+    }
+    result.append(missingList);
+  }
+
+  const detailHeading = document.createElement("h4");
+  detailHeading.textContent = "Assessment details";
+  result.append(detailHeading);
+  const detailList = document.createElement("ul");
+  for (const item of assessment.details) {
+    const li = document.createElement("li");
+    li.textContent = `${item.label}: ${item.value} (${item.state})`;
+    detailList.append(li);
+  }
+  result.append(detailList);
+
+  const notesHeading = document.createElement("h4");
+  notesHeading.textContent = "Bangladesh-specific review notes";
+  result.append(notesHeading);
+  const notesList = document.createElement("ul");
+  for (const note of assessment.notes) {
+    const li = document.createElement("li");
+    li.textContent = note;
+    notesList.append(li);
+  }
+  result.append(notesList);
+
+  const disclaimer = document.createElement("p");
+  disclaimer.className = "caution";
+  disclaimer.textContent =
+    "Readiness status is an evidence-organising result only. It is not a tax, VAT, exemption, registration or legal determination.";
+  result.append(disclaimer);
+  result.hidden = false;
+});
+</script>
+
+<style>
+:root{font-family:Arial,Helvetica,sans-serif;color:#172033;background:#f8fafc}
+*{box-sizing:border-box}
+body{margin:0}
+.container{max-width:1000px;margin:0 auto;padding:28px 18px 60px}
+nav{margin-bottom:24px}
+a{color:#166534}
+header,.guide,.panel{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:24px;margin:18px 0}
+h1{font-size:clamp(1.8rem,4vw,2.5rem);line-height:1.2}
+h2{font-size:1.45rem}
+p,li{line-height:1.65}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.field label{display:block;font-weight:600;margin-bottom:7px}
+select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font:inherit}
+button{margin-top:20px;padding:13px 20px;border:0;border-radius:8px;background:#166534;color:#fff;font-weight:700;font-size:1rem;cursor:pointer}
+.result{margin-top:20px;padding:18px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc}
+.check-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.check{padding:9px;background:#f8fafc;border-radius:7px}
+.caution{padding:14px;background:#fff7ed;border-left:4px solid #d97706}
+details{padding:14px 0;border-bottom:1px solid #e2e8f0}
+summary{font-weight:700;cursor:pointer}
+@media(max-width:650px){.form-grid,.check-grid{grid-template-columns:1fr}.container{padding:18px 12px 40px}}
+</style>
+</body>
+</html>

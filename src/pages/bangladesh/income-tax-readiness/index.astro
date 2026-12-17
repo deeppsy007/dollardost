@@ -1,0 +1,281 @@
+---
+const title = "Bangladesh Income Tax & Exemption Readiness";
+const description = "Organise Bangladesh e-TIN, creator income, banking evidence, tax records and exemption-review documents.";
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title} | DollarDost</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href="https://dollardost.pages.dev/bangladesh/income-tax-readiness/" />
+</head>
+<body>
+<main class="container">
+  <nav><a href="/creator-stack-bdt-calculator/">Back to BDT Creator Stack Calculator</a></nav>
+  <header>
+    <h1>Bangladesh Income Tax & Exemption Readiness</h1>
+    <p>{description}</p>
+    <p>This standalone Bangladesh readiness workspace uses the same assessment engine as the BDT Creator Stack. It organises records for review; it is not a tax filing system or a legal determination.</p>
+  </header>
+
+  <section class="panel">
+    <h2>Bangladesh Income Tax & Exemption Readiness</h2>
+    <form data-bd-assessment="income-tax" novalidate>
+      <div class="form-grid">
+        <div class="field">
+  <label for="bd-taxyear">Income year / assessment year</label>
+  <select id="bd-taxyear" name="taxYear" required>
+    <option value="">Select an option</option>
+    <option value="2026–27">2026–27</option>
+    <option value="2025–26">2025–26</option>
+    <option value="unsure">Other / unsure</option>
+  </select>
+</div>
+<div class="field">
+  <label for="bd-taxpayertype">Legal taxpayer type</label>
+  <select id="bd-taxpayertype" name="taxpayerType" required>
+    <option value="">Select an option</option>
+    <option value="Individual">Individual</option>
+    <option value="Partnership / firm">Partnership / firm</option>
+    <option value="Company">Company</option>
+    <option value="unsure">Other / unsure</option>
+  </select>
+</div>
+<div class="field">
+  <label for="bd-residency">Tax residency</label>
+  <select id="bd-residency" name="residency" required>
+    <option value="">Select an option</option>
+    <option value="Bangladesh resident">Bangladesh resident</option>
+    <option value="Non-resident">Non-resident</option>
+    <option value="unsure">Unsure</option>
+  </select>
+</div>
+<div class="field">
+  <label for="bd-etin">e-TIN status</label>
+  <select id="bd-etin" name="eTin" required>
+    <option value="">Select status</option>
+    <option value="yes">Yes / evidence available</option>
+    <option value="no">No / missing</option>
+    <option value="unsure">Unsure / needs review</option>
+  </select>
+</div>
+<div class="field">
+  <label for="bd-incomerecords">Income-source records</label>
+  <select id="bd-incomerecords" name="incomeRecords" required>
+    <option value="">Select status</option>
+    <option value="yes">Yes / evidence available</option>
+    <option value="no">No / missing</option>
+    <option value="unsure">Unsure / needs review</option>
+  </select>
+</div>
+<div class="field">
+  <label for="bd-bankevidence">Banking-channel evidence</label>
+  <select id="bd-bankevidence" name="bankEvidence" required>
+    <option value="">Select status</option>
+    <option value="yes">Yes / evidence available</option>
+    <option value="no">No / missing</option>
+    <option value="unsure">Unsure / needs review</option>
+  </select>
+</div>
+<div class="field">
+  <label for="bd-platformstatements">Platform statements</label>
+  <select id="bd-platformstatements" name="platformStatements" required>
+    <option value="">Select status</option>
+    <option value="yes">Yes / evidence available</option>
+    <option value="no">No / missing</option>
+    <option value="unsure">Unsure / needs review</option>
+  </select>
+</div>
+<div class="field">
+  <label for="bd-contractsinvoices">Contracts and invoices</label>
+  <select id="bd-contractsinvoices" name="contractsInvoices" required>
+    <option value="">Select status</option>
+    <option value="yes">Yes / evidence available</option>
+    <option value="no">No / missing</option>
+    <option value="unsure">Unsure / needs review</option>
+  </select>
+</div>
+<div class="field">
+  <label for="bd-expenserecords">Expense records</label>
+  <select id="bd-expenserecords" name="expenseRecords" required>
+    <option value="">Select status</option>
+    <option value="yes">Yes / evidence available</option>
+    <option value="no">No / missing</option>
+    <option value="unsure">Unsure / needs review</option>
+  </select>
+</div>
+<div class="field">
+  <label for="bd-withholdingevidence">Tax deduction evidence</label>
+  <select id="bd-withholdingevidence" name="withholdingEvidence" required>
+    <option value="">Select status</option>
+    <option value="yes">Yes / evidence available</option>
+    <option value="no">No / missing</option>
+    <option value="unsure">Unsure / needs review</option>
+  </select>
+</div>
+<div class="field">
+  <label for="bd-returnstatus">Income tax return status</label>
+  <select id="bd-returnstatus" name="returnStatus" required>
+    <option value="">Select an option</option>
+    <option value="Filed / records available">Filed / records available</option>
+    <option value="Not filed">Not filed</option>
+    <option value="unsure">Unsure</option>
+  </select>
+</div>
+<div class="field">
+  <label for="bd-exemptionreview">Applicable exemption and conditions reviewed</label>
+  <select id="bd-exemptionreview" name="exemptionReview" required>
+    <option value="">Select an option</option>
+    <option value="yes">Current law and conditions reviewed</option>
+    <option value="no">Not reviewed</option>
+    <option value="unsure">Professional review needed</option>
+  </select>
+</div>
+      </div>
+
+      <button type="submit">Assess Income Tax Readiness</button>
+      <div class="result" data-bd-result hidden aria-live="polite"></div>
+    </form>
+  </section>
+
+  <section class="guide">
+    <h2>Bangladesh guide</h2>
+    <p>Bangladesh's Finance Act 2026 amended Sixth Schedule item 21(t) to include freelancing and content creation. Keep evidence of the actual service, income source, receipt channel and relevant tax year. Do not assume that sponsorships, affiliate commissions, digital products and all platform receipts automatically receive identical treatment. This workspace organises evidence; it does not decide exemption eligibility or calculate tax payable.</p>
+    <h3>How to use this assessment</h3>
+    <ol>
+      <li>Select the options that accurately describe your own records.</li>
+      <li>Use the unsure option when the legal or documentary position has not been checked.</li>
+      <li>Keep the underlying statements, invoices, contracts and bank evidence available.</li>
+      <li>Submit the form to identify missing records and matters requiring review.</li>
+    </ol>
+    <h3>Official references</h3>
+    <ul>
+      <li><a href="https://bdlaws.minlaw.gov.bd/" target="_blank" rel="noopener">Bangladesh Laws — official legislation database</a></li>
+      <li><a href="https://nbr.gov.bd/" target="_blank" rel="noopener">National Board of Revenue (NBR)</a></li>
+      <li><a href="https://www.bb.org.bd/" target="_blank" rel="noopener">Bangladesh Bank</a></li>
+    </ul>
+    <p class="caution">This assessment does not calculate final tax payable, refund, exemption eligibility, VAT payable or statutory registration obligation. Confirm the applicable current law and your facts with the relevant authority or a qualified Bangladesh professional.</p>
+  </section>
+
+  <section class="guide" id="faqs">
+    <h2>Frequently asked questions</h2>
+    <details><summary>Which records should a Bangladesh creator keep?</summary><p>Keep e-TIN details, platform statements, contracts, invoices, bank credits, expense evidence and tax deduction records.</p></details>
+<details><summary>Does the freelancing and content-creation exemption apply automatically to every creator payment?</summary><p>No. Review the actual income type, statutory wording, conditions and evidence for the relevant tax year.</p></details>
+<details><summary>Does this tool calculate Bangladesh income tax payable?</summary><p>No. It organises evidence and identifies matters requiring review; it does not calculate taxable income or final liability.</p></details>
+<details><summary>Do I need to reconcile platform statements with bank credits?</summary><p>Yes. Keep gross earnings, platform deductions, tax deductions and actual bank receipts separately identifiable.</p></details>
+  </section>
+</main>
+
+<script>
+import { assessBangladeshWorkspace } from "../../../lib/bangladesh-creator-stack/readiness";
+
+const form = document.querySelector<HTMLFormElement>("[data-bd-assessment]");
+const result = form?.querySelector<HTMLElement>("[data-bd-result]");
+
+form?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!form || !result) return;
+
+  const formData = new FormData(form);
+  const answers: Record<string, string> = {};
+
+  for (const [key, value] of formData.entries()) {
+    if (key !== "incomeType" && typeof value === "string") {
+      answers[key] = value;
+    }
+  }
+
+  const selectedIncomeTypes = formData.getAll("incomeType").map(String);
+  const assessment = assessBangladeshWorkspace(
+    "income-tax",
+    answers,
+    selectedIncomeTypes,
+  );
+
+  const statusLabels = {
+    incomplete: "Incomplete - information is missing",
+    needs_review: "Needs review - evidence or confirmation is outstanding",
+    ready_for_review: "Ready for professional review",
+  };
+
+  result.replaceChildren();
+  const heading = document.createElement("h3");
+  heading.textContent = statusLabels[assessment.status];
+  result.append(heading);
+
+  const summary = document.createElement("p");
+  summary.textContent =
+    `Confirmed: ${assessment.confirmed} | Outstanding: ${assessment.outstanding} | Requiring review: ${assessment.requiringReview}`;
+  result.append(summary);
+
+  if (assessment.missing.length) {
+    const missingHeading = document.createElement("h4");
+    missingHeading.textContent = "Information still required";
+    result.append(missingHeading);
+    const missingList = document.createElement("ul");
+    for (const item of assessment.missing) {
+      const li = document.createElement("li");
+      li.textContent = item;
+      missingList.append(li);
+    }
+    result.append(missingList);
+  }
+
+  const detailHeading = document.createElement("h4");
+  detailHeading.textContent = "Assessment details";
+  result.append(detailHeading);
+  const detailList = document.createElement("ul");
+  for (const item of assessment.details) {
+    const li = document.createElement("li");
+    li.textContent = `${item.label}: ${item.value} (${item.state})`;
+    detailList.append(li);
+  }
+  result.append(detailList);
+
+  const notesHeading = document.createElement("h4");
+  notesHeading.textContent = "Bangladesh-specific review notes";
+  result.append(notesHeading);
+  const notesList = document.createElement("ul");
+  for (const note of assessment.notes) {
+    const li = document.createElement("li");
+    li.textContent = note;
+    notesList.append(li);
+  }
+  result.append(notesList);
+
+  const disclaimer = document.createElement("p");
+  disclaimer.className = "caution";
+  disclaimer.textContent =
+    "Readiness status is an evidence-organising result only. It is not a tax, VAT, exemption, registration or legal determination.";
+  result.append(disclaimer);
+  result.hidden = false;
+});
+</script>
+
+<style>
+:root{font-family:Arial,Helvetica,sans-serif;color:#172033;background:#f8fafc}
+*{box-sizing:border-box}
+body{margin:0}
+.container{max-width:1000px;margin:0 auto;padding:28px 18px 60px}
+nav{margin-bottom:24px}
+a{color:#166534}
+header,.guide,.panel{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:24px;margin:18px 0}
+h1{font-size:clamp(1.8rem,4vw,2.5rem);line-height:1.2}
+h2{font-size:1.45rem}
+p,li{line-height:1.65}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.field label{display:block;font-weight:600;margin-bottom:7px}
+select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font:inherit}
+button{margin-top:20px;padding:13px 20px;border:0;border-radius:8px;background:#166534;color:#fff;font-weight:700;font-size:1rem;cursor:pointer}
+.result{margin-top:20px;padding:18px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc}
+.check-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.check{padding:9px;background:#f8fafc;border-radius:7px}
+.caution{padding:14px;background:#fff7ed;border-left:4px solid #d97706}
+details{padding:14px 0;border-bottom:1px solid #e2e8f0}
+summary{font-weight:700;cursor:pointer}
+@media(max-width:650px){.form-grid,.check-grid{grid-template-columns:1fr}.container{padding:18px 12px 40px}}
+</style>
+</body>
+</html>
