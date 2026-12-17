@@ -407,14 +407,22 @@ export function assessUsWithholding(
         input.interestPaidByUsTradeOrBusiness === "no" &&
         input.interestAllocableToUsEci === "no";
 
-      if (paidByUsBusiness || allocableToUsEci) {
+      if (paidByUsBusiness && allocableToUsEci) {
         sourceStatus = "us_source";
         sourceReason =
-          "The foreign entity is engaged in a US trade or business, and the interest is stated to be paid by that US business or allocable to effectively connected income.";
+          "The foreign entity is engaged in a US trade or business. The interest is stated to be paid by that US business and allocable to income effectively connected with that business.";
+      } else if (paidByUsBusiness) {
+        sourceStatus = "us_source";
+        sourceReason =
+          "The foreign entity is engaged in a US trade or business. The interest is stated to be paid by that US business. It is not stated to be allocable to income effectively connected with that business.";
+      } else if (allocableToUsEci) {
+        sourceStatus = "us_source";
+        sourceReason =
+          "The foreign entity is engaged in a US trade or business. The interest is stated not to be paid by that US business, but it is allocable to income effectively connected with that business.";
       } else if (bothNegative) {
         sourceStatus = "foreign_source";
         sourceReason =
-          "The foreign entity is engaged in a US trade or business, but the interest is stated not to be paid by that US business or allocable to effectively connected income.";
+          "The foreign entity is engaged in a US trade or business, but the interest is stated neither to be paid by that US business nor allocable to income effectively connected with that business.";
       } else {
         sourceStatus = "not_established";
         sourceReason =

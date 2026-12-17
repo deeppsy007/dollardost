@@ -514,6 +514,13 @@ const description = "Review potential US-source income and withholding considera
             ? "Treaty review recommended; no treaty rate has been applied."
             : "No treaty review flag from the current source classification. This is not a treaty eligibility decision.";
 
+        const evidenceList = document.querySelector("#result-evidence");
+        const evidenceHeading = evidenceList.previousElementSibling;
+        const hasEvidence = assessment.evidenceNeeded.length > 0;
+
+        evidenceHeading.hidden = !hasEvidence;
+        evidenceList.hidden = !hasEvidence;
+
         fillList("#result-evidence", assessment.evidenceNeeded);
         fillList("#result-notes", assessment.notes);
 
