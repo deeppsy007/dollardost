@@ -424,6 +424,64 @@ const description =
     line-height: 1.2;
   }
 }
+/* India Creator Stack scenario discovery */
+.scenario-discovery {
+  margin-top: 24px;
+  margin-bottom: 24px;
+}
+
+.scenario-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.scenario-guide-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border, #d9e0e8);
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
+  background: var(--surface, #fff);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.scenario-guide-card:hover {
+  border-color: var(--primary, #64748b);
+  transform: translateY(-2px);
+}
+
+.scenario-guide-card:focus-visible {
+  outline: 3px solid var(--primary, #64748b);
+  outline-offset: 3px;
+}
+
+.scenario-guide-card strong {
+  line-height: 1.35;
+}
+
+.scenario-guide-card > span:not(.scenario-guide-link) {
+  color: var(--muted, #64748b);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.scenario-guide-card .scenario-guide-link {
+  margin-top: auto;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .scenario-guide-grid {
+    grid-template-columns: 1fr;
+  }
+}
 </style>
   </head>
 
@@ -1010,6 +1068,36 @@ const description =
         </p>
       </section>
 
+      <section id="india-scenario-guides" class="panel scenario-discovery" aria-labelledby="india-scenario-guides-title">
+        <h2 id="india-scenario-guides-title">Explore India Creator Income Scenarios</h2>
+        <p class="sub">See how different combinations of creator, freelance and digital income fit into the Creator Stack.</p>
+
+        <div class="scenario-guide-grid">
+          <a class="scenario-guide-card" href="/india-creator-scenarios/youtube-us-sponsor/">
+            <strong>YouTuber + US sponsorship</strong>
+            <span>YouTube revenue combined with income from a US brand.</span>
+            <span class="scenario-guide-link">Explore scenario <span aria-hidden="true">→</span></span>
+          </a>
+
+          <a class="scenario-guide-card" href="/india-creator-scenarios/international-freelancer/">
+            <strong>Freelancer + international client</strong>
+            <span>Foreign-client income and foreign-currency payouts.</span>
+            <span class="scenario-guide-link">Explore scenario <span aria-hidden="true">→</span></span>
+          </a>
+
+          <a class="scenario-guide-card" href="/india-creator-scenarios/multi-platform-creator/">
+            <strong>Multi-platform creator</strong>
+            <span>YouTube, sponsorships and digital-product sales.</span>
+            <span class="scenario-guide-link">Explore scenario <span aria-hidden="true">→</span></span>
+          </a>
+
+          <a class="scenario-guide-card" href="/india-creator-scenarios/indian-creator/">
+            <strong>Indian creator: domestic + international</strong>
+            <span>Indian sponsorships alongside international freelance receipts.</span>
+            <span class="scenario-guide-link">Explore scenario <span aria-hidden="true">→</span></span>
+          </a>
+        </div>
+      </section>
       <section id="india-creator-workspaces" class="panel workspace-switcher">
         <h2>India Creator Stack workspaces</h2>
         <p class="sub">Open one workspace at a time. Each assessment is separate from your Creator Stack cash-flow calculation.</p>
