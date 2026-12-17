@@ -344,16 +344,17 @@ const description = "Review potential US-source income and withholding considera
     const corporationCountry = form.querySelector("#corporation-country");
 
     const setGroup = (selector, visible, required = true) => {
-      const group = form.querySelector(selector);
-      if (!group) return;
+      const groups = form.querySelectorAll(selector);
 
-      group.hidden = !visible;
+      groups.forEach((group) => {
+        group.hidden = !visible;
 
-      group.querySelectorAll("input, select").forEach((control) => {
-        control.disabled = !visible;
-        control.required = visible && required;
+        group.querySelectorAll("input, select").forEach((control) => {
+          control.disabled = !visible;
+          control.required = visible && required;
 
-        if (!visible) control.value = "";
+          if (!visible) control.value = "";
+        });
       });
     };
 
