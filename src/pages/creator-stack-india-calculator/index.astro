@@ -2579,6 +2579,14 @@ if (selectedStage === "net_received") {
         renderGstReadiness();
       });
 
+      // Load a valid scenario requested by a dedicated landing page.
+      const requestedProfile = new URLSearchParams(window.location.search).get("profile");
+
+      if (requestedProfile && Object.prototype.hasOwnProperty.call(scenarioProfiles, requestedProfile)) {
+        scenarioSelect.value = requestedProfile;
+        scenarioButton.click();
+      }
+
       document.querySelector<HTMLSelectElement>("#reporting-currency")!.addEventListener("change", () => {
         sourcesContainer.querySelectorAll<HTMLElement>(".source-card").forEach(updateSourceCard);
         expenseContainer.querySelectorAll<HTMLElement>(".expense-card").forEach(updateExpenseCard);
