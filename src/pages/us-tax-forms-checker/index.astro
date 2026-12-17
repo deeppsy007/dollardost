@@ -1,0 +1,204 @@
+---
+import { recommendUsTaxForm } from "../../lib/us-tax-forms/decision";
+
+const title = "W-8BEN, W-9 or W-8BEN-E? U.S. Tax Form Checker";
+const description = "Find the likely U.S. tax documentation form for creator, freelancer and business payments. Compare W-9, W-8BEN and W-8BEN-E, and identify cases needing specialist review.";
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title} | DollarDost</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href="https://dollardost.pages.dev/us-tax-forms-checker/" />
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f5f7fa; color: #172033; font-family: Arial, sans-serif; line-height: 1.6; }
+    .container { width: min(920px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 64px; }
+    a { color: #1459a6; }
+    .intro, .checker, .guide, .result { background: #fff; border: 1px solid #dce3ed; border-radius: 14px; padding: 24px; margin-top: 20px; }
+    h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.15; margin: 12px 0; }
+    h2 { font-size: 1.35rem; margin-top: 0; }
+    .muted { color: #586579; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .field { min-width: 0; }
+    label { display: block; font-weight: 650; margin-bottom: 7px; }
+    select { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #b8c3d2; border-radius: 8px; background: #fff; color: #172033; font: inherit; }
+    button { margin-top: 22px; border: 0; border-radius: 8px; padding: 13px 20px; background: #1558a6; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+    button:hover { background: #104782; }
+    button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid #e2a72e; outline-offset: 2px; }
+    .result h2 { margin-bottom: 8px; }
+    .result ul, .guide ul { padding-left: 22px; }
+    .result[hidden] { display: none; }
+    .status { display: inline-block; border-radius: 20px; padding: 4px 10px; background: #edf2f8; font-size: .85rem; font-weight: 700; }
+    .form-name { font-size: 1.7rem; font-weight: 800; margin: 8px 0; }
+    .warning { border-left: 4px solid #d39a24; padding: 10px 14px; background: #fff8e8; }
+    @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } .intro, .checker, .guide, .result { padding: 18px; } }
+  </style>
+</head>
+<body>
+<main class="container">
+  <p><a href="/">DollarDost home</a></p>
+  <header class="intro">
+    <p class="muted">U.S. PAYMENT DOCUMENTATION</p>
+    <h1>W-8BEN, W-9 or W-8BEN-E: Which form do I need?</h1>
+    <p>{description}</p>
+    <p>This checker is for creators, freelancers, independent contractors and businesses asked by a U.S. payer or platform to provide tax documentation.</p>
+  </header>
+
+  <section class="checker" aria-labelledby="checker-title">
+    <h2 id="checker-title">Find your likely form</h2>
+    <p class="muted">Answer based on the legal payee and the income being documented. If you are unsure, choose "Not sure" rather than guessing.</p>
+    <form id="us-form-checker" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label for="us-person">Are you a U.S. person for federal tax purposes?</label>
+          <select id="us-person" name="usPerson" required>
+            <option value="">Select an answer</option>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+            <option value="unsure">Not sure</option>
+          </select>
+          <small class="muted">This is not the same as asking whether you currently live in the U.S.</small>
+        </div>
+        <div class="field">
+          <label for="recipient-type">Who is legally receiving and owning the income?</label>
+          <select id="recipient-type" name="recipientType" required>
+            <option value="">Select payee type</option>
+            <option value="individual">An individual (me personally)</option>
+            <option value="entity">A company or other entity</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="intermediary">Do you receive or hold this payment for someone else?</label>
+          <select id="intermediary" name="intermediary" required>
+            <option value="">Select an answer</option>
+            <option value="no">No, it is for my own account</option>
+            <option value="yes">Yes, I act for another person or entity</option>
+            <option value="unsure">Not sure</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="beneficial-owner">Are you / is the entity the beneficial owner of this income?</label>
+          <select id="beneficial-owner" name="beneficialOwner" required>
+            <option value="">Select an answer</option>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+            <option value="unsure">Not sure</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="eci">Is the income effectively connected with a U.S. trade or business?</label>
+          <select id="eci" name="effectivelyConnected" required>
+            <option value="">Select an answer</option>
+            <option value="no">No</option>
+            <option value="yes">Yes</option>
+            <option value="unsure">Not sure</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="services-us">If you are an individual, were the paid personal services physically performed in the United States?</label>
+          <select id="services-us" name="servicesPerformedInUs" required>
+            <option value="">Select an answer</option>
+            <option value="no">No, performed outside the U.S.</option>
+            <option value="yes">Yes, performed in the U.S.</option>
+            <option value="unsure">Not sure / mixed locations</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="entity-class">If the payee is an entity, which description best fits its U.S. tax classification?</label>
+          <select id="entity-class" name="entityTaxClassification" required>
+            <option value="">Select an answer</option>
+            <option value="beneficial_owner">Foreign entity treated as the beneficial owner</option>
+            <option value="disregarded">Disregarded entity</option>
+            <option value="flow_through">Flow-through / partnership arrangement</option>
+            <option value="unsure">Not sure</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="exempt-organization">Is the payee a foreign government or potentially qualifying exempt organization?</label>
+          <select id="exempt-organization" name="foreignGovernmentOrExemptOrganization" required>
+            <option value="">Select an answer</option>
+            <option value="no">No</option>
+            <option value="yes">Yes</option>
+            <option value="unsure">Not sure</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit">Check my likely U.S. tax form</button>
+    </form>
+    <section id="us-form-result" class="result" hidden aria-live="polite" aria-atomic="true">
+      <span id="result-status" class="status"></span>
+      <h2 id="result-title"></h2>
+      <p id="result-form" class="form-name"></p>
+      <p id="result-explanation"></p>
+      <h3>Why this result?</h3>
+      <ul id="result-reasons"></ul>
+      <h3>What to do next</h3>
+      <ul id="result-next-steps"></ul>
+      <p class="warning">This is a preliminary documentation guide, not a legal or tax determination. The payer or withholding agent may request additional documents. Do not submit a form solely because this checker suggests it.</p>
+    </section>
+  </section>
+
+  <section class="guide">
+    <h2>Quick guide: what each form is for</h2>
+    <h3>Form W-9</h3>
+    <p>Generally used by U.S. persons, including U.S. citizens and resident aliens, to provide a taxpayer identification number and certifications to a requester.</p>
+    <h3>Form W-8BEN</h3>
+    <p>Generally used by a foreign individual who is the beneficial owner of the income. It can also be used to claim treaty benefits where the individual qualifies and completes the required information.</p>
+    <h3>Form W-8BEN-E</h3>
+    <p>Generally used by a foreign entity that is the beneficial owner. Entity classification and FATCA status determine which parts must be completed.</p>
+    <h3>Other forms can apply</h3>
+    <p>W-8ECI may apply to effectively connected income; W-8IMY may apply to intermediaries and certain flow-through entities; W-8EXP applies to specified foreign governments and exempt organizations; Form 8233 or W-4 may apply to certain personal-services compensation performed in the United States.</p>
+    <h3>Where do you send a W-8 form?</h3>
+    <p>W-8 forms are generally given to the payer, withholding agent or financial institution requesting them. They are generally not mailed directly to the IRS by the payee.</p>
+    <h3>Official IRS references</h3>
+    <ul>
+      <li><a href="https://www.irs.gov/instructions/iw8ben" target="_blank" rel="noopener">IRS Instructions for Form W-8BEN</a></li>
+      <li><a href="https://www.irs.gov/instructions/iw8bene" target="_blank" rel="noopener">IRS Instructions for Form W-8BEN-E</a></li>
+      <li><a href="https://www.irs.gov/instructions/iw9" target="_blank" rel="noopener">IRS Instructions for Form W-9</a></li>
+      <li><a href="https://www.irs.gov/individuals/international-taxpayers/withholding-certificate-forms-under-irc-sections-1441-1464" target="_blank" rel="noopener">IRS withholding certificate forms</a></li>
+      <li><a href="https://www.irs.gov/individuals/international-taxpayers/beneficial-owners" target="_blank" rel="noopener">IRS: Beneficial owners</a></li>
+    </ul>
+    <p class="muted">Forms and instructions can change. Always use the current IRS version and confirm the requester's requirements. This checker does not calculate withholding, determine treaty eligibility or replace professional advice.</p>
+  </section>
+</main>
+<script>
+  import { recommendUsTaxForm } from "../../lib/us-tax-forms/decision";
+
+  const form = document.querySelector("#us-form-checker");
+  const result = document.querySelector("#us-form-result");
+
+  form?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const answers = Object.fromEntries(data.entries());
+    const assessment = recommendUsTaxForm(answers);
+
+    document.querySelector("#result-status").textContent =
+      assessment.status === "likely_match" ? "Likely form" :
+      assessment.status === "specialist_review" ? "Specialist review recommended" :
+      "More information needed";
+    document.querySelector("#result-title").textContent = assessment.title;
+    document.querySelector("#result-form").textContent = assessment.form;
+    document.querySelector("#result-explanation").textContent = assessment.explanation;
+
+    const fillList = (selector, items) => {
+      const list = document.querySelector(selector);
+      list.replaceChildren(...items.map((item) => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        return li;
+      }));
+    };
+
+    fillList("#result-reasons", assessment.reasons);
+    fillList("#result-next-steps", assessment.nextSteps);
+    result.hidden = false;
+    result.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+</script>
+</body>
+</html>

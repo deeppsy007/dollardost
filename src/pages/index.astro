@@ -1,4 +1,4 @@
-﻿---
+---
 import { toolRegistry } from "../data/tool-registry";
 const currencyInfo: Record<
   string,
@@ -22,6 +22,7 @@ const discoveredPageFiles = {
   ...import.meta.glob("./*-calculator/index.astro"),
   ...import.meta.glob("./*-tool/index.astro"),
   ...import.meta.glob("./*-generator/index.astro"),
+  ...import.meta.glob("./*-checker/index.astro"),
 };
 
 const discoveredTools = Object.keys(discoveredPageFiles).flatMap((file) => {

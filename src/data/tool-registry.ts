@@ -362,4 +362,13 @@ export const toolRegistry: ToolDefinition[] = [
     href: "/usd-to-ngn-calculator/",
     status: "live",
   },
-];
+  {
+    id: "us-tax-forms-checker",
+    title: "W-8BEN / W-9 / W-8BEN-E Form Checker",
+    description: "Identify the likely U.S. tax documentation form for creator, freelancer and business payments, with specialist-review flags for exceptions.",
+    category: "tax-compliance",
+    family: "creator-financial-toolkit",
+    icon: "US",
+    href: "/us-tax-forms-checker/",
+    status: "live",
+  },];
