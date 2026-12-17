@@ -402,11 +402,21 @@ const description =
       }
       .pk-check-grid label {
         display: flex;
-        align-items: flex-start;
+        align-items: center;
+        justify-content: flex-start !important;
         gap: 9px;
+        width: 100%;
+        box-sizing: border-box;
+        text-align: left;
         font-weight: 500;
       }
-      .pk-check-grid input { margin-top: 5px; }
+      .pk-check-grid input {
+        width: 18px !important;
+        min-width: 18px;
+        height: 18px;
+        flex: 0 0 18px;
+        margin: 0;
+      }
       @media (max-width: 760px) {
         .pk-workspace-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       }
