@@ -1,0 +1,534 @@
+---
+const title = "US Tax Withholding Review for International Creators";
+const description = "Review potential US-source income and withholding considerations for payments from US payers to creators, freelancers and businesses in India, Pakistan and Bangladesh.";
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title} | DollarDost</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href="https://dollardost.pages.dev/us-withholding-calculator/" />
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f5f7fa; color: #172033; font-family: Arial, sans-serif; line-height: 1.6; }
+    .container { width: min(980px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 64px; }
+    a { color: #1459a6; }
+    .intro, .calculator, .result, .guide { background: #fff; border: 1px solid #dce3ed; border-radius: 14px; padding: 24px; margin-top: 20px; }
+    h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.15; margin: 12px 0; }
+    h2 { font-size: 1.35rem; margin-top: 0; }
+    h3 { font-size: 1.05rem; margin-bottom: 8px; }
+    .muted { color: #586579; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .field { min-width: 0; }
+    label { display: block; font-weight: 650; margin-bottom: 7px; }
+    select, input { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #b8c3d2; border-radius: 8px; background: #fff; color: #172033; font: inherit; }
+    button { margin-top: 22px; border: 0; border-radius: 8px; padding: 13px 20px; background: #1558a6; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+    button:hover { background: #104782; }
+    button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #e2a72e; outline-offset: 2px; }
+    .result[hidden], [data-evidence][hidden] { display: none; }
+    .status { display: inline-block; border-radius: 20px; padding: 4px 10px; background: #edf2f8; font-size: .85rem; font-weight: 700; }
+    .result-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 16px 0; }
+    .result-item { background: #f5f7fa; border-radius: 9px; padding: 14px; min-width: 0; }
+    .result-item strong { display: block; margin-bottom: 4px; }
+    .warning { border-left: 4px solid #d39a24; padding: 12px 14px; background: #fff8e8; margin: 16px 0; }
+    .guide li, .result li { margin: 7px 0; }
+    .muted-small { color: #586579; font-size: .9rem; }
+    .evidence-section { grid-column: 1 / -1; border-top: 1px solid #e2e7ef; padding-top: 16px; margin-top: 4px; }
+    @media (max-width: 640px) {
+      .form-grid, .result-grid { grid-template-columns: 1fr; }
+      .intro, .calculator, .guide, .result { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+<main class="container">
+  <p><a href="/">DollarDost home</a></p>
+
+  <header class="intro">
+    <p class="muted">INTERNATIONAL CREATOR PAYMENTS</p>
+    <h1>US Tax Withholding Review</h1>
+    <p>{description}</p>
+    <p>Review whether a payment from a US payer may have a US-source income connection. The assessment distinguishes the payer's country from the legal source of the income.</p>
+    <p><strong>Supported routes:</strong> US payer to an individual, entity or intermediary tax-resident in India, Pakistan or Bangladesh.</p>
+  </header>
+
+  <section class="calculator" aria-labelledby="calculator-title">
+    <h2 id="calculator-title">Assess a payment</h2>
+    <p class="muted">Choose the payment's legal character and provide the relevant source evidence. If a fact is unknown, say so rather than guessing.</p>
+
+    <form id="us-withholding-form" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label for="payer-country">Payer country</label>
+          <input id="payer-country" value="United States (US)" disabled />
+          <small class="muted-small">This first version assesses US payer routes only.</small>
+        </div>
+
+        <div class="field">
+          <label for="recipient-country">Recipient's tax-residence country</label>
+          <select id="recipient-country" name="recipientTaxResidenceCountryCode" required>
+            <option value="">Select country</option>
+            <option value="IN">India</option>
+            <option value="PK">Pakistan</option>
+            <option value="BD">Bangladesh</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="recipient-type">Who legally receives the payment?</label>
+          <select id="recipient-type" name="recipientType" required>
+            <option value="">Select recipient type</option>
+            <option value="individual">Individual</option>
+            <option value="entity">Company or other entity</option>
+            <option value="intermediary">Intermediary or nominee</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="payment-character">What is the legal character of the payment?</label>
+          <select id="payment-character" name="paymentTaxCharacter" required>
+            <option value="">Select payment type</option>
+            <option value="services">Services or personal-service compensation</option>
+            <option value="royalties">Royalty or intellectual-property payment</option>
+            <option value="interest">Interest</option>
+            <option value="dividends">Dividend</option>
+            <option value="rent">Rent or property income</option>
+            <option value="platform_monetization">Platform monetization (classification not established)</option>
+            <option value="unclassified">Not sure / other payment</option>
+          </select>
+          <small class="muted-small">A platform label such as creator earnings or monetization does not by itself establish the legal tax character.</small>
+        </div>
+
+        <div class="evidence-section" data-evidence="services" hidden>
+          <h3>Where were the services physically performed?</h3>
+          <div class="field">
+            <label for="services-location">Service performance location</label>
+            <select id="services-location" name="servicesPerformedLocation" disabled>
+              <option value="">Select location</option>
+              <option value="inside_us">Entirely inside the United States</option>
+              <option value="outside_us">Entirely outside the United States</option>
+              <option value="both">Partly inside and partly outside the United States</option>
+              <option value="unknown">Not established</option>
+            </select>
+          </div>
+          <p class="muted-small">For services, the place where the work is physically performed is generally central to sourcing. The payer's location or payment currency does not decide this question.</p>
+        </div>
+
+        <div class="evidence-section" data-evidence="royalties" hidden>
+          <h3>Where is the intellectual property used?</h3>
+          <div class="field">
+            <label for="ip-location">IP use location</label>
+            <select id="ip-location" name="intellectualPropertyUseLocation" disabled>
+              <option value="">Select location</option>
+              <option value="inside_us">United States</option>
+              <option value="outside_us">Outside the United States</option>
+              <option value="both">Both US and non-US locations</option>
+              <option value="unknown">Not established</option>
+            </select>
+          </div>
+          <p class="muted-small">For many royalties, source depends on where the relevant intellectual property is used, not simply where the payer is located.</p>
+        </div>
+
+        <div class="evidence-section" data-evidence="interest" hidden>
+          <h3>Interest source evidence</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label for="debtor-country">Country of residence of the debtor</label>
+              <input id="debtor-country" name="debtorResidenceCountryCode" maxlength="2" placeholder="e.g. US, IN, GB" disabled />
+              <small class="muted-small">Enter a two-letter country code.</small>
+            </div>
+            <div class="field" data-debtor-legal-type hidden>
+              <label for="debtor-legal-type">What is the foreign debtor's legal type?</label>
+              <select id="debtor-legal-type" name="debtorLegalType" disabled>
+                <option value="">Select legal type</option>
+                <option value="individual">Individual</option>
+                <option value="corporation">Corporation</option>
+                <option value="partnership">Partnership</option>
+                <option value="other">Other legal arrangement</option>
+                <option value="unknown">Not established</option>
+              </select>
+            </div>
+            <div class="field" data-partnership-qualification hidden>
+              <label for="partnership-active-outside-us">Is the foreign partnership predominantly engaged in active business outside the United States?</label>
+              <select id="partnership-active-outside-us" name="foreignPartnershipActiveBusinessOutsideUs" disabled>
+                <option value="">Select answer</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+                <option value="unknown">Not established</option>
+              </select>
+              <small class="muted-small">This qualification must be established before applying the special foreign-partnership interest rule.</small>
+            </div>
+            <div class="field" data-interest-entity hidden>
+              <label for="debtor-us-business">Is the foreign corporation or qualifying partnership engaged in a US trade or business?</label>
+              <select id="debtor-us-business" name="debtorUsTradeOrBusinessStatus" disabled>
+                <option value="">Select answer</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+                <option value="unknown">Not established</option>
+              </select>
+            </div>
+            <div class="field" data-interest-detail hidden>
+              <label for="interest-paid-us-business">Is the interest paid by that US trade or business?</label>
+              <select id="interest-paid-us-business" name="interestPaidByUsTradeOrBusiness" disabled>
+                <option value="">Select answer</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+                <option value="unknown">Not established</option>
+              </select>
+            </div>
+            <div class="field" data-interest-detail hidden>
+              <label for="interest-eci">Is the interest allocable to income effectively connected with that US business?</label>
+              <select id="interest-eci" name="interestAllocableToUsEci" disabled>
+                <option value="">Select answer</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+                <option value="unknown">Not established</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="evidence-section" data-evidence="dividends" hidden>
+          <h3>Dividend source evidence</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label for="corporation-country">Country of the distributing corporation</label>
+              <input id="corporation-country" name="payerCorporationCountryCode" maxlength="2" placeholder="e.g. US, IN, GB" disabled />
+              <small class="muted-small">Enter a two-letter country code.</small>
+            </div>
+            <div class="field" data-foreign-dividend hidden>
+              <label for="foreign-eci-threshold">For a foreign corporation, its US effectively connected gross-income threshold over the relevant period</label>
+              <select id="foreign-eci-threshold" name="foreignCorporationUsEciGrossIncomeThreshold" disabled>
+                <option value="">Select evidence</option>
+                <option value="below_25_percent">Below 25%</option>
+                <option value="at_least_25_percent">At least 25%</option>
+                <option value="unknown">Not established</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="evidence-section" data-evidence="rent" hidden>
+          <h3>Where is the property located?</h3>
+          <div class="field">
+            <label for="property-location">Property location</label>
+            <select id="property-location" name="propertyLocation" disabled>
+              <option value="">Select location</option>
+              <option value="inside_us">United States</option>
+              <option value="outside_us">Outside the United States</option>
+              <option value="both">Property in both US and non-US locations</option>
+              <option value="unknown">Not established</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="evidence-section">
+          <h3>Payment context (optional)</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label for="payment-amount">Gross payment amount</label>
+              <input id="payment-amount" name="paymentAmount" type="number" min="0" step="any" placeholder="Optional" />
+            </div>
+            <div class="field">
+              <label for="payment-currency">Payment currency code</label>
+              <input id="payment-currency" name="paymentCurrency" maxlength="3" placeholder="e.g. USD" />
+            </div>
+          </div>
+          <p class="muted-small">Amount and currency are recorded as context only. This tool does not calculate a withholding amount.</p>
+        </div>
+      </div>
+
+      <button type="submit">Review US withholding considerations</button>
+      <p id="form-error" role="alert" class="muted" hidden></p>
+    </form>
+  </section>
+
+  <section class="result" id="us-withholding-result" aria-live="polite" hidden>
+    <p class="status" id="result-status">Assessment result</p>
+    <h2 id="result-title">Source and withholding review</h2>
+    <p id="result-reason"></p>
+
+    <div class="result-grid">
+      <div class="result-item">
+        <strong>Income source classification</strong>
+        <span id="result-source"></span>
+      </div>
+      <div class="result-item">
+        <strong>Withholding review</strong>
+        <span id="result-withholding"></span>
+      </div>
+      <div class="result-item">
+        <strong>Documentation prompt</strong>
+        <span id="result-documentation"></span>
+      </div>
+      <div class="result-item">
+        <strong>Treaty review</strong>
+        <span id="result-treaty"></span>
+      </div>
+    </div>
+
+    <div class="warning">
+      <strong>No tax amount has been calculated.</strong>
+      <p>This result is a source and review assessment only. It is not a withholding determination, tax rate, treaty entitlement decision or estimate of the recipient's final tax.</p>
+    </div>
+
+    <h3>Evidence still needed</h3>
+    <ul id="result-evidence"></ul>
+
+    <h3>Important notes</h3>
+    <ul id="result-notes"></ul>
+
+    <p><a href="/us-tax-forms-checker/">Continue to the W-8BEN / W-9 / W-8BEN-E Form Checker</a></p>
+  </section>
+
+  <section class="guide">
+    <h2>How US income sourcing works</h2>
+    <ul>
+      <li><strong>Services:</strong> generally sourced where the services are physically performed. Services performed entirely outside the US are not automatically US-source just because the client is American.</li>
+      <li><strong>Royalties:</strong> generally sourced according to where the intellectual property is used.</li>
+      <li><strong>Interest:</strong> sourcing generally depends on the residence of the debtor, with additional rules for certain foreign debtors engaged in a US trade or business.</li>
+      <li><strong>Dividends:</strong> generally sourced by reference to the distributing corporation's status, subject to special rules for certain foreign corporations.</li>
+      <li><strong>Rent:</strong> generally sourced according to where the property is located.</li>
+    </ul>
+
+    <h2>Does every payment from a US client face 30% withholding?</h2>
+    <p>No. The 30% statutory rate is not a universal rate for every payment made by a US person. The income's legal character, source, recipient status, applicable exceptions, treaty provisions and valid documentation all matter. This tool deliberately does not apply a blanket rate.</p>
+
+    <h2>What this tool does not decide</h2>
+    <ul>
+      <li>It does not determine the final withholding obligation of a withholding agent.</li>
+      <li>It does not calculate a 30% rate, a treaty-reduced rate or a withholding amount.</li>
+      <li>It does not decide treaty residence, limitation-on-benefits eligibility or beneficial ownership.</li>
+      <li>It does not calculate Indian, Pakistani or Bangladeshi income tax, VAT or other local liabilities.</li>
+      <li>It does not classify every platform monetization payment as a royalty.</li>
+    </ul>
+
+    <h2>Official IRS references</h2>
+    <ul>
+      <li><a href="https://www.irs.gov/publications/p515" target="_blank" rel="noopener">IRS Publication 515: Withholding of Tax on Nonresident Aliens and Foreign Entities</a></li>
+      <li><a href="https://www.irs.gov/individuals/international-taxpayers/nonresident-aliens-source-of-income" target="_blank" rel="noopener">IRS: Nonresident aliens - source of income</a></li>
+      <li><a href="https://www.irs.gov/individuals/international-taxpayers/withholding-certificate-forms-under-irc-sections-1441-1464" target="_blank" rel="noopener">IRS withholding certificate forms</a></li>
+    </ul>
+
+    <p class="muted">Tax rules and official guidance can change. Confirm the relevant facts, current IRS instructions and applicable treaty text with a qualified tax professional before relying on a withholding position.</p>
+  </section>
+
+  <section class="guide">
+    <h2>Related DollarDost tools</h2>
+    <ul>
+      <li><a href="/us-tax-forms-checker/">W-8BEN / W-9 / W-8BEN-E Form Checker</a></li>
+      <li><a href="/creator-stack-calculator/">Global Creator Stack Calculator</a></li>
+      <li><a href="/creator-stack-india-calculator/">India Creator Stack Calculator</a></li>
+      <li><a href="/creator-stack-pkr-calculator/">Pakistan Creator Stack Calculator</a></li>
+      <li><a href="/creator-stack-bdt-calculator/">Bangladesh Creator Stack Calculator</a></li>
+    </ul>
+  </section>
+</main>
+
+<script>
+  import { assessUsWithholding } from "../../lib/us-withholding/assessment";
+
+  const form = document.querySelector("#us-withholding-form");
+  const result = document.querySelector("#us-withholding-result");
+  const error = document.querySelector("#form-error");
+
+  if (form && result) {
+    const character = form.querySelector("#payment-character");
+    const debtorCountry = form.querySelector("#debtor-country");
+    const debtorBusiness = form.querySelector("#debtor-us-business");
+    const debtorType = form.querySelector("#debtor-legal-type");
+    const partnershipActive = form.querySelector("#partnership-active-outside-us");
+    const corporationCountry = form.querySelector("#corporation-country");
+
+    const setGroup = (selector, visible, required = true) => {
+      const group = form.querySelector(selector);
+      if (!group) return;
+
+      group.hidden = !visible;
+
+      group.querySelectorAll("input, select").forEach((control) => {
+        control.disabled = !visible;
+        control.required = visible && required;
+
+        if (!visible) control.value = "";
+      });
+    };
+
+    const updateEvidence = () => {
+      const selected = character.value;
+
+      ["services", "royalties", "interest", "dividends", "rent"].forEach((name) => {
+        setGroup(`[data-evidence="${name}"]`, selected === name);
+      });
+
+      const foreignInterest =
+        selected === "interest" &&
+        debtorCountry.value.trim().toUpperCase() !== "US" &&
+        /^[A-Za-z]{2}$/.test(debtorCountry.value.trim());
+
+            setGroup("[data-debtor-legal-type]", foreignInterest);
+
+      const foreignEntity =        foreignInterest &&
+        ["corporation", "partnership"].includes(debtorType.value);
+
+      setGroup("[data-interest-entity]", foreignEntity);
+      setGroup(
+        "[data-partnership-qualification]",
+        foreignInterest && debtorType.value === "partnership",
+      );
+      setGroup(
+        "[data-interest-detail]",
+        foreignEntity && debtorBusiness.value === "yes",
+      );
+
+      const foreignDividend =
+        selected === "dividends" &&
+        /^[A-Za-z]{2}$/.test(corporationCountry.value.trim()) &&
+        corporationCountry.value.trim().toUpperCase() !== "US";
+
+      setGroup("[data-foreign-dividend]", foreignDividend);
+
+      result.hidden = true;
+      error.hidden = true;
+    };
+
+    character.addEventListener("change", updateEvidence);
+    debtorCountry.addEventListener("input", updateEvidence);
+    debtorType.addEventListener("change", updateEvidence);
+    partnershipActive.addEventListener("change", updateEvidence);
+    debtorBusiness.addEventListener("change", updateEvidence);
+    corporationCountry.addEventListener("input", updateEvidence);
+
+    form.addEventListener("change", (event) => {
+      if (event.target !== character) {
+        result.hidden = true;
+        error.hidden = true;
+      }
+    });
+
+    const labels = {
+      source: {
+        us_source: "US-source",
+        foreign_source: "Foreign-source",
+        mixed_source: "Mixed US and foreign source",
+        not_established: "Not established",
+        specialist_review: "Specialist review required"
+      },
+      withholding: {
+        potential_fdap_withholding_review: "Potential FDAP withholding review",
+        compensation_withholding_review: "Compensation withholding review",
+        specialist_review: "Specialist review recommended",
+        no_us_withholding_indicated: "No US withholding indicated by the supplied source facts",
+        cannot_assess: "Cannot assess from the supplied facts"
+      },
+      documentation: {
+        review_w8ben: "Review whether Form W-8BEN is appropriate",
+        review_w8ben_e: "Review whether Form W-8BEN-E is appropriate",
+        review_w8imy: "Review whether Form W-8IMY is appropriate",
+        specialist_review: "Specialist documentation review"
+      }
+    };
+
+    const fillList = (selector, items) => {
+      const list = document.querySelector(selector);
+      list.replaceChildren(...items.map((item) => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        return li;
+      }));
+    };
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      error.hidden = true;
+      result.hidden = true;
+
+      if (!form.reportValidity()) return;
+
+      const data = new FormData(form);
+      const answers = Object.fromEntries(data.entries());
+
+      const input = {
+        payerCountryCode: "US",
+        recipientTaxResidenceCountryCode: answers.recipientTaxResidenceCountryCode,
+        recipientType: answers.recipientType,
+        paymentTaxCharacter: answers.paymentTaxCharacter
+      };
+
+      const optionalFields = [
+        "servicesPerformedLocation",
+        "intellectualPropertyUseLocation",
+        "propertyLocation",
+        "debtorResidenceCountryCode",
+        "debtorLegalType",
+        "foreignPartnershipActiveBusinessOutsideUs",
+        "debtorUsTradeOrBusinessStatus",
+        "interestPaidByUsTradeOrBusiness",
+        "interestAllocableToUsEci",
+        "payerCorporationCountryCode",
+        "foreignCorporationUsEciGrossIncomeThreshold",
+        "paymentCurrency"
+      ];
+
+      optionalFields.forEach((key) => {
+        if (answers[key] !== undefined && String(answers[key]).trim() !== "") {
+          input[key] = String(answers[key]).trim();
+        }
+      });
+
+      if (answers.paymentAmount !== undefined && answers.paymentAmount !== "") {
+        input.paymentAmount = Number(answers.paymentAmount);
+      }
+
+      try {
+        const assessment = assessUsWithholding(input);
+
+        document.querySelector("#result-status").textContent =
+          assessment.withholdingReview === "no_us_withholding_indicated"
+            ? "No US withholding indicated by supplied facts"
+            : assessment.withholdingReview === "specialist_review"
+              ? "Specialist review recommended"
+              : "Withholding review required";
+
+        document.querySelector("#result-title").textContent =
+          "US income-source and withholding assessment";
+
+        document.querySelector("#result-reason").textContent =
+          assessment.sourceReason;
+
+        document.querySelector("#result-source").textContent =
+          labels.source[assessment.sourceStatus] || assessment.sourceStatus;
+
+        document.querySelector("#result-withholding").textContent =
+          labels.withholding[assessment.withholdingReview] || assessment.withholdingReview;
+
+        document.querySelector("#result-documentation").textContent =
+          labels.documentation[assessment.documentationReview] || assessment.documentationReview;
+
+        document.querySelector("#result-treaty").textContent =
+          assessment.treatyReviewRecommended
+            ? "Treaty review recommended; no treaty rate has been applied."
+            : "No treaty review flag from the current source classification. This is not a treaty eligibility decision.";
+
+        fillList("#result-evidence", assessment.evidenceNeeded);
+        fillList("#result-notes", assessment.notes);
+
+        result.hidden = false;
+        result.scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (exception) {
+        error.textContent =
+          exception instanceof Error
+            ? exception.message
+            : "The assessment could not be completed. Check the supplied information.";
+        error.hidden = false;
+      }
+    });
+
+    updateEvidence();
+  }
+</script>
+</body>
+</html>

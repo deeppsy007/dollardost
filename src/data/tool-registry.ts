@@ -371,4 +371,15 @@ export const toolRegistry: ToolDefinition[] = [
     icon: "US",
     href: "/us-tax-forms-checker/",
     status: "live",
-  },];
+  },
+  {
+    id: "us-withholding-calculator",
+    title: "US Tax Withholding Review for International Creators",
+    description: "Review US income sourcing and potential withholding considerations for payments to creators and freelancers in India, Pakistan and Bangladesh.",
+    category: "tax-compliance",
+    family: "creator-financial-toolkit",
+    icon: "US",
+    href: "/us-withholding-calculator/",
+    status: "live",
+  },
+];
