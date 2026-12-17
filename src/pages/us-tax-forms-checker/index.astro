@@ -53,8 +53,7 @@ const description = "Find the likely U.S. tax documentation form for creator, fr
     <p class="muted">Answer based on the legal payee and the income being documented. If you are unsure, choose "Not sure" rather than guessing.</p>
     <form id="us-form-checker" novalidate>
       <div class="form-grid">
-        <div class="field">
-          <label for="us-person">Are you a U.S. person for federal tax purposes?</label>
+        <div class="field" data-question="us-person"><label for="us-person">Are you a U.S. person for federal tax purposes?</label>
           <select id="us-person" name="usPerson" required>
             <option value="">Select an answer</option>
             <option value="yes">Yes</option>
@@ -63,16 +62,14 @@ const description = "Find the likely U.S. tax documentation form for creator, fr
           </select>
           <small class="muted">This is not the same as asking whether you currently live in the U.S.</small>
         </div>
-        <div class="field">
-          <label for="recipient-type">Who is legally receiving and owning the income?</label>
+        <div class="field" data-question="recipient-type" hidden><label for="recipient-type">Who is legally receiving and owning the income?</label>
           <select id="recipient-type" name="recipientType" required>
             <option value="">Select payee type</option>
             <option value="individual">An individual (me personally)</option>
             <option value="entity">A company or other entity</option>
           </select>
         </div>
-        <div class="field">
-          <label for="intermediary">Do you receive or hold this payment for someone else?</label>
+        <div class="field" data-question="intermediary" hidden><label for="intermediary">Do you receive or hold this payment for someone else?</label>
           <select id="intermediary" name="intermediary" required>
             <option value="">Select an answer</option>
             <option value="no">No, it is for my own account</option>
@@ -80,8 +77,7 @@ const description = "Find the likely U.S. tax documentation form for creator, fr
             <option value="unsure">Not sure</option>
           </select>
         </div>
-        <div class="field">
-          <label for="beneficial-owner">Are you / is the entity the beneficial owner of this income?</label>
+        <div class="field" data-question="beneficial-owner" hidden><label for="beneficial-owner">Are you / is the entity the beneficial owner of this income?</label>
           <select id="beneficial-owner" name="beneficialOwner" required>
             <option value="">Select an answer</option>
             <option value="yes">Yes</option>
@@ -89,8 +85,7 @@ const description = "Find the likely U.S. tax documentation form for creator, fr
             <option value="unsure">Not sure</option>
           </select>
         </div>
-        <div class="field">
-          <label for="eci">Is the income effectively connected with a U.S. trade or business?</label>
+        <div class="field" data-question="eci" hidden><label for="eci">Is the income effectively connected with a U.S. trade or business?</label>
           <select id="eci" name="effectivelyConnected" required>
             <option value="">Select an answer</option>
             <option value="no">No</option>
@@ -98,8 +93,7 @@ const description = "Find the likely U.S. tax documentation form for creator, fr
             <option value="unsure">Not sure</option>
           </select>
         </div>
-        <div class="field">
-          <label for="services-us">If you are an individual, were the paid personal services physically performed in the United States?</label>
+        <div class="field" data-question="services-us" hidden><label for="services-us">If you are an individual, were the paid personal services physically performed in the United States?</label>
           <select id="services-us" name="servicesPerformedInUs" required>
             <option value="">Select an answer</option>
             <option value="no">No, performed outside the U.S.</option>
@@ -107,8 +101,7 @@ const description = "Find the likely U.S. tax documentation form for creator, fr
             <option value="unsure">Not sure / mixed locations</option>
           </select>
         </div>
-        <div class="field">
-          <label for="entity-class">If the payee is an entity, which description best fits its U.S. tax classification?</label>
+        <div class="field" data-question="entity-class" hidden><label for="entity-class">If the payee is an entity, which description best fits its U.S. tax classification?</label>
           <select id="entity-class" name="entityTaxClassification" required>
             <option value="">Select an answer</option>
             <option value="beneficial_owner">Foreign entity treated as the beneficial owner</option>
@@ -117,8 +110,7 @@ const description = "Find the likely U.S. tax documentation form for creator, fr
             <option value="unsure">Not sure</option>
           </select>
         </div>
-        <div class="field">
-          <label for="exempt-organization">Is the payee a foreign government or potentially qualifying exempt organization?</label>
+        <div class="field" data-question="exempt-organization" hidden><label for="exempt-organization">Is the payee a foreign government or potentially qualifying exempt organization?</label>
           <select id="exempt-organization" name="foreignGovernmentOrExemptOrganization" required>
             <option value="">Select an answer</option>
             <option value="no">No</option>
@@ -171,34 +163,133 @@ const description = "Find the likely U.S. tax documentation form for creator, fr
   const form = document.querySelector("#us-form-checker");
   const result = document.querySelector("#us-form-result");
 
-  form?.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const data = new FormData(form);
-    const answers = Object.fromEntries(data.entries());
-    const assessment = recommendUsTaxForm(answers);
+  if (form && result) {
+    const fields = Object.fromEntries(
+      [
+        "us-person",
+        "recipient-type",
+        "exempt-organization",
+        "intermediary",
+        "beneficial-owner",
+        "eci",
+        "services-us",
+        "entity-class"
+      ].map((name) => [
+        name,
+        form.querySelector(`[data-question="${name}"]`)
+      ])
+    );
 
-    document.querySelector("#result-status").textContent =
-      assessment.status === "likely_match" ? "Likely form" :
-      assessment.status === "specialist_review" ? "Specialist review recommended" :
-      "More information needed";
-    document.querySelector("#result-title").textContent = assessment.title;
-    document.querySelector("#result-form").textContent = assessment.form;
-    document.querySelector("#result-explanation").textContent = assessment.explanation;
+    const controls = Object.fromEntries(
+      Object.entries(fields).map(([name, wrapper]) => [
+        name,
+        wrapper?.querySelector("select")
+      ])
+    );
 
-    const fillList = (selector, items) => {
-      const list = document.querySelector(selector);
-      list.replaceChildren(...items.map((item) => {
-        const li = document.createElement("li");
-        li.textContent = item;
-        return li;
-      }));
+    const showQuestion = (name, visible) => {
+      const wrapper = fields[name];
+      const control = controls[name];
+
+      if (!wrapper || !control) return;
+
+      wrapper.hidden = !visible;
+      control.disabled = !visible;
+
+      if (!visible) {
+        control.value = "";
+      }
     };
 
-    fillList("#result-reasons", assessment.reasons);
-    fillList("#result-next-steps", assessment.nextSteps);
-    result.hidden = false;
-    result.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  });
+    const updateFlow = () => {
+      const usPerson = controls["us-person"].value;
+      const recipientType = controls["recipient-type"].value;
+      const exempt = controls["exempt-organization"].value;
+      const intermediary = controls.intermediary.value;
+      const beneficialOwner = controls["beneficial-owner"].value;
+      const eci = controls.eci.value;
+
+      showQuestion("recipient-type", usPerson === "no");
+      showQuestion(
+        "exempt-organization",
+        usPerson === "no" && Boolean(recipientType)
+      );
+
+      const ordinaryForeignPayee =
+        usPerson === "no" &&
+        Boolean(recipientType) &&
+        exempt === "no";
+
+      showQuestion("intermediary", ordinaryForeignPayee);
+
+      const directPayee =
+        ordinaryForeignPayee && intermediary === "no";
+
+      showQuestion("beneficial-owner", directPayee);
+
+      const beneficialOwnerConfirmed =
+        directPayee && beneficialOwner === "yes";
+
+      showQuestion("eci", beneficialOwnerConfirmed);
+
+      const nonEciIncome =
+        beneficialOwnerConfirmed && eci === "no";
+
+      showQuestion(
+        "services-us",
+        nonEciIncome && recipientType === "individual"
+      );
+
+      showQuestion(
+        "entity-class",
+        nonEciIncome && recipientType === "entity"
+      );
+
+      result.hidden = true;
+    };
+
+    form.addEventListener("change", (event) => {
+      if (event.target instanceof HTMLSelectElement) {
+        updateFlow();
+      }
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const data = new FormData(form);
+      const answers = Object.fromEntries(data.entries());
+      const assessment = recommendUsTaxForm(answers);
+
+      document.querySelector("#result-status").textContent =
+        assessment.status === "likely_match" ? "Likely form" :
+        assessment.status === "specialist_review" ? "Specialist review recommended" :
+        "More information needed";
+
+      document.querySelector("#result-title").textContent = assessment.title;
+      document.querySelector("#result-form").textContent = assessment.form;
+      document.querySelector("#result-explanation").textContent =
+        assessment.explanation;
+
+      const fillList = (selector, items) => {
+        const list = document.querySelector(selector);
+
+        list.replaceChildren(...items.map((item) => {
+          const li = document.createElement("li");
+          li.textContent = item;
+          return li;
+        }));
+      };
+
+      fillList("#result-reasons", assessment.reasons);
+      fillList("#result-next-steps", assessment.nextSteps);
+
+      result.hidden = false;
+      result.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    updateFlow();
+  }
 </script>
 </body>
 </html>

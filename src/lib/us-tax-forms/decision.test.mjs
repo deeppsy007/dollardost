@@ -81,3 +81,11 @@ test("individual's unknown service location is not guessed", () => {
   });
   assert.equal(result.status, "need_more_information");
 });
+test("unknown foreign government or exempt organization status requests more information", () => {
+  const result = recommendUsTaxForm({
+    ...base,
+    foreignGovernmentOrExemptOrganization: "unsure"
+  });
+  assert.equal(result.status, "need_more_information");
+  assert.equal(result.form, "Not determined");
+});

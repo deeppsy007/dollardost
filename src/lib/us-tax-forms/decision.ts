@@ -78,6 +78,17 @@ export function recommendUsTaxForm(
     };
   }
 
+  if (unknown(answers.foreignGovernmentOrExemptOrganization)) {
+    return {
+      status: "need_more_information",
+      form: "Not determined",
+      title: "Confirm the payee's organization status",
+      explanation: "A foreign government or certain qualifying foreign organizations may use different documentation. The checker cannot assume ordinary individual or entity documentation while this is uncertain.",
+      reasons: ["It is not clear whether the payee is an ordinary foreign person or a potentially qualifying foreign government or exempt organization."],
+      nextSteps: ["Confirm the legal and tax status of the payee before selecting a withholding certificate."]
+    };
+  }
+
   if (answers.foreignGovernmentOrExemptOrganization === "yes") {
     return review(
       "Form W-8EXP may apply",
