@@ -135,6 +135,17 @@ const PHILIPPINES_SOURCES: JurisdictionSource[] = [
   }
 ];
 
+const NIGERIA_SOURCES: JurisdictionSource[] = [
+  {
+    regulator: "Central Bank of Nigeria",
+    title: "Foreign Exchange Manual, 4th Edition, Memorandum 10(D) and Memorandum 20",
+    url: "https://www.cbn.gov.ng/Out/2026/CCD/The%20new%20Forex%20Manual%20-%204th%20Edition.PDF",
+    publishedOrUpdated: "2026-05",
+    effectiveDate: "Not separately stated in the Manual",
+    scope: "Memorandum 10(D) covers service exports, including ICT and digital, professional and business, and entertainment services. It directs authorised dealer banks to capture service-export receipts and identifies service invoices, contracts or service agreements, and evidence of foreign-exchange inflow as key records. The provision remains subject to review by the Federal Ministry of Finance. Memorandum 20 separately addresses ordinary and export-proceeds domiciliary accounts."
+  }
+];
+
 export const JURISDICTION_COVERAGE: Record<string, JurisdictionCoverage> = {
   IN: {
     countryCode: "IN",
@@ -159,6 +170,12 @@ export const JURISDICTION_COVERAGE: Record<string, JurisdictionCoverage> = {
     coverage: "limited",
     summary: "The BSP Foreign Exchange Manual contains general rules on the disposition of export proceeds, including retention and foreign-currency deposits. Whether a particular creator or freelance service receipt qualifies, and its documentation and reporting treatment, requires transaction-specific confirmation.",
     sources: PHILIPPINES_SOURCES
+  },
+  NG: {
+    countryCode: "NG",
+    coverage: "limited",
+    summary: "The CBN Foreign Exchange Manual expressly addresses service exports, including ICT and digital, professional and business, and entertainment services. Banks are directed to capture receipts and record specified supporting documents. The service-export provision remains subject to review by the Federal Ministry of Finance, and account-specific treatment requires bank confirmation.",
+    sources: NIGERIA_SOURCES
   }
 };
 
@@ -313,6 +330,18 @@ export function assessPaymentLegality(
     if (input.receivingChannel === "foreign_account" || input.fundsRetainedAbroad === "yes" || input.fundsRetainedAbroad === "partly") {
       checks.push("Philippines: BSP Manual Section 20 addresses retention and foreign-currency deposits of export proceeds; confirm that this particular service receipt qualifies and that the proposed account arrangement is covered.");
       missingInformation.push("Philippines: confirm the legal classification and retention treatment for this specific receipt before relying on the general export-proceeds rule.");
+    }
+  }
+
+  if (recipientCountryCode === "NG") {
+    checks.push("Nigeria: the CBN Foreign Exchange Manual lists ICT and digital, professional and business, and entertainment activities among service exports. Confirm with the receiving authorised dealer bank how the actual creator or freelance service is classified.");
+    checks.push("Nigeria: confirm that the authorised dealer bank captures the service-export receipt and ask which service invoice, contract or service agreement, and evidence of foreign-exchange inflow it requires.");
+    missingInformation.push("Nigeria: obtain receiving-bank confirmation of the service-export classification and the records required for this receipt.");
+    checks.push("Nigeria: the CBN Manual states that the service-export provision remains subject to review by the Federal Ministry of Finance. Confirm whether any subsequent guideline or bank instruction changes its application.");
+    missingInformation.push("Nigeria: confirm the current status of the service-export guidance with the receiving authorised dealer bank.");
+    if (input.receivingChannel === "foreign_account" || input.fundsRetainedAbroad === "yes" || input.fundsRetainedAbroad === "partly") {
+      checks.push("Nigeria: confirm whether the proposed foreign-account arrangement is permitted for this recipient and receipt. The CBN Manual distinguishes ordinary domiciliary accounts from export-proceeds domiciliary accounts, which have separate operating and eligible-transaction documentation rules.");
+      missingInformation.push("Nigeria: obtain bank confirmation of the applicable domiciliary-account category, permitted use and documentation before relying on foreign-account retention.");
     }
   }
 

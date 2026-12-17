@@ -101,6 +101,46 @@ test("Philippines has limited BSP export-proceeds coverage and requires classifi
   assert.equal(result.legalApproval, false);
   assert.equal(result.bankAcceptanceConfirmed, false);
 });
+test("Nigeria has limited CBN service-export coverage and requires bank evidence confirmation", () => {
+  const result = assessPaymentLegality(makeInput({
+    recipientCountryCode: "NG",
+    receivingChannel: "bank"
+  }));
+
+  assert.equal(result.coverage, "limited");
+  assert.equal(result.outcome, "additional_checks_required");
+  assert.ok(result.sources.some((source) =>
+    source.regulator === "Central Bank of Nigeria" &&
+    source.title.includes("Foreign Exchange Manual")
+  ));
+  assert.ok(result.checks.some((item) =>
+    item.includes("Nigeria") && item.includes("service exports")
+  ));
+  assert.ok(result.checks.some((item) =>
+    item.includes("service invoice") || item.includes("service-export")
+  ));
+  assert.ok(result.missingInformation.some((item) =>
+    item.includes("Nigeria") && item.includes("receiving-bank")
+  ));
+  assert.equal(result.legalApproval, false);
+  assert.equal(result.bankAcceptanceConfirmed, false);
+});
+
+test("Nigeria foreign-account retention triggers domiciliary-account confirmation", () => {
+  const result = assessPaymentLegality(makeInput({
+    recipientCountryCode: "NG",
+    receivingChannel: "foreign_account",
+    fundsRetainedAbroad: "yes"
+  }));
+
+  assert.ok(result.checks.some((item) =>
+    item.includes("Nigeria") && item.includes("domiciliary accounts")
+  ));
+  assert.ok(result.missingInformation.some((item) =>
+    item.includes("Nigeria") && item.includes("domiciliary-account")
+  ));
+});
+
 test("royalty and licensing payments are explicitly outside the current assessment scope", () => {
   const result = assessPaymentLegality(makeInput({ paymentPurpose: "royalty_or_license" }));
   assert.equal(result.outcome, "insufficient_information");

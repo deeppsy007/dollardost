@@ -22,7 +22,7 @@ const coverageLabels = {
   not_yet_covered: "Not yet covered"
 };
 
-const recipientCoverage = ["IN", "PK", "BD", "PH"].map((code) => ({
+const recipientCoverage = ["IN", "PK", "BD", "PH", "NG"].map((code) => ({
   ...getJurisdictionCoverage(code),
   name: displayNames.of(code) || code,
   label: coverageLabels[getJurisdictionCoverage(code).coverage]
@@ -80,7 +80,7 @@ const recipientCoverage = ["IN", "PK", "BD", "PH"].map((code) => ({
     <p>{description}</p>
     <p>Review incoming cross-border payments for services and creator-related work. The checker identifies recipient-country regulatory questions, documentation gaps and areas that need further review.</p>
     <div class="notice">
-      <strong>Coverage limitation:</strong> India and Bangladesh have researched recipient-country assessments. Pakistan and the Philippines have limited research coverage and require additional confirmation. Payer-country laws are not yet comprehensively assessed for any country pair. Selecting a payer country does not mean its outbound-payment, sanctions, tax or reporting rules have been checked.
+      <strong>Coverage limitation:</strong> India and Bangladesh have researched recipient-country assessments. Pakistan, the Philippines and Nigeria have limited research coverage and require additional confirmation. Payer-country laws are not yet comprehensively assessed for any country pair. Selecting a payer country does not mean its outbound-payment, sanctions, tax or reporting rules have been checked.
     </div>
     <div class="notice">
       <strong>Important:</strong> A payment method accepting a transfer does not prove that the underlying transaction complies with local law. This tool does not issue legal approval or confirm bank acceptance.
