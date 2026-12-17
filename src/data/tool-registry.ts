@@ -22,6 +22,17 @@ export interface ToolDefinition {
 
 export const toolRegistry: ToolDefinition[] = [
   {
+    id: "global-payment-legality-checker",
+    title: "Global Payment Legality Checker",
+    description:
+      "Review cross-border service payments, recipient-country foreign-exchange requirements and supporting evidence.",
+    category: "payments-documentation",
+    family: "creator-financial-toolkit",
+    icon: "LEGAL",
+    href: "/global-payment-legality-checker/",
+    status: "live",
+  },
+  {
     id: "india-gst-readiness",
     title: "India GST Information Readiness Checker",
     description:

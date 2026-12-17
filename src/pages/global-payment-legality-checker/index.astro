@@ -1,0 +1,353 @@
+---
+import {
+  COUNTRY_CODES,
+  getJurisdictionCoverage
+} from "../../lib/global-payment-legality/assessment";
+
+const title = "Global Payment Legality Checker";
+const description =
+  "Review cross-border service payments, recipient-country foreign-exchange requirements, remittance evidence and regulatory checks.";
+
+const displayNames = new Intl.DisplayNames(["en"], { type: "region" });
+const countries = COUNTRY_CODES
+  .map((code) => ({
+    code,
+    name: displayNames.of(code) || code
+  }))
+  .sort((a, b) => a.name.localeCompare(b.name));
+
+const coverageLabels = {
+  researched: "Research available",
+  limited: "Limited research",
+  not_yet_covered: "Not yet covered"
+};
+
+const recipientCoverage = ["IN", "PK", "BD", "PH"].map((code) => ({
+  ...getJurisdictionCoverage(code),
+  name: displayNames.of(code) || code,
+  label: coverageLabels[getJurisdictionCoverage(code).coverage]
+}));
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title} | DollarDost</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href="https://dollardost.pages.dev/global-payment-legality-checker/" />
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f5f7fa; color: #172033; font-family: Arial, sans-serif; line-height: 1.6; }
+    .container { width: min(1020px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 64px; }
+    a { color: #1459a6; }
+    .intro, .calculator, .result, .guide { background: #fff; border: 1px solid #dce3ed; border-radius: 14px; padding: 24px; margin-top: 20px; }
+    h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.15; margin: 12px 0; }
+    h2 { font-size: 1.35rem; margin-top: 0; }
+    h3 { font-size: 1.05rem; margin-bottom: 8px; }
+    .muted { color: #586579; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .field { min-width: 0; }
+    label { display: block; font-weight: 650; margin-bottom: 7px; }
+    select { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #b8c3d2; border-radius: 8px; background: #fff; color: #172033; font: inherit; }
+    button { margin-top: 22px; border: 0; border-radius: 8px; padding: 13px 20px; background: #1558a6; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+    button:hover { background: #104782; }
+    button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid #e2a72e; outline-offset: 2px; }
+    .coverage-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+    .coverage-card { background: #f5f7fa; border: 1px solid #e1e7ef; border-radius: 9px; padding: 14px; min-width: 0; }
+    .coverage-label { display: inline-block; border-radius: 20px; padding: 3px 9px; background: #e9eef5; font-size: .8rem; font-weight: 700; }
+    .result[hidden] { display: none; }
+    .result-status { background: #edf2f8; border-radius: 9px; padding: 15px; margin: 14px 0; font-weight: 700; }
+    .result-section { border-top: 1px solid #e2e7ef; padding-top: 15px; margin-top: 16px; }
+    li { margin: 7px 0; }
+    .notice { border-left: 4px solid #d39a24; padding: 12px 14px; background: #fff8e8; margin: 16px 0; }
+    .source-item { margin: 12px 0; }
+    .small { font-size: .9rem; color: #586579; }
+    @media (max-width: 680px) {
+      .form-grid, .coverage-grid { grid-template-columns: 1fr; }
+      .intro, .calculator, .guide, .result { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+<main class="container">
+  <p><a href="/">DollarDost home</a></p>
+
+  <header class="intro">
+    <p class="muted">INTERNATIONAL CREATOR AND FREELANCER PAYMENTS</p>
+    <h1>Global Payment Legality Checker</h1>
+    <p>{description}</p>
+    <p>Review incoming cross-border payments for services and creator-related work. The checker identifies recipient-country regulatory questions, documentation gaps and areas that need further review.</p>
+    <div class="notice">
+      <strong>Coverage limitation:</strong> India and Bangladesh have researched recipient-country assessments. Pakistan and the Philippines have limited research coverage and require additional confirmation. Payer-country laws are not yet comprehensively assessed for any country pair. Selecting a payer country does not mean its outbound-payment, sanctions, tax or reporting rules have been checked.
+    </div>
+    <div class="notice">
+      <strong>Important:</strong> A payment method accepting a transfer does not prove that the underlying transaction complies with local law. This tool does not issue legal approval or confirm bank acceptance.
+    </div>
+    <h2>Current recipient-country coverage</h2>
+    <div class="coverage-grid">
+      {recipientCoverage.map((country) => (
+        <article class="coverage-card">
+          <strong>{country.name}</strong>
+          <p><span class="coverage-label">{country.label}</span></p>
+          <p class="small">{country.summary}</p>
+        </article>
+      ))}
+    </div>
+    <p class="small">All countries are selectable below. Countries not listed in the coverage cards have not yet received a source-backed recipient-country assessment.</p>
+  </header>
+
+  <section class="calculator">
+    <h2>Assess an incoming payment</h2>
+    <p class="muted">Select the payer and recipient countries independently. Choose the payment's actual purpose rather than the payment platform's label.</p>
+
+    <form id="payment-legality-form">
+      <div class="form-grid">
+        <div class="field">
+          <label for="payer-country">Payer's country</label>
+          <select id="payer-country" name="payerCountryCode" required>
+            <option value="">Select payer country</option>
+            {countries.map((country) => (
+              <option value={country.code}>{country.name} ({country.code})</option>
+            ))}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="recipient-country">Recipient's tax-residence country</label>
+          <select id="recipient-country" name="recipientCountryCode" required>
+            <option value="">Select recipient country</option>
+            {countries.map((country) => (
+              <option value={country.code}>{country.name} ({country.code})</option>
+            ))}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="recipient-type">Who legally receives the payment?</label>
+          <select id="recipient-type" name="recipientType" required>
+            <option value="individual">Individual</option>
+            <option value="company">Company or other entity</option>
+            <option value="intermediary">Intermediary or nominee</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="payment-purpose">What is the payment for?</label>
+          <select id="payment-purpose" name="paymentPurpose" required>
+            <option value="freelance_services">Freelance or consulting services</option>
+            <option value="creator_platform_services">Creator platform or online content services</option>
+            <option value="sponsorship_services">Sponsorship or advertising services</option>
+            <option value="affiliate_commission">Affiliate or referral commission</option>
+            <option value="royalty_or_license">Royalty or intellectual-property licence</option>
+            <option value="digital_product">Digital product or download sale</option>
+            <option value="goods">Physical goods</option>
+            <option value="loan_or_investment">Loan or investment</option>
+            <option value="gift_or_donation">Gift or donation</option>
+            <option value="other">Other or not classified</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="service-country">Where were the services physically performed?</label>
+          <select id="service-country" name="servicePerformanceCountryCode">
+            <option value="">Select country or leave unknown</option>
+            {countries.map((country) => (
+              <option value={country.code}>{country.name} ({country.code})</option>
+            ))}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="receiving-channel">How will the recipient receive the funds?</label>
+          <select id="receiving-channel" name="receivingChannel" required>
+            <option value="bank">Local bank account</option>
+            <option value="payment_platform">Payment platform</option>
+            <option value="wallet">Digital wallet</option>
+            <option value="foreign_account">Foreign bank account</option>
+            <option value="unknown">Not yet decided or unknown</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="retained-abroad">Will any proceeds remain outside the recipient's country?</label>
+          <select id="retained-abroad" name="fundsRetainedAbroad" required>
+            <option value="no">No, proceeds will be repatriated</option>
+            <option value="yes">Yes, all proceeds will remain abroad</option>
+            <option value="partly">Part of the proceeds will remain abroad</option>
+            <option value="unknown">Not known</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="contract-evidence">Is there a contract, platform record or equivalent evidence?</label>
+          <select id="contract-evidence" name="hasContractOrPlatformRecord" required>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+            <option value="unknown">Not known</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="invoice-evidence">Is there an invoice, payment statement or equivalent evidence?</label>
+          <select id="invoice-evidence" name="hasInvoiceOrPaymentStatement" required>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+            <option value="unknown">Not known</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="submit">Assess payment requirements</button>
+    </form>
+  </section>
+
+  <section id="assessment-result" class="result" hidden aria-live="polite">
+    <h2>Assessment result</h2>
+    <div id="result-status" class="result-status"></div>
+    <p id="result-coverage"></p>
+    <p id="result-summary"></p>
+
+    <div class="result-section">
+      <h3>Regulatory and documentation checks</h3>
+      <ul id="result-checks"></ul>
+    </div>
+
+    <div class="result-section" id="missing-section">
+      <h3>Information still needed</h3>
+      <ul id="result-missing"></ul>
+    </div>
+
+    <div class="result-section">
+      <h3>Limitations</h3>
+      <ul id="result-limitations"></ul>
+    </div>
+
+    <div class="result-section">
+      <h3>Official sources</h3>
+      <div id="result-sources"></div>
+    </div>
+
+    <p class="notice"><strong>No legal approval:</strong> This result is not a determination that the payment is legal, permitted, tax-compliant or acceptable to a bank or payment provider.</p>
+  </section>
+
+  <section class="guide">
+    <h2>How to use this checker</h2>
+    <ol>
+      <li>Choose the country where the payer is located and the recipient's country of tax residence.</li>
+      <li>Identify the person or entity that legally receives the money.</li>
+      <li>Select the actual legal and commercial purpose of the payment.</li>
+      <li>Provide the service location, receiving channel and evidence information.</li>
+      <li>Review the jurisdiction coverage, outstanding questions and official sources.</li>
+    </ol>
+    <p>Country coverage is assessed separately from country selection. A country appearing in the dropdown does not mean DollarDost has researched its foreign-exchange, tax, sanctions or payment regulations.</p>
+    <p>This first release focuses on incoming service and creator-related payments. Goods, loans, investments, donations, royalties and digital-product sales are not assessed as service exports.</p>
+    <p><a href="/us-withholding-calculator/">Review US tax withholding considerations</a></p>
+  </section>
+
+  <p class="small"><a href="/">Return to DollarDost</a></p>
+</main>
+
+<script>
+  import { assessPaymentLegality } from "../../lib/global-payment-legality/assessment";
+
+  const form = document.querySelector("#payment-legality-form");
+  const resultPanel = document.querySelector("#assessment-result");
+
+  const coverageNames = {
+    researched: "Research available",
+    limited: "Limited research",
+    not_yet_covered: "Not yet covered"
+  };
+
+  function appendTextList(target, items) {
+    target.replaceChildren();
+    for (const item of items) {
+      const li = document.createElement("li");
+      li.textContent = item;
+      target.append(li);
+    }
+  }
+
+  function addSource(target, source) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "source-item";
+
+    const heading = document.createElement("strong");
+    heading.textContent = source.title;
+
+    const detail = document.createElement("p");
+    detail.className = "small";
+    detail.textContent =
+      `${source.regulator} | Published/updated: ${source.publishedOrUpdated} | Effective: ${source.effectiveDate}`;
+
+    const scope = document.createElement("p");
+    scope.className = "small";
+    scope.textContent = source.scope;
+
+    const link = document.createElement("a");
+    link.href = source.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Open official regulator source";
+
+    wrapper.append(heading, detail, scope, link);
+    target.append(wrapper);
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    if (!form.reportValidity()) return;
+
+    const data = new FormData(form);
+    const raw = Object.fromEntries(data.entries());
+
+    try {
+      const assessment = assessPaymentLegality({
+        payerCountryCode: raw.payerCountryCode,
+        recipientCountryCode: raw.recipientCountryCode,
+        recipientType: raw.recipientType,
+        paymentPurpose: raw.paymentPurpose,
+        servicePerformanceCountryCode: raw.servicePerformanceCountryCode || undefined,
+        receivingChannel: raw.receivingChannel,
+        fundsRetainedAbroad: raw.fundsRetainedAbroad,
+        hasContractOrPlatformRecord: raw.hasContractOrPlatformRecord,
+        hasInvoiceOrPaymentStatement: raw.hasInvoiceOrPaymentStatement
+      });
+
+      document.querySelector("#result-status").textContent = assessment.outcomeLabel;
+      document.querySelector("#result-coverage").textContent =
+        `Recipient-country coverage: ${coverageNames[assessment.coverage]}.`;
+      document.querySelector("#result-summary").textContent = assessment.jurisdictionSummary;
+
+      appendTextList(document.querySelector("#result-checks"), assessment.checks);
+      appendTextList(document.querySelector("#result-missing"), assessment.missingInformation);
+      appendTextList(document.querySelector("#result-limitations"), assessment.limitations);
+
+      const missingSection = document.querySelector("#missing-section");
+      missingSection.hidden = assessment.missingInformation.length === 0;
+
+      const sources = document.querySelector("#result-sources");
+      sources.replaceChildren();
+
+      if (assessment.sources.length) {
+        for (const source of assessment.sources) addSource(sources, source);
+      } else {
+        const message = document.createElement("p");
+        message.textContent = "No country-specific official sources have been added for this recipient jurisdiction yet.";
+        sources.append(message);
+      }
+
+      resultPanel.hidden = false;
+      resultPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (error) {
+      document.querySelector("#result-status").textContent =
+        error instanceof Error ? error.message : "The assessment could not be completed.";
+      resultPanel.hidden = false;
+    }
+  });
+</script>
+</body>
+</html>
