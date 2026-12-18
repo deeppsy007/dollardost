@@ -49,6 +49,9 @@ const recipientCoverage = ["IN", "PK", "BD", "PH", "NG", "KE"].map((code) => ({
     .muted { color: #586579; }
     .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
     .field { min-width: 0; }
+    .country-questions { grid-column: 1 / -1; border: 1px solid #dce3ed; border-radius: 10px; padding: 16px; background: #f8fafc; }
+    .country-questions[hidden] { display: none; }
+    .country-questions .field { margin-top: 12px; }
     label { display: block; font-weight: 650; margin-bottom: 7px; }
     select { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #b8c3d2; border-radius: 8px; background: #fff; color: #172033; font: inherit; }
     button { margin-top: 22px; border: 0; border-radius: 8px; padding: 13px 20px; background: #1558a6; color: white; font: inherit; font-weight: 700; cursor: pointer; }
@@ -197,6 +200,90 @@ const recipientCoverage = ["IN", "PK", "BD", "PH", "NG", "KE"].map((code) => ({
             <option value="unknown">Not known</option>
           </select>
         </div>
+
+        <section class="country-questions" data-country-questions="PK" hidden>
+          <h3>Pakistan: freelancer framework</h3>
+          <p class="small">These questions determine whether the specific SBP resident-individual freelancer facility may apply. They do not cover every company or exporter route.</p>
+          <div class="field">
+            <label for="pk-freelancer-eligibility">Are you a Pakistan-resident individual providing online services to a customer outside Pakistan on a contract or project basis?</label>
+            <select id="pk-freelancer-eligibility" name="pkFreelancerEligibility">
+              <option value="unknown">Not sure</option><option value="eligible">Yes</option><option value="not_eligible">No</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pk-account-setup">Do you have both a PKR account and an ESFCA with the bank?</label>
+            <select id="pk-account-setup" name="pkHasPkrAndEsfca">
+              <option value="unknown">Not sure</option><option value="yes">Yes</option><option value="no">No</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="country-questions" data-country-questions="PH" hidden>
+          <h3>Philippines: resident and receipt classification</h3>
+          <div class="field">
+            <label for="ph-resident-category">Which BSP resident category describes the recipient?</label>
+            <select id="ph-resident-category" name="phResidentCategory">
+              <option value="unknown">Not sure</option>
+              <option value="citizen_resident">Philippine citizen residing in the Philippines</option>
+              <option value="permanent_resident">Non-citizen permanently residing in the Philippines</option>
+              <option value="domestic_company">Corporation/juridical person organized under Philippine law</option>
+              <option value="foreign_branch">Qualifying branch, subsidiary, affiliate or unit of a foreign juridical person operating in the Philippines</option>
+              <option value="not_resident">None of these / not resident</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ph-receipt-classification">How is the receipt classified?</label>
+            <select id="ph-receipt-classification" name="phReceiptClassification">
+              <option value="unknown">Not sure</option>
+              <option value="export_proceeds">Proceeds from an export of services</option>
+              <option value="non_trade_receipt">Other non-trade foreign-exchange receipt</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="country-questions" data-country-questions="NG" hidden>
+          <h3>Nigeria: exported-service and account classification</h3>
+          <div class="field">
+            <label for="ng-payer-nonresident">Is the customer/payer a non-resident person?</label>
+            <select id="ng-payer-nonresident" name="ngPayerNonResident">
+              <option value="unknown">Not sure</option><option value="yes">Yes</option><option value="no">No</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ng-service-pe">Is the service rendered to that person's Nigerian permanent establishment?</label>
+            <select id="ng-service-pe" name="ngServiceForNigeriaPe">
+              <option value="unknown">Not sure</option><option value="yes">Yes</option><option value="no">No</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ng-domiciliary-type">If using a domiciliary account, which type is it?</label>
+            <select id="ng-domiciliary-type" name="ngDomiciliaryAccountType">
+              <option value="unknown">Not sure / not applicable</option><option value="ordinary">Ordinary domiciliary account</option><option value="export_proceeds">Export-proceeds domiciliary account</option><option value="not_applicable">No domiciliary account</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="country-questions" data-country-questions="KE" hidden>
+          <h3>Kenya: export-of-services VAT facts</h3>
+          <div class="field">
+            <label for="ke-customer-outside">Is the contractual customer outside Kenya?</label>
+            <select id="ke-customer-outside" name="keCustomerOutsideKenya">
+              <option value="unknown">Not sure</option><option value="yes">Yes</option><option value="no">No</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ke-service-use">Is the service actually used or consumed outside Kenya?</label>
+            <select id="ke-service-use" name="keServiceUsedOutsideKenya">
+              <option value="unknown">Not sure</option><option value="yes">Yes</option><option value="no">No</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ke-etims-invoice">Has a required TIMS/eTIMS invoice been generated and transmitted?</label>
+            <select id="ke-etims-invoice" name="keEtimsInvoice">
+              <option value="unknown">Not sure</option><option value="yes">Yes</option><option value="no">No</option><option value="not_applicable">Not applicable to this recipient/transaction</option>
+            </select>
+          </div>
+        </section>
       </div>
 
       <button type="submit">Assess payment requirements</button>
@@ -254,6 +341,21 @@ const recipientCoverage = ["IN", "PK", "BD", "PH", "NG", "KE"].map((code) => ({
 
   const form = document.querySelector("#payment-legality-form");
   const resultPanel = document.querySelector("#assessment-result");
+  const recipientCountry = document.querySelector("#recipient-country");
+  const countryQuestionPanels = [...document.querySelectorAll("[data-country-questions]")];
+
+  function updateCountryQuestions() {
+    for (const panel of countryQuestionPanels) {
+      const active = panel.dataset.countryQuestions === recipientCountry.value;
+      panel.hidden = !active;
+      for (const control of panel.querySelectorAll("select, input")) {
+        control.disabled = !active;
+      }
+    }
+  }
+
+  recipientCountry.addEventListener("change", updateCountryQuestions);
+  updateCountryQuestions();
 
   const coverageNames = {
     researched: "Research available",
@@ -314,7 +416,17 @@ const recipientCoverage = ["IN", "PK", "BD", "PH", "NG", "KE"].map((code) => ({
         receivingChannel: raw.receivingChannel,
         fundsRetainedAbroad: raw.fundsRetainedAbroad,
         hasContractOrPlatformRecord: raw.hasContractOrPlatformRecord,
-        hasInvoiceOrPaymentStatement: raw.hasInvoiceOrPaymentStatement
+        hasInvoiceOrPaymentStatement: raw.hasInvoiceOrPaymentStatement,
+        pkFreelancerEligibility: raw.pkFreelancerEligibility,
+        pkHasPkrAndEsfca: raw.pkHasPkrAndEsfca,
+        phResidentCategory: raw.phResidentCategory,
+        phReceiptClassification: raw.phReceiptClassification,
+        ngPayerNonResident: raw.ngPayerNonResident,
+        ngServiceForNigeriaPe: raw.ngServiceForNigeriaPe,
+        ngDomiciliaryAccountType: raw.ngDomiciliaryAccountType,
+        keCustomerOutsideKenya: raw.keCustomerOutsideKenya,
+        keServiceUsedOutsideKenya: raw.keServiceUsedOutsideKenya,
+        keEtimsInvoice: raw.keEtimsInvoice
       });
 
       document.querySelector("#result-status").textContent = assessment.outcomeLabel;

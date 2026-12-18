@@ -49,6 +49,16 @@ export interface PaymentLegalityInput {
   fundsRetainedAbroad?: "yes" | "no" | "partly" | "unknown";
   hasContractOrPlatformRecord?: "yes" | "no" | "unknown";
   hasInvoiceOrPaymentStatement?: "yes" | "no" | "unknown";
+  pkFreelancerEligibility?: "eligible" | "not_eligible" | "unknown";
+  pkHasPkrAndEsfca?: "yes" | "no" | "unknown";
+  phResidentCategory?: "citizen_resident" | "permanent_resident" | "domestic_company" | "foreign_branch" | "not_resident" | "unknown";
+  phReceiptClassification?: "export_proceeds" | "non_trade_receipt" | "unknown";
+  ngPayerNonResident?: "yes" | "no" | "unknown";
+  ngServiceForNigeriaPe?: "yes" | "no" | "unknown";
+  ngDomiciliaryAccountType?: "ordinary" | "export_proceeds" | "not_applicable" | "unknown";
+  keCustomerOutsideKenya?: "yes" | "no" | "unknown";
+  keServiceUsedOutsideKenya?: "yes" | "no" | "unknown";
+  keEtimsInvoice?: "yes" | "no" | "not_applicable" | "unknown";
 }
 
 export interface JurisdictionSource {
@@ -121,7 +131,15 @@ const PAKISTAN_SOURCES: JurisdictionSource[] = [
     url: "https://www.sbp.org.pk/epd/2026/FECL6.htm",
     publishedOrUpdated: "2026-04-06",
     effectiveDate: "2026-04-06",
-    scope: "Facilitation of inward export receipts and outward remittances for IT companies and freelancers; detailed application requires review of the amended Foreign Exchange Manual."
+    scope: "Facilitation of inward export receipts and outward remittances for IT companies and freelancers; the annexure sets the individual freelancer account framework, one-time service declaration, ESFCA arrangements and foreign-currency retention conditions."
+  },
+  {
+    regulator: "State Bank of Pakistan",
+    title: "Annexure I: Revised Chapter 12, Para 12 of the Foreign Exchange Manual",
+    url: "https://www.sbp.org.pk/assets/documents/circulars/EPD-2026-CL6-Annex-I.pdf",
+    publishedOrUpdated: "2026-04-06",
+    effectiveDate: "2026-04-06",
+    scope: "Detailed conditions for eligible resident individual freelancers providing online services to persons outside Pakistan on a contract or project basis, including PKR account and ESFCA requirements and permitted retention."
   }
 ];
 
@@ -131,7 +149,15 @@ const PHILIPPINES_SOURCES: JurisdictionSource[] = [
     title: "Manual of Regulations on Foreign Exchange Transactions, updated May 2025",
     url: "https://www.bsp.gov.ph/Regulations/MORFXT/MORFXT.pdf",
     publishedOrUpdated: "2025-05",
-    scope: "Section 20 addresses disposition of residents' foreign-exchange receipts and earnings from exports, including retention and deposits in foreign-currency accounts in the Philippines or abroad. Application to a particular creator or freelance service receipt requires confirmation of its export classification."
+    scope: "Section 20 addresses disposition of residents' foreign-exchange receipts and earnings from exports, including retention and deposits in foreign-currency accounts in the Philippines or abroad. The Manual's resident definition includes resident Philippine citizens, permanently resident non-citizens, Philippine juridical persons and qualifying foreign juridical units operating in the Philippines."
+  },
+  {
+    regulator: "Bureau of Internal Revenue",
+    title: "Revenue Memorandum Circular No. 24-2026",
+    url: "https://bir-cdn.bir.gov.ph/BIR/pdf/RMC%20No.%2024-2026%20Digest.pdf",
+    publishedOrUpdated: "2026",
+    effectiveDate: "2026",
+    scope: "Guidance on sourcing cross-border service income. It cautions that a payer's or recipient's location alone does not establish source; the service performance and applicable source-of-income analysis matter."
   }
 ];
 
@@ -142,7 +168,15 @@ const NIGERIA_SOURCES: JurisdictionSource[] = [
     url: "https://www.cbn.gov.ng/Out/2026/CCD/The%20new%20Forex%20Manual%20-%204th%20Edition.PDF",
     publishedOrUpdated: "2026-05",
     effectiveDate: "Not separately stated in the Manual",
-    scope: "Memorandum 10(D) covers service exports, including ICT and digital, professional and business, and entertainment services. It directs authorised dealer banks to capture service-export receipts and identifies service invoices, contracts or service agreements, and evidence of foreign-exchange inflow as key records. The provision remains subject to review by the Federal Ministry of Finance. Memorandum 20 separately addresses ordinary and export-proceeds domiciliary accounts."
+    scope: "Memorandum 10(D) covers service exports, including ICT and digital, professional and business, and entertainment services. It identifies service invoices, contracts or service agreements, and evidence of foreign-exchange inflow as key records. The provision remains subject to review by the Federal Ministry of Finance. Memorandum 20 separately addresses ordinary and export-proceeds domiciliary accounts."
+  },
+  {
+    regulator: "Federal Republic of Nigeria",
+    title: "Nigeria Tax Act 2025",
+    url: "https://www.nipc.gov.ng/wp-content/uploads/2025/07/Nigeria-Tax-Act-2025.pdf",
+    publishedOrUpdated: "2025",
+    effectiveDate: "2026-01-01",
+    scope: "Defines exported services for tax purposes as services rendered to a non-resident person outside Nigeria by a taxable person, regardless of where rendered, excluding services rendered to a Nigerian permanent establishment of a non-resident. This tax definition is distinct from CBN foreign-exchange processing."
   }
 ];
 
@@ -158,8 +192,8 @@ const KENYA_SOURCES: JurisdictionSource[] = [
   {
     regulator: "Central Bank of Kenya",
     title: "Central Bank of Kenya Act, Part VIA",
-    url: "https://www.centralbank.go.ke/images/docs/legislation/CBK_Act.pdf",
-    publishedOrUpdated: "Current legislation; verify latest amendments",
+    url: "https://www.centralbank.go.ke/wp-content/uploads/2026/03/Central-Bank-of-Kenya-Act.pdf",
+    publishedOrUpdated: "2026 consolidated legislation",
     effectiveDate: "As amended",
     scope: "Part VIA provides the statutory framework for authorised foreign-exchange dealers and their licensing. Confirm that the receiving institution and proposed transaction are handled through an appropriately authorised channel."
   },
@@ -351,42 +385,106 @@ export function assessPaymentLegality(
   }
 
   if (recipientCountryCode === "PK") {
-    checks.push("Pakistan: confirm the current SBP Foreign Exchange Manual requirements for the recipient's service category and receiving bank.");
-    checks.push("Pakistan: confirm whether the freelancer or IT exporter account framework applies and which declaration, purpose-code and evidence steps the bank currently requires.");
-    missingInformation.push("Obtain confirmation of the current amended Para 12, Chapter 12 requirements from the receiving authorized dealer.");
+    checks.push("Pakistan: SBP's April 2026 freelancer facility is specifically for a resident individual in Pakistan providing online services to persons outside Pakistan on a contract or project basis. It is not automatically available to companies, intermediaries or every kind of creator income.");
+    if (input.recipientType === "individual") {
+      addMissing(missingInformation, !input.pkFreelancerEligibility || input.pkFreelancerEligibility === "unknown",
+        "Pakistan: confirm whether you are a Pakistan-resident individual providing online services to an overseas customer on a contract or project basis.");
+      if (input.pkFreelancerEligibility === "eligible") {
+        checks.push("Pakistan: for an eligible freelancer, the SBP framework requires a PKR account and an Exporters' Special Foreign Currency Account (ESFCA) with the bank. The account declaration for the nature of services is one-time; the circular removes Form R for each eligible inward receipt.");
+        addMissing(missingInformation, !input.pkHasPkrAndEsfca || input.pkHasPkrAndEsfca === "unknown",
+          "Pakistan: confirm whether both the PKR account and ESFCA are opened and linked under the bank's freelancer process.");
+        if (input.pkHasPkrAndEsfca === "no") {
+          checks.push("Pakistan: the stated account setup is not yet in place; ask the bank to complete the eligible freelancer account arrangement before relying on this facility.");
+        }
+        checks.push("Pakistan: the ESFCA retention facility permits retention of USD 5,000 per month or 50% of export proceeds, whichever is higher, subject to the circular and account conditions. Do not apply this formula to a recipient who does not qualify for the freelancer facility.");
+        if (input.receivingChannel === "foreign_account" || input.fundsRetainedAbroad === "yes" || input.fundsRetainedAbroad === "partly") {
+          checks.push("Pakistan: an ESFCA is a designated account maintained with an authorized dealer in Pakistan; it is not the same as leaving proceeds in an unrelated overseas account.");
+          missingInformation.push("Pakistan: obtain bank confirmation of the proposed overseas account arrangement; the ESFCA retention allowance does not itself establish permission for an unrelated foreign account.");
+        }
+      } else if (input.pkFreelancerEligibility === "not_eligible") {
+        checks.push("Pakistan: the individual freelancer facility does not appear to fit the answers supplied. This does not establish that the payment is prohibited; the applicable exporter or other service-receipt framework must be identified separately.");
+        missingInformation.push("Pakistan: identify the alternative SBP framework applicable to this recipient and service before treating the payment as covered.");
+      }
+    } else {
+      checks.push("Pakistan: the individual freelancer account facility should not be applied to this company or intermediary. A separate IT company/exporter or other applicable SBP framework must be identified.");
+      missingInformation.push("Pakistan: identify the recipient's applicable company/exporter or intermediary framework and obtain the bank's documentation and account requirements.");
+    }
   }
 
   if (recipientCountryCode === "PH") {
-    checks.push("Philippines: confirm with the receiving bank whether the creator or freelance service receipt qualifies as an export under the applicable BSP foreign-exchange rules.");
-    checks.push("Philippines: confirm the required contract, invoice, platform statement, purpose classification and any bank reporting or documentation for the specific receipt.");
-    missingInformation.push("Obtain receiving-bank confirmation of the export classification and applicable documentation for this service receipt.");
-    if (input.receivingChannel === "foreign_account" || input.fundsRetainedAbroad === "yes" || input.fundsRetainedAbroad === "partly") {
-      checks.push("Philippines: BSP Manual Section 20 addresses retention and foreign-currency deposits of export proceeds; confirm that this particular service receipt qualifies and that the proposed account arrangement is covered.");
-      missingInformation.push("Philippines: confirm the legal classification and retention treatment for this specific receipt before relying on the general export-proceeds rule.");
+    checks.push("Philippines: BSP Manual Section 20 allows residents to use, sell, retain or deposit qualifying export foreign-exchange proceeds in foreign-currency accounts in the Philippines or abroad. The rule applies to qualifying export proceeds, not automatically to every foreign payment.");
+    addMissing(missingInformation, !input.phResidentCategory || input.phResidentCategory === "unknown",
+      "Philippines: establish whether the recipient falls within the BSP Manual's resident definition (resident Philippine citizen, permanently resident non-citizen, Philippine juridical person, or qualifying foreign juridical unit operating in the Philippines).");
+    addMissing(missingInformation, !input.phReceiptClassification || input.phReceiptClassification === "unknown",
+      "Philippines: determine whether the receipt is an export receipt under BSP Section 20 or another category of non-trade receipt.");
+    if (input.phResidentCategory === "not_resident") {
+      checks.push("Philippines: the recipient has indicated they are not a BSP resident; do not rely on the resident export-proceeds disposition rule without identifying the applicable non-resident rule.");
+      missingInformation.push("Philippines: obtain the applicable BSP treatment for a non-resident recipient.");
+    }
+    if (input.phReceiptClassification === "export_proceeds" && input.phResidentCategory && input.phResidentCategory !== "unknown" && input.phResidentCategory !== "not_resident") {
+      checks.push("Philippines: on the supplied classification, Section 20's resident export-proceeds disposition rule is relevant, including retention and foreign-currency deposit options. Keep the contract, invoice/platform statement and proof of inward receipt to substantiate the classification.");
+      if (input.receivingChannel === "foreign_account" || input.fundsRetainedAbroad === "yes" || input.fundsRetainedAbroad === "partly") {
+        checks.push("Philippines: Section 20 provides for qualifying export proceeds to be retained or deposited in foreign-currency accounts abroad; retain evidence that the receipt actually qualifies as export proceeds.");
+      }
+    } else if (input.phReceiptClassification === "non_trade_receipt") {
+      if (input.phResidentCategory && input.phResidentCategory !== "unknown" && input.phResidentCategory !== "not_resident") {
+        checks.push("Philippines: BSP Manual Section 1 also addresses residents' non-trade foreign-exchange receipts. Do not label this receipt an export without a separate factual basis.");
+      } else {
+        checks.push("Philippines: the receipt has been classified as non-trade, but the resident non-trade disposition rule cannot be relied on unless the recipient meets the BSP resident definition.");
+      }
     }
   }
 
   if (recipientCountryCode === "NG") {
-    checks.push("Nigeria: the CBN Foreign Exchange Manual lists ICT and digital, professional and business, and entertainment activities among service exports. Confirm with the receiving authorised dealer bank how the actual creator or freelance service is classified.");
-    checks.push("Nigeria: confirm that the authorised dealer bank captures the service-export receipt and ask which service invoice, contract or service agreement, and evidence of foreign-exchange inflow it requires.");
-    missingInformation.push("Nigeria: obtain receiving-bank confirmation of the service-export classification and the records required for this receipt.");
-    checks.push("Nigeria: the CBN Manual states that the service-export provision remains subject to review by the Federal Ministry of Finance. Confirm whether any subsequent guideline or bank instruction changes its application.");
-    missingInformation.push("Nigeria: confirm the current status of the service-export guidance with the receiving authorised dealer bank.");
+    checks.push("Nigeria: CBN Foreign Exchange Manual Memorandum 10(D) lists ICT/digital, professional/business and entertainment services among service-export categories. The bank's capture and supporting records are separate from the tax-law test for an exported service.");
+    checks.push("Nigeria: keep the service invoice, contract or service agreement, and evidence of foreign-exchange inflow. The CBN provision states it is subject to review by the Federal Ministry of Finance.");
+    addMissing(missingInformation, !input.ngPayerNonResident || input.ngPayerNonResident === "unknown",
+      "Nigeria: confirm whether the customer/payer is a non-resident person for the Nigeria Tax Act exported-service definition.");
+    addMissing(missingInformation, !input.ngServiceForNigeriaPe || input.ngServiceForNigeriaPe === "unknown",
+      "Nigeria: confirm whether the service is rendered to a Nigerian permanent establishment of a non-resident.");
+    if (input.ngPayerNonResident === "yes" && input.ngServiceForNigeriaPe === "no") {
+      checks.push("Nigeria: the answers align with the Tax Act 2025 definition of exported service (service rendered to a non-resident outside Nigeria, excluding service to that person's Nigerian permanent establishment). This is a tax classification, not automatic confirmation of CBN processing or VAT treatment.");
+    } else if (input.ngPayerNonResident === "no" || input.ngServiceForNigeriaPe === "yes") {
+      checks.push("Nigeria: the answers do not meet the stated exported-service definition. That does not by itself make the incoming payment unlawful; assess the correct domestic or other service-income treatment.");
+      missingInformation.push("Nigeria: determine the applicable non-export service, tax and foreign-exchange treatment for this receipt.");
+    }
     if (input.receivingChannel === "foreign_account" || input.fundsRetainedAbroad === "yes" || input.fundsRetainedAbroad === "partly") {
-      checks.push("Nigeria: confirm whether the proposed foreign-account arrangement is permitted for this recipient and receipt. The CBN Manual distinguishes ordinary domiciliary accounts from export-proceeds domiciliary accounts, which have separate operating and eligible-transaction documentation rules.");
-      missingInformation.push("Nigeria: obtain bank confirmation of the applicable domiciliary-account category, permitted use and documentation before relying on foreign-account retention.");
+      addMissing(missingInformation, !input.ngDomiciliaryAccountType || input.ngDomiciliaryAccountType === "unknown",
+        "Nigeria: identify whether the account is an ordinary domiciliary account or an export-proceeds domiciliary account.");
+      if (input.ngDomiciliaryAccountType === "ordinary" || input.ngDomiciliaryAccountType === "export_proceeds") {
+        checks.push(`Nigeria: the selected account category is "${input.ngDomiciliaryAccountType}". Apply the distinct operating and eligible-transaction rules in CBN Manual Memorandum 20; do not assume the two account types are interchangeable.`);
+      }
+      if (input.ngDomiciliaryAccountType === "not_applicable") {
+        missingInformation.push("Nigeria: explain the actual account arrangement; the foreign-account retention question indicates that an account classification may still be needed.");
+      }
     }
   }
 
   if (recipientCountryCode === "KE") {
-    checks.push("Kenya: confirm with the receiving bank that the institution is an authorised foreign-exchange dealer and how it classifies this creator, freelance or other service receipt.");
-    checks.push("Kenya: obtain the bank's current requirements for the service agreement or platform record, invoice or payment statement, and evidence of the incoming funds. Do not rely on historical documentation thresholds in the 2002 CBK Guidelines as current thresholds.");
-    checks.push("Kenya: determine whether the service qualifies as an export of taxable services for VAT purposes. KRA's 2026 iCMS/iTax notice addresses export reporting and TIMS/eTIMS invoices, but does not classify every creator or freelance payment as an export.");
-    missingInformation.push("Kenya: obtain receiving-bank confirmation of the current foreign-exchange classification, documentation and receipt-handling requirements.");
-    missingInformation.push("Kenya: confirm the applicable VAT, invoicing and export-reporting treatment with KRA guidance or a qualified Kenyan tax professional.");
+    checks.push("Kenya: the CBK Act Part VIA provides for authorised foreign-exchange dealers and licensing. This is a framework for FX business; it does not by itself establish a blanket rule that every recipient must use one particular bank account.");
+    checks.push("Kenya: for VAT export-of-services treatment, the key factual issue is whether the service is used or consumed outside Kenya. KRA's 2026 iCMS/iTax notice integrates export data and TIMS/eTIMS invoice information; it does not classify every creator or freelance receipt as an export.");
+    addMissing(missingInformation, !input.keCustomerOutsideKenya || input.keCustomerOutsideKenya === "unknown",
+      "Kenya: confirm whether the contractual customer/recipient of the service is outside Kenya.");
+    addMissing(missingInformation, !input.keServiceUsedOutsideKenya || input.keServiceUsedOutsideKenya === "unknown",
+      "Kenya: establish where the service is actually used or consumed; an overseas customer address alone is not sufficient evidence of export treatment.");
+    addMissing(missingInformation, !input.keEtimsInvoice || input.keEtimsInvoice === "unknown",
+      "Kenya: confirm whether a TIMS/eTIMS invoice is required and has been generated/transmitted, or document why it is not applicable.");
+    if (input.keEtimsInvoice === "no") {
+      checks.push("Kenya: you indicated that the required TIMS/eTIMS invoice has not been generated and transmitted. Resolve the invoicing requirement or establish why it does not apply before relying on export-reporting treatment.");
+      missingInformation.push("Kenya: establish the applicable TIMS/eTIMS invoicing obligation and complete any required invoice generation and transmission.");
+    }
+    if (input.keCustomerOutsideKenya === "yes" && input.keServiceUsedOutsideKenya === "yes") {
+      checks.push("Kenya: the answers support possible exported-services treatment, subject to the actual contract, recipient/user, nature of service and applicable VAT rules. Keep the invoice showing the overseas recipient, proof of payment and evidence of overseas use or consumption.");
+    } else if (input.keCustomerOutsideKenya === "yes" && input.keServiceUsedOutsideKenya === "no") {
+      checks.push("Kenya: an overseas customer alone does not establish an exported service where the service is used or consumed in Kenya. Do not assume zero-rated export treatment.");
+      missingInformation.push("Kenya: determine the applicable domestic VAT treatment and invoicing obligations.");
+    } else if (input.keCustomerOutsideKenya === "no") {
+      checks.push("Kenya: the customer is in Kenya, so the ordinary exported-service evidence route is not established by the answers supplied. Assess domestic VAT treatment.");
+      missingInformation.push("Kenya: determine domestic VAT classification, registration and invoicing obligations for the service.");
+    }
     if (input.receivingChannel === "foreign_account" || input.fundsRetainedAbroad === "yes" || input.fundsRetainedAbroad === "partly") {
-      checks.push("Kenya: confirm the current legal and tax treatment of holding or retaining these proceeds in a foreign account, including any reporting obligations. Do not infer permission or prohibition from the historical CBK Guidelines alone.");
-      missingInformation.push("Kenya: obtain current advice on the legality, reporting and tax treatment of the proposed foreign-account retention arrangement.");
+      checks.push("Kenya: the sources reviewed do not establish a blanket permission or prohibition for this recipient to retain this income in an overseas account. Confirm any account, tax and reporting obligations for the recipient's facts.");
+      missingInformation.push("Kenya: obtain current advice on the specific foreign-account arrangement and any reporting or tax obligations.");
     }
   }
 

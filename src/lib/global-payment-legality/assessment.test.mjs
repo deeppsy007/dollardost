@@ -74,116 +74,122 @@ test("Bangladesh retention abroad triggers legal-basis confirmation", () => {
   assert.ok(result.missingInformation.some((item) => item.includes("Foreign Exchange Regulation Act")));
 });
 
-test("Pakistan remains limited pending full current manual verification", () => {
-  const result = assessPaymentLegality(makeInput({ recipientCountryCode: "PK" }));
+test("Pakistan eligible resident freelancer receives the specific SBP account and retention findings", () => {
+  const result = assessPaymentLegality(makeInput({
+    recipientCountryCode: "PK",
+    pkFreelancerEligibility: "eligible",
+    pkHasPkrAndEsfca: "yes"
+  }));
   assert.equal(result.coverage, "limited");
-  assert.equal(result.outcome, "additional_checks_required");
-  assert.ok(result.missingInformation.some((item) => item.includes("amended Para 12")));
+  assert.ok(result.checks.some((item) => item.includes("one-time")));
+  assert.ok(result.checks.some((item) => item.includes("USD 5,000 per month or 50%")));
+  assert.ok(result.sources.some((source) => source.title.includes("Annexure I")));
+  assert.equal(result.legalApproval, false);
 });
 
-test("Philippines has limited BSP export-proceeds coverage and requires classification confirmation", () => {
+test("Pakistan does not apply the individual freelancer facility to a company", () => {
+  const result = assessPaymentLegality(makeInput({
+    recipientCountryCode: "PK",
+    recipientType: "company"
+  }));
+  assert.ok(result.checks.some((item) => item.includes("should not be applied to this company")));
+  assert.ok(result.missingInformation.some((item) => item.includes("company/exporter")));
+});
+
+test("Pakistan eligible freelancer with no ESFCA is told the facility setup is incomplete", () => {
+  const result = assessPaymentLegality(makeInput({
+    recipientCountryCode: "PK",
+    pkFreelancerEligibility: "eligible",
+    pkHasPkrAndEsfca: "no"
+  }));
+  assert.ok(result.checks.some((item) => item.includes("not yet in place")));
+});
+
+test("Philippines Section 20 is only applied after resident and export-proceeds classification", () => {
   const result = assessPaymentLegality(makeInput({
     recipientCountryCode: "PH",
     receivingChannel: "foreign_account",
-    fundsRetainedAbroad: "yes"
+    fundsRetainedAbroad: "yes",
+    phResidentCategory: "citizen_resident",
+    phReceiptClassification: "export_proceeds"
   }));
+  assert.ok(result.checks.some((item) => item.includes("Section 20's resident export-proceeds")));
+  assert.ok(result.checks.some((item) => item.includes("foreign-currency accounts abroad")));
+  assert.equal(result.legalApproval, false);
+});
 
+test("Philippines does not treat a non-resident's receipt as covered by resident Section 20", () => {
+  const result = assessPaymentLegality(makeInput({
+    recipientCountryCode: "PH",
+    phResidentCategory: "not_resident",
+    phReceiptClassification: "export_proceeds"
+  }));
+  assert.ok(result.checks.some((item) => item.includes("not a BSP resident")));
+  assert.ok(result.missingInformation.some((item) => item.includes("non-resident recipient")));
+  assert.ok(!result.checks.some((item) => item.includes("Section 1 also addresses residents")));
   assert.equal(result.coverage, "limited");
-  assert.equal(result.outcome, "additional_checks_required");
-  assert.ok(result.sources.some((source) =>
-    source.regulator === "Bangko Sentral ng Pilipinas"
-  ));
-  assert.ok(result.checks.some((item) =>
-    item.includes("Philippines") && item.includes("classification")
-  ));
-  assert.ok(result.missingInformation.some((item) =>
-    item.includes("Philippines") && item.includes("retention")
-  ));
   assert.equal(result.legalApproval, false);
   assert.equal(result.bankAcceptanceConfirmed, false);
 });
-test("Nigeria has limited CBN service-export coverage and requires bank evidence confirmation", () => {
+
+test("Nigeria distinguishes tax exported-service definition from CBN bank processing", () => {
   const result = assessPaymentLegality(makeInput({
     recipientCountryCode: "NG",
-    receivingChannel: "bank"
+    ngPayerNonResident: "yes",
+    ngServiceForNigeriaPe: "no"
   }));
-
+  assert.ok(result.checks.some((item) => item.includes("align with the Tax Act 2025 definition")));
+  assert.ok(result.checks.some((item) => item.includes("CBN Foreign Exchange Manual")));
+  assert.ok(result.sources.some((source) => source.title.includes("Nigeria Tax Act 2025")));
   assert.equal(result.coverage, "limited");
-  assert.equal(result.outcome, "additional_checks_required");
-  assert.ok(result.sources.some((source) =>
-    source.regulator === "Central Bank of Nigeria" &&
-    source.title.includes("Foreign Exchange Manual")
-  ));
-  assert.ok(result.checks.some((item) =>
-    item.includes("Nigeria") && item.includes("service exports")
-  ));
-  assert.ok(result.checks.some((item) =>
-    item.includes("service invoice") || item.includes("service-export")
-  ));
-  assert.ok(result.missingInformation.some((item) =>
-    item.includes("Nigeria") && item.includes("receiving-bank")
-  ));
   assert.equal(result.legalApproval, false);
   assert.equal(result.bankAcceptanceConfirmed, false);
 });
 
-test("Nigeria foreign-account retention triggers domiciliary-account confirmation", () => {
+test("Nigeria does not classify service to a Nigerian permanent establishment as an exported service", () => {
+  const result = assessPaymentLegality(makeInput({
+    recipientCountryCode: "NG",
+    ngPayerNonResident: "yes",
+    ngServiceForNigeriaPe: "yes"
+  }));
+  assert.ok(result.checks.some((item) => item.includes("do not meet the stated exported-service definition")));
+});
+
+test("Nigeria distinguishes ordinary and export-proceeds domiciliary account categories", () => {
   const result = assessPaymentLegality(makeInput({
     recipientCountryCode: "NG",
     receivingChannel: "foreign_account",
-    fundsRetainedAbroad: "yes"
+    fundsRetainedAbroad: "yes",
+    ngDomiciliaryAccountType: "ordinary"
   }));
-
-  assert.ok(result.checks.some((item) =>
-    item.includes("Nigeria") && item.includes("domiciliary accounts")
-  ));
-  assert.ok(result.missingInformation.some((item) =>
-    item.includes("Nigeria") && item.includes("domiciliary-account")
-  ));
+  assert.ok(result.checks.some((item) => item.includes('"ordinary"')));
+  assert.ok(result.checks.some((item) => item.includes("Memorandum 20")));
 });
 
-test("Kenya has limited CBK and KRA coverage and requires current bank and tax confirmation", () => {
+test("Kenya requires actual overseas use or consumption, not merely an overseas customer", () => {
   const result = assessPaymentLegality(makeInput({
     recipientCountryCode: "KE",
-    receivingChannel: "bank"
+    keCustomerOutsideKenya: "yes",
+    keServiceUsedOutsideKenya: "no",
+    keEtimsInvoice: "yes"
   }));
-
+  assert.ok(result.checks.some((item) => item.includes("overseas customer alone does not establish")));
+  assert.ok(result.missingInformation.some((item) => item.includes("domestic VAT treatment")));
   assert.equal(result.coverage, "limited");
-  assert.equal(result.outcome, "additional_checks_required");
-  assert.ok(result.sources.some((source) =>
-    source.regulator === "Central Bank of Kenya" &&
-    source.title.includes("Foreign Exchange")
-  ));
-  assert.ok(result.sources.some((source) =>
-    source.regulator === "Kenya Revenue Authority" &&
-    source.title.includes("iCMS")
-  ));
-  assert.ok(result.checks.some((item) =>
-    item.includes("Kenya") && item.includes("authorised foreign-exchange dealer")
-  ));
-  assert.ok(result.checks.some((item) =>
-    item.includes("Kenya") && item.includes("VAT")
-  ));
-  assert.ok(result.missingInformation.some((item) =>
-    item.includes("Kenya") && item.includes("receiving-bank")
-  ));
+  assert.notEqual(result.outcome, "no_restriction_identified");
   assert.equal(result.legalApproval, false);
   assert.equal(result.bankAcceptanceConfirmed, false);
 });
 
-test("Kenya foreign-account retention triggers separate legal and reporting confirmation", () => {
+test("Kenya identifies evidence supporting possible exported-services treatment", () => {
   const result = assessPaymentLegality(makeInput({
     recipientCountryCode: "KE",
-    receivingChannel: "foreign_account",
-    fundsRetainedAbroad: "yes"
+    keCustomerOutsideKenya: "yes",
+    keServiceUsedOutsideKenya: "yes",
+    keEtimsInvoice: "yes"
   }));
-
-  assert.ok(result.checks.some((item) =>
-    item.includes("Kenya") && item.includes("foreign account")
-  ));
-  assert.ok(result.missingInformation.some((item) =>
-    item.includes("Kenya") && item.includes("foreign-account retention")
-  ));
+  assert.ok(result.checks.some((item) => item.includes("support possible exported-services treatment")));
+  assert.ok(result.checks.some((item) => item.includes("proof of payment")));
 });
 
 test("royalty and licensing payments are explicitly outside the current assessment scope", () => {
