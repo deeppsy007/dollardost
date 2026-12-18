@@ -57,9 +57,18 @@ const recipientCoverage = ["IN", "PK", "BD", "PH", "NG", "KE", "BR"].map((code) 
     button { margin-top: 22px; border: 0; border-radius: 8px; padding: 13px 20px; background: #1558a6; color: white; font: inherit; font-weight: 700; cursor: pointer; }
     button:hover { background: #104782; }
     button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid #e2a72e; outline-offset: 2px; }
-    .coverage-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+    .coverage-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px; align-items: start; }
     .coverage-card { background: #f5f7fa; border: 1px solid #e1e7ef; border-radius: 9px; padding: 14px; min-width: 0; }
+    .coverage-card[open] { background: #fff; border-color: #9eb6d2; }
+    .coverage-card summary { cursor: pointer; list-style-position: inside; }
+    .coverage-card summary:focus-visible { outline: 3px solid #e2a72e; outline-offset: 3px; border-radius: 5px; }
+    .coverage-card summary strong { display: inline-block; margin-right: 5px; }
     .coverage-label { display: inline-block; border-radius: 20px; padding: 3px 9px; background: #e9eef5; font-size: .8rem; font-weight: 700; }
+    .coverage-hint { display: block; margin-top: 7px; color: #586579; font-size: .85rem; }
+    .coverage-details { margin-top: 14px; overflow-wrap: anywhere; }
+    .coverage-source { border-top: 1px solid #e2e7ef; padding-top: 12px; margin-top: 12px; }
+    .coverage-source p { margin: 7px 0; }
+    .coverage-card .select-country { margin-top: 14px; padding: 10px 13px; font-size: .9rem; }
     .result[hidden] { display: none; }
     .result-status { background: #edf2f8; border-radius: 9px; padding: 15px; margin: 14px 0; font-weight: 700; }
     .result-section { border-top: 1px solid #e2e7ef; padding-top: 15px; margin-top: 16px; }
@@ -91,11 +100,33 @@ const recipientCoverage = ["IN", "PK", "BD", "PH", "NG", "KE", "BR"].map((code) 
     <h2>Current recipient-country coverage</h2>
     <div class="coverage-grid">
       {recipientCoverage.map((country) => (
-        <article class="coverage-card">
-          <strong>{country.name}</strong>
-          <p><span class="coverage-label">{country.label}</span></p>
-          <p class="small">{country.summary}</p>
-        </article>
+        <details class="coverage-card">
+          <summary>
+            <strong>{country.name}</strong>
+            <span class="coverage-label">{country.label}</span>
+            <span class="coverage-hint">Expand to read research and official sources</span>
+          </summary>
+          <div class="coverage-details">
+            <p>{country.summary}</p>
+            <h3>Research and official guidance</h3>
+            {country.sources.length > 0 ? (
+              country.sources.map((source) => (
+                <div class="coverage-source">
+                  <strong>{source.title}</strong>
+                  <p class="small">{source.regulator}</p>
+                  <p class="small">Published/updated: {source.publishedOrUpdated} | Effective: {source.effectiveDate}</p>
+                  <p>{source.scope}</p>
+                  <a href={source.url} target="_blank" rel="noopener noreferrer">Read official source</a>
+                </div>
+              ))
+            ) : (
+              <p class="small">No source-backed country guidance has been added yet.</p>
+            )}
+            <button type="button" class="select-country" data-country-code={country.countryCode}>
+              Use {country.name} in assessment
+            </button>
+          </div>
+        </details>
       ))}
     </div>
     <p class="small">All countries are selectable below. Countries not listed in the coverage cards have not yet received a source-backed recipient-country assessment.</p>
@@ -369,6 +400,15 @@ const recipientCoverage = ["IN", "PK", "BD", "PH", "NG", "KE", "BR"].map((code) 
 
   recipientCountry.addEventListener("change", updateCountryQuestions);
   updateCountryQuestions();
+
+  for (const button of document.querySelectorAll(".select-country[data-country-code]")) {
+    button.addEventListener("click", () => {
+      recipientCountry.value = button.dataset.countryCode;
+      recipientCountry.dispatchEvent(new Event("change", { bubbles: true }));
+      form.scrollIntoView({ behavior: "smooth", block: "start" });
+      recipientCountry.focus({ preventScroll: true });
+    });
+  }
 
   const coverageNames = {
     researched: "Research available",
