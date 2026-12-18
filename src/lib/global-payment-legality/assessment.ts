@@ -59,6 +59,7 @@ export interface PaymentLegalityInput {
   keCustomerOutsideKenya?: "yes" | "no" | "unknown";
   keServiceUsedOutsideKenya?: "yes" | "no" | "unknown";
   keEtimsInvoice?: "yes" | "no" | "not_applicable" | "unknown";
+  brServiceResultOutsideBrazil?: "yes" | "no" | "unknown";
 }
 
 export interface JurisdictionSource {
@@ -207,7 +208,40 @@ const KENYA_SOURCES: JurisdictionSource[] = [
   }
 ];
 
+const BRAZIL_SOURCES: JurisdictionSource[] = [
+  {
+    regulator: "Receita Federal do Brasil",
+    title: "IRPF 2026: Perguntas e Respostas - Carnê-Leão",
+    url: "https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/dirpf/p-r-irpf-2026-v1-00-2026-04-23.pdf",
+    publishedOrUpdated: "2026-04-23",
+    effectiveDate: "2026 tax-year guidance",
+    scope: "The guidance identifies foreign-source income received by an individual resident in Brazil, including non-employment work, as potentially subject to monthly Carnê-Leão. It is not a company tax regime or a calculation of final tax liability."
+  },
+  {
+    regulator: "Banco Central do Brasil",
+    title: "Resolução BCB nº 277, de 31 de dezembro de 2022 - current version",
+    url: "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?numero=277&tipo=Resolu%C3%A7%C3%A3o+BCB",
+    publishedOrUpdated: "2026-10-09",
+    effectiveDate: "As amended",
+    scope: "Articles 13 and 46 address receipt of funds from abroad through an institution authorised to operate in the foreign-exchange market or another legally permitted form, and the receipt of export proceeds in reais or foreign currency. Article 46 also addresses qualifying credits to accounts abroad maintained by an institution authorised to operate in the Brazilian foreign-exchange market."
+  },
+  {
+    regulator: "Sistema Nacional da Nota Fiscal de Serviço Eletrônica",
+    title: "Guia do Emissor Público Nacional Web - service-export classification",
+    url: "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/atualizado-guia-emissorpubliconacionalweb_snnfse-ern-versao-1-0.pdf",
+    publishedOrUpdated: "Current published technical guide",
+    effectiveDate: "Subject to applicable ISS legislation",
+    scope: "The national NFS-e guidance describes service-export treatment for ISS purposes by reference to services completed abroad or whose result is verified abroad, with supporting evidence. The payer being outside Brazil alone does not establish export treatment."
+  }
+];
+
 export const JURISDICTION_COVERAGE: Record<string, JurisdictionCoverage> = {
+  BR: {
+    countryCode: "BR",
+    coverage: "limited",
+    summary: "Brazil has official guidance on foreign-source income received by resident individuals, foreign-exchange receipts and service-export classification for ISS. Company tax treatment, municipal service classification and the facts of individual creator transactions require separate review.",
+    sources: BRAZIL_SOURCES
+  },
   IN: {
     countryCode: "IN",
     coverage: "researched",
@@ -363,6 +397,43 @@ export function assessPaymentLegality(
   }
   if (input.hasInvoiceOrPaymentStatement === "no") {
     checks.push("Ask the receiving bank which alternative evidence it accepts for this service-export payment.");
+  }
+
+  if (recipientCountryCode === "BR") {
+    checks.push("Brazil: Banco Central do Brasil Resolution BCB 277 addresses international receipts through an institution authorised to operate in the foreign-exchange market or another legally permitted form. Confirm that the actual bank, payment platform and transaction route meet the applicable requirements.");
+    checks.push("Brazil: qualifying export proceeds may be received in reais or foreign currency. The regulation also addresses certain credits to accounts abroad maintained by institutions authorised to operate in the Brazilian foreign-exchange market. Do not assume this permits every unrelated overseas account or retention arrangement.");
+
+    addMissing(
+      missingInformation,
+      !input.brServiceResultOutsideBrazil || input.brServiceResultOutsideBrazil === "unknown",
+      "Brazil: establish where the service was completed or where its result was verified, and retain evidence supporting that location."
+    );
+
+    if (input.brServiceResultOutsideBrazil === "yes") {
+      checks.push("Brazil: the stated facts may support service-export treatment for ISS if the service was completed abroad or its result was verified abroad and the evidence supports a demand satisfied in the foreign market. Confirm the applicable municipal rules and service classification.");
+    } else if (input.brServiceResultOutsideBrazil === "no") {
+      checks.push("Brazil: the stated facts do not establish the service-result condition for ISS export treatment. Do not classify the payment as an export merely because the payer is abroad.");
+      missingInformation.push("Brazil: obtain the applicable municipal ISS classification and determine the domestic service-tax treatment.");
+    }
+
+    if (input.recipientType === "individual") {
+      checks.push("Brazil: a Brazilian tax-resident individual receiving qualifying taxable income from a foreign source, including non-employment service income, may be subject to monthly Carnê-Leão. Confirm the individual's tax residence, income classification, treaty or foreign-tax-credit position and current Receita Federal guidance. No tax amount or final liability is calculated.");
+    } else if (input.recipientType === "company") {
+      checks.push("Brazil: Carnê-Leão is an individual income-tax mechanism and must not be applied automatically to a company. Identify the company's applicable tax regime, service classification, municipal ISS obligations and accounting treatment.");
+      missingInformation.push("Brazil: identify the company's tax regime and obtain confirmation of the applicable federal, state and municipal tax and invoicing requirements.");
+    } else {
+      checks.push("Brazil: an intermediary requires separate analysis of the beneficial recipient, contractual service provider, invoicing party and applicable individual or company tax treatment.");
+      missingInformation.push("Brazil: identify the beneficial recipient and the party legally supplying and invoicing the service before applying individual or company tax rules.");
+    }
+
+    if (
+      input.receivingChannel === "foreign_account" ||
+      input.fundsRetainedAbroad === "yes" ||
+      input.fundsRetainedAbroad === "partly"
+    ) {
+      checks.push("Brazil: Resolution BCB 277 contains specific provisions for qualifying export proceeds credited to certain accounts abroad. Confirm that the precise account holder, institution, transaction and reporting arrangement meet those provisions.");
+      missingInformation.push("Brazil: obtain confirmation from the authorised foreign-exchange institution of the legal basis, documentation and reporting treatment for the proposed overseas account or retention arrangement.");
+    }
   }
 
   if (recipientCountryCode === "IN") {

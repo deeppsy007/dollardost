@@ -22,7 +22,7 @@ const coverageLabels = {
   not_yet_covered: "Not yet covered"
 };
 
-const recipientCoverage = ["IN", "PK", "BD", "PH", "NG", "KE"].map((code) => ({
+const recipientCoverage = ["IN", "PK", "BD", "PH", "NG", "KE", "BR"].map((code) => ({
   ...getJurisdictionCoverage(code),
   name: displayNames.of(code) || code,
   label: coverageLabels[getJurisdictionCoverage(code).coverage]
@@ -83,7 +83,7 @@ const recipientCoverage = ["IN", "PK", "BD", "PH", "NG", "KE"].map((code) => ({
     <p>{description}</p>
     <p>Review incoming cross-border payments for services and creator-related work. The checker identifies recipient-country regulatory questions, documentation gaps and areas that need further review.</p>
     <div class="notice">
-      <strong>Coverage limitation:</strong> India and Bangladesh have researched recipient-country assessments. Pakistan, the Philippines, Nigeria and Kenya have limited research coverage and require additional confirmation. Payer-country laws are not yet comprehensively assessed for any country pair. Selecting a payer country does not mean its outbound-payment, sanctions, tax or reporting rules have been checked.
+      <strong>Coverage limitation:</strong> India and Bangladesh have researched recipient-country assessments. Pakistan, the Philippines, Nigeria, Kenya and Brazil have limited research coverage and require additional confirmation. Payer-country laws are not yet comprehensively assessed for any country pair. Selecting a payer country does not mean its outbound-payment, sanctions, tax or reporting rules have been checked.
     </div>
     <div class="notice">
       <strong>Important:</strong> A payment method accepting a transfer does not prove that the underlying transaction complies with local law. This tool does not issue legal approval or confirm bank acceptance.
@@ -284,6 +284,19 @@ const recipientCoverage = ["IN", "PK", "BD", "PH", "NG", "KE"].map((code) => ({
             </select>
           </div>
         </section>
+
+        <section class="country-questions" data-country-questions="BR" hidden>
+          <h3>Brazil: service-export classification</h3>
+          <p class="small">For ISS purposes, a foreign payer alone does not establish an export of services. Consider where the service was completed or where its result was verified, and retain supporting evidence.</p>
+          <div class="field">
+            <label for="br-service-result">Was the service completed outside Brazil, or was its result verified outside Brazil?</label>
+            <select id="br-service-result" name="brServiceResultOutsideBrazil">
+              <option value="unknown">Not sure</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+        </section>
       </div>
 
       <button type="submit">Assess payment requirements</button>
@@ -426,7 +439,8 @@ const recipientCoverage = ["IN", "PK", "BD", "PH", "NG", "KE"].map((code) => ({
         ngDomiciliaryAccountType: raw.ngDomiciliaryAccountType,
         keCustomerOutsideKenya: raw.keCustomerOutsideKenya,
         keServiceUsedOutsideKenya: raw.keServiceUsedOutsideKenya,
-        keEtimsInvoice: raw.keEtimsInvoice
+        keEtimsInvoice: raw.keEtimsInvoice,
+        brServiceResultOutsideBrazil: raw.brServiceResultOutsideBrazil
       });
 
       document.querySelector("#result-status").textContent = assessment.outcomeLabel;

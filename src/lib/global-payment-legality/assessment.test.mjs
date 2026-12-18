@@ -29,6 +29,15 @@ test("country selector dataset contains worldwide ISO alpha-2 codes", () => {
   assert.ok(COUNTRY_CODES.includes("PK"));
   assert.ok(COUNTRY_CODES.includes("BD"));
   assert.ok(COUNTRY_CODES.includes("KE"));
+  assert.ok(COUNTRY_CODES.includes("BR"));
+});
+
+test("Brazil has limited recipient-country coverage and official sources", () => {
+  const coverage = getJurisdictionCoverage("BR");
+  assert.equal(coverage.coverage, "limited");
+  assert.equal(coverage.sources.length, 3);
+  assert.ok(coverage.sources.some((source) => source.title.includes("Resolução BCB")));
+  assert.ok(coverage.sources.some((source) => source.title.includes("Carnê-Leão")));
 });
 
 test("unresearched recipient country is selectable but not legally assessed", () => {
@@ -216,4 +225,62 @@ test("invalid country codes are rejected", () => {
 
 test("unknown recipient country coverage is explicit", () => {
   assert.equal(getJurisdictionCoverage("CA").coverage, "not_yet_covered");
+});
+
+test("Brazil requires evidence of where the service result was verified", () => {
+  const result = assessPaymentLegality(makeInput({
+    recipientCountryCode: "BR",
+    servicePerformanceCountryCode: "BR"
+  }));
+
+  assert.equal(result.coverage, "limited");
+  assert.ok(result.missingInformation.some((item) => item.includes("where the service was completed")));
+  assert.ok(result.checks.some((item) => item.includes("Resolution BCB 277")));
+  assert.equal(result.legalApproval, false);
+  assert.equal(result.bankAcceptanceConfirmed, false);
+});
+
+test("Brazil does not treat a foreign payer alone as proof of service export", () => {
+  const result = assessPaymentLegality(makeInput({
+    recipientCountryCode: "BR",
+    brServiceResultOutsideBrazil: "no"
+  }));
+
+  assert.ok(result.checks.some((item) => item.includes("Do not classify the payment as an export")));
+  assert.ok(result.missingInformation.some((item) => item.includes("municipal ISS classification")));
+});
+
+test("Brazil flags possible Carnê-Leão only for individual recipients", () => {
+  const result = assessPaymentLegality(makeInput({
+    recipientCountryCode: "BR",
+    recipientType: "individual",
+    brServiceResultOutsideBrazil: "yes"
+  }));
+
+  assert.ok(result.checks.some((item) => item.includes("Brazilian tax-resident individual") && item.includes("Carnê-Leão")));
+  assert.equal(result.coverage, "limited");
+  assert.equal(result.legalApproval, false);
+});
+
+test("Brazil does not apply Carnê-Leão to company recipients", () => {
+  const result = assessPaymentLegality(makeInput({
+    recipientCountryCode: "BR",
+    recipientType: "company",
+    brServiceResultOutsideBrazil: "yes"
+  }));
+
+  assert.ok(result.checks.some((item) => item.includes("Carnê-Leão is an individual income-tax mechanism")));
+  assert.ok(result.missingInformation.some((item) => item.includes("company's tax regime")));
+  assert.ok(!result.checks.some((item) => item.includes("Brazilian tax-resident individual")));
+});
+
+test("Brazil foreign-account retention requires transaction-specific confirmation", () => {
+  const result = assessPaymentLegality(makeInput({
+    recipientCountryCode: "BR",
+    receivingChannel: "foreign_account",
+    fundsRetainedAbroad: "yes",
+    brServiceResultOutsideBrazil: "yes"
+  }));
+
+  assert.ok(result.missingInformation.some((item) => item.includes("overseas account or retention arrangement")));
 });
