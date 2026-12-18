@@ -28,6 +28,7 @@ test("country selector dataset contains worldwide ISO alpha-2 codes", () => {
   assert.ok(COUNTRY_CODES.includes("IN"));
   assert.ok(COUNTRY_CODES.includes("PK"));
   assert.ok(COUNTRY_CODES.includes("BD"));
+  assert.ok(COUNTRY_CODES.includes("KE"));
 });
 
 test("unresearched recipient country is selectable but not legally assessed", () => {
@@ -138,6 +139,50 @@ test("Nigeria foreign-account retention triggers domiciliary-account confirmatio
   ));
   assert.ok(result.missingInformation.some((item) =>
     item.includes("Nigeria") && item.includes("domiciliary-account")
+  ));
+});
+
+test("Kenya has limited CBK and KRA coverage and requires current bank and tax confirmation", () => {
+  const result = assessPaymentLegality(makeInput({
+    recipientCountryCode: "KE",
+    receivingChannel: "bank"
+  }));
+
+  assert.equal(result.coverage, "limited");
+  assert.equal(result.outcome, "additional_checks_required");
+  assert.ok(result.sources.some((source) =>
+    source.regulator === "Central Bank of Kenya" &&
+    source.title.includes("Foreign Exchange")
+  ));
+  assert.ok(result.sources.some((source) =>
+    source.regulator === "Kenya Revenue Authority" &&
+    source.title.includes("iCMS")
+  ));
+  assert.ok(result.checks.some((item) =>
+    item.includes("Kenya") && item.includes("authorised foreign-exchange dealer")
+  ));
+  assert.ok(result.checks.some((item) =>
+    item.includes("Kenya") && item.includes("VAT")
+  ));
+  assert.ok(result.missingInformation.some((item) =>
+    item.includes("Kenya") && item.includes("receiving-bank")
+  ));
+  assert.equal(result.legalApproval, false);
+  assert.equal(result.bankAcceptanceConfirmed, false);
+});
+
+test("Kenya foreign-account retention triggers separate legal and reporting confirmation", () => {
+  const result = assessPaymentLegality(makeInput({
+    recipientCountryCode: "KE",
+    receivingChannel: "foreign_account",
+    fundsRetainedAbroad: "yes"
+  }));
+
+  assert.ok(result.checks.some((item) =>
+    item.includes("Kenya") && item.includes("foreign account")
+  ));
+  assert.ok(result.missingInformation.some((item) =>
+    item.includes("Kenya") && item.includes("foreign-account retention")
   ));
 });
 

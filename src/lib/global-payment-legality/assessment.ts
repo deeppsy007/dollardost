@@ -146,6 +146,33 @@ const NIGERIA_SOURCES: JurisdictionSource[] = [
   }
 ];
 
+const KENYA_SOURCES: JurisdictionSource[] = [
+  {
+    regulator: "Central Bank of Kenya",
+    title: "Guidelines on Foreign Exchange",
+    url: "https://www.centralbank.go.ke/wp-content/uploads/2016/08/foreignexchangeguidelines.pdf",
+    publishedOrUpdated: "2002-09-01",
+    effectiveDate: "Not separately stated in the Guidelines",
+    scope: "The CBK Guidelines describe authorised-dealer roles, foreign-currency invoicing and receipt handling, and supporting-document expectations. The document dates from 2002; current bank procedures and subsequent legal developments must be confirmed rather than treating its historical thresholds as current rules."
+  },
+  {
+    regulator: "Central Bank of Kenya",
+    title: "Central Bank of Kenya Act, Part VIA",
+    url: "https://www.centralbank.go.ke/images/docs/legislation/CBK_Act.pdf",
+    publishedOrUpdated: "Current legislation; verify latest amendments",
+    effectiveDate: "As amended",
+    scope: "Part VIA provides the statutory framework for authorised foreign-exchange dealers and their licensing. Confirm that the receiving institution and proposed transaction are handled through an appropriately authorised channel."
+  },
+  {
+    regulator: "Kenya Revenue Authority",
+    title: "Integration of the Export Process in iCMS with the VAT Return in iTax",
+    url: "https://www.kra.go.ke/news-center/public-notices/2368-integration-of-the-export-process-in-icms-with-the-vat-return-in-itax",
+    publishedOrUpdated: "2026-04-23",
+    effectiveDate: "2026-05",
+    scope: "The notice describes export-data integration with VAT returns, including prefilling of exported taxable services based on generated and transmitted TIMS/eTIMS invoices. It does not establish that every creator or freelance payment is an exported taxable service."
+  }
+];
+
 export const JURISDICTION_COVERAGE: Record<string, JurisdictionCoverage> = {
   IN: {
     countryCode: "IN",
@@ -176,6 +203,12 @@ export const JURISDICTION_COVERAGE: Record<string, JurisdictionCoverage> = {
     coverage: "limited",
     summary: "The CBN Foreign Exchange Manual expressly addresses service exports, including ICT and digital, professional and business, and entertainment services. Banks are directed to capture receipts and record specified supporting documents. The service-export provision remains subject to review by the Federal Ministry of Finance, and account-specific treatment requires bank confirmation.",
     sources: NIGERIA_SOURCES
+  },
+  KE: {
+    countryCode: "KE",
+    coverage: "limited",
+    summary: "Kenya has a statutory authorised-dealer framework and CBK foreign-exchange guidance on foreign-currency receipts. The available CBK Guidelines date from 2002, while current KRA export-service reporting guidance does not classify every creator or freelance receipt. Confirm the current bank, service-classification, invoicing and tax-reporting treatment.",
+    sources: KENYA_SOURCES
   }
 };
 
@@ -342,6 +375,18 @@ export function assessPaymentLegality(
     if (input.receivingChannel === "foreign_account" || input.fundsRetainedAbroad === "yes" || input.fundsRetainedAbroad === "partly") {
       checks.push("Nigeria: confirm whether the proposed foreign-account arrangement is permitted for this recipient and receipt. The CBN Manual distinguishes ordinary domiciliary accounts from export-proceeds domiciliary accounts, which have separate operating and eligible-transaction documentation rules.");
       missingInformation.push("Nigeria: obtain bank confirmation of the applicable domiciliary-account category, permitted use and documentation before relying on foreign-account retention.");
+    }
+  }
+
+  if (recipientCountryCode === "KE") {
+    checks.push("Kenya: confirm with the receiving bank that the institution is an authorised foreign-exchange dealer and how it classifies this creator, freelance or other service receipt.");
+    checks.push("Kenya: obtain the bank's current requirements for the service agreement or platform record, invoice or payment statement, and evidence of the incoming funds. Do not rely on historical documentation thresholds in the 2002 CBK Guidelines as current thresholds.");
+    checks.push("Kenya: determine whether the service qualifies as an export of taxable services for VAT purposes. KRA's 2026 iCMS/iTax notice addresses export reporting and TIMS/eTIMS invoices, but does not classify every creator or freelance payment as an export.");
+    missingInformation.push("Kenya: obtain receiving-bank confirmation of the current foreign-exchange classification, documentation and receipt-handling requirements.");
+    missingInformation.push("Kenya: confirm the applicable VAT, invoicing and export-reporting treatment with KRA guidance or a qualified Kenyan tax professional.");
+    if (input.receivingChannel === "foreign_account" || input.fundsRetainedAbroad === "yes" || input.fundsRetainedAbroad === "partly") {
+      checks.push("Kenya: confirm the current legal and tax treatment of holding or retaining these proceeds in a foreign account, including any reporting obligations. Do not infer permission or prohibition from the historical CBK Guidelines alone.");
+      missingInformation.push("Kenya: obtain current advice on the legality, reporting and tax treatment of the proposed foreign-account retention arrangement.");
     }
   }
 
