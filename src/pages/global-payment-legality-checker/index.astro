@@ -22,7 +22,7 @@ const coverageLabels = {
   not_yet_covered: "Not yet covered"
 };
 
-const recipientCoverage = ["IN", "PK", "BD", "PH", "NG", "KE", "BR"].map((code) => ({
+const recipientCoverage = ["IN", "PK", "BD", "PH", "NG", "KE", "BR", "ID"].map((code) => ({
   ...getJurisdictionCoverage(code),
   name: displayNames.of(code) || code,
   label: coverageLabels[getJurisdictionCoverage(code).coverage]
@@ -92,7 +92,7 @@ const recipientCoverage = ["IN", "PK", "BD", "PH", "NG", "KE", "BR"].map((code) 
     <p>{description}</p>
     <p>Review incoming cross-border payments for services and creator-related work. The checker identifies recipient-country regulatory questions, documentation gaps and areas that need further review.</p>
     <div class="notice">
-      <strong>Coverage limitation:</strong> India and Bangladesh have researched recipient-country assessments. Pakistan, the Philippines, Nigeria, Kenya and Brazil have limited research coverage and require additional confirmation. Payer-country laws are not yet comprehensively assessed for any country pair. Selecting a payer country does not mean its outbound-payment, sanctions, tax or reporting rules have been checked.
+      <strong>Coverage limitation:</strong> India and Bangladesh have researched recipient-country assessments. Pakistan, the Philippines, Nigeria, Kenya, Brazil and Indonesia have limited research coverage and require additional confirmation. Payer-country laws are not yet comprehensively assessed for any country pair. Selecting a payer country does not mean its outbound-payment, sanctions, tax or reporting rules have been checked.
     </div>
     <div class="notice">
       <strong>Important:</strong> A payment method accepting a transfer does not prove that the underlying transaction complies with local law. This tool does not issue legal approval or confirm bank acceptance.
@@ -328,6 +328,27 @@ const recipientCoverage = ["IN", "PK", "BD", "PH", "NG", "KE", "BR"].map((code) 
             </select>
           </div>
         </section>
+
+        <section class="country-questions" data-country-questions="ID" hidden>
+          <h3>Indonesia: service-export and VAT facts</h3>
+          <p class="small">An overseas payer alone does not establish an export of taxable services. The service result must meet the applicable overseas-use test, and PKP registration and formal export requirements must be checked under current rules.</p>
+          <div class="field">
+            <label for="id-service-use">Is the service result actually used by the overseas customer outside Indonesia?</label>
+            <select id="id-service-use" name="idServiceUsedOutsideIndonesia">
+              <option value="unknown">Not sure</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="id-pkp-status">Is the service provider registered as a PKP (Pengusaha Kena Pajak) for VAT?</label>
+            <select id="id-pkp-status" name="idRecipientIsPkp">
+              <option value="unknown">Not sure</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+        </section>
       </div>
 
       <button type="submit">Assess payment requirements</button>
@@ -480,7 +501,9 @@ const recipientCoverage = ["IN", "PK", "BD", "PH", "NG", "KE", "BR"].map((code) 
         keCustomerOutsideKenya: raw.keCustomerOutsideKenya,
         keServiceUsedOutsideKenya: raw.keServiceUsedOutsideKenya,
         keEtimsInvoice: raw.keEtimsInvoice,
-        brServiceResultOutsideBrazil: raw.brServiceResultOutsideBrazil
+        brServiceResultOutsideBrazil: raw.brServiceResultOutsideBrazil,
+        idServiceUsedOutsideIndonesia: raw.idServiceUsedOutsideIndonesia,
+        idRecipientIsPkp: raw.idRecipientIsPkp
       });
 
       document.querySelector("#result-status").textContent = assessment.outcomeLabel;

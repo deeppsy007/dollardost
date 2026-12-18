@@ -30,6 +30,7 @@ test("country selector dataset contains worldwide ISO alpha-2 codes", () => {
   assert.ok(COUNTRY_CODES.includes("BD"));
   assert.ok(COUNTRY_CODES.includes("KE"));
   assert.ok(COUNTRY_CODES.includes("BR"));
+  assert.ok(COUNTRY_CODES.includes("ID"));
 });
 
 test("Brazil has limited recipient-country coverage and official sources", () => {
@@ -282,5 +283,80 @@ test("Brazil foreign-account retention requires transaction-specific confirmatio
     brServiceResultOutsideBrazil: "yes"
   }));
 
+  assert.ok(result.missingInformation.some((item) => item.includes("overseas account or retention arrangement")));
+});
+
+test("Indonesia has limited recipient-country coverage and current official sources", () => {
+  const coverage = getJurisdictionCoverage("ID");
+  assert.equal(coverage.coverage, "limited");
+  assert.equal(coverage.sources.length, 3);
+  assert.ok(coverage.sources.some((source) => source.title.includes("Regulation No. 81 of 2024")));
+  assert.ok(coverage.sources.some((source) => source.title.includes("NPPN")));
+  assert.ok(coverage.sources.some((source) => source.title.includes("Export Proceeds")));
+});
+
+test("Indonesia requires service-use and PKP facts before assessing service-export VAT treatment", () => {
+  const result = assessPaymentLegality(makeInput({
+    recipientCountryCode: "ID"
+  }));
+
+  assert.equal(result.coverage, "limited");
+  assert.ok(result.missingInformation.some((item) => item.includes("used by the overseas customer outside Indonesia")));
+  assert.ok(result.missingInformation.some((item) => item.includes("PKP")));
+  assert.ok(result.checks.some((item) => item.includes("DHE goods-export")));
+  assert.equal(result.legalApproval, false);
+  assert.equal(result.bankAcceptanceConfirmed, false);
+});
+
+test("Indonesia treats overseas service use as a relevant but insufficient VAT export condition", () => {
+  const result = assessPaymentLegality(makeInput({
+    recipientCountryCode: "ID",
+    idServiceUsedOutsideIndonesia: "yes",
+    idRecipientIsPkp: "yes"
+  }));
+
+  assert.ok(result.checks.some((item) => item.includes("does not by itself establish zero-rated export treatment")));
+  assert.ok(result.missingInformation.some((item) => item.includes("current PMK 81/2024 export-service category")));
+});
+
+test("Indonesia does not assume export-service VAT treatment when overseas use is absent", () => {
+  const result = assessPaymentLegality(makeInput({
+    recipientCountryCode: "ID",
+    idServiceUsedOutsideIndonesia: "no",
+    idRecipientIsPkp: "yes"
+  }));
+
+  assert.ok(result.checks.some((item) => item.includes("Do not assume export-of-taxable-services treatment")));
+  assert.ok(result.missingInformation.some((item) => item.includes("domestic VAT classification")));
+});
+
+test("Indonesia applies NPPN guidance only to individual freelance recipients", () => {
+  const result = assessPaymentLegality(makeInput({
+    recipientCountryCode: "ID",
+    recipientType: "individual"
+  }));
+
+  assert.ok(result.checks.some((item) => item.includes("annual gross turnover below Rp4.8 billion")));
+  assert.ok(result.missingInformation.some((item) => item.includes("individual tax registration")));
+});
+
+test("Indonesia does not apply individual NPPN rules to company recipients", () => {
+  const result = assessPaymentLegality(makeInput({
+    recipientCountryCode: "ID",
+    recipientType: "company"
+  }));
+
+  assert.ok(result.checks.some((item) => item.includes("NPPN freelancer method must not be applied to a company")));
+  assert.ok(result.missingInformation.some((item) => item.includes("company's applicable income-tax regime")));
+});
+
+test("Indonesia does not apply goods-export DHE rules automatically to overseas service receipts", () => {
+  const result = assessPaymentLegality(makeInput({
+    recipientCountryCode: "ID",
+    receivingChannel: "foreign_account",
+    fundsRetainedAbroad: "yes"
+  }));
+
+  assert.ok(result.checks.some((item) => item.includes("does not itself establish the rules for retaining ordinary service receipts")));
   assert.ok(result.missingInformation.some((item) => item.includes("overseas account or retention arrangement")));
 });

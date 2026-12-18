@@ -60,6 +60,8 @@ export interface PaymentLegalityInput {
   keServiceUsedOutsideKenya?: "yes" | "no" | "unknown";
   keEtimsInvoice?: "yes" | "no" | "not_applicable" | "unknown";
   brServiceResultOutsideBrazil?: "yes" | "no" | "unknown";
+  idServiceUsedOutsideIndonesia?: "yes" | "no" | "unknown";
+  idRecipientIsPkp?: "yes" | "no" | "unknown";
 }
 
 export interface JurisdictionSource {
@@ -235,7 +237,40 @@ const BRAZIL_SOURCES: JurisdictionSource[] = [
   }
 ];
 
+const INDONESIA_SOURCES: JurisdictionSource[] = [
+  {
+    regulator: "Directorate General of Taxes, Ministry of Finance",
+    title: "Minister of Finance Regulation No. 81 of 2024 - official record, as amended",
+    url: "https://jdih.kemenkeu.go.id/dok/pmk-81-tahun-2024",
+    publishedOrUpdated: "2024-10-18; amendment history checked through PMK 1/2026",
+    effectiveDate: "2025-01-01; amended through 2026-01-22",
+    scope: "Articles 279-285 address exports of taxable services, including the requirement that the service result be used outside the Indonesian customs territory, eligible service categories, VAT treatment, tax invoices and export reporting. The specific service classification and current PKP obligations must be confirmed."
+  },
+  {
+    regulator: "Directorate General of Taxes",
+    title: "Overview - Professional Individual Taxpayer Registration and NPPN",
+    url: "https://www.pajak.go.id/en/taxpayer/personal/professional/registration/overview",
+    publishedOrUpdated: "2026 current guidance",
+    effectiveDate: "Applicable tax year and notification deadlines",
+    scope: "Individual taxpayers performing freelance work generally register and maintain tax records. Eligible individuals with annual gross turnover below Rp4.8 billion may use NPPN if they submit the required notification through Coretax within the prescribed period. This is an individual income calculation method, not a company regime or automatic tax exemption."
+  },
+  {
+    regulator: "Bank Indonesia",
+    title: "Bank Indonesia Regulation No. 7 of 2023 - Export Proceeds and Import Payments, as amended by PBI 8/2026",
+    url: "https://www.bi.go.id/id/publikasi/peraturan/Pages/PBI_082026.aspx",
+    publishedOrUpdated: "2026-09-29",
+    effectiveDate: "2026-09-30",
+    scope: "The DHE framework concerns proceeds from exports of goods, including natural-resource and non-natural-resource goods. Do not automatically apply its goods-export deadlines or special-account rules to ordinary freelance or creator service receipts."
+  }
+];
+
 export const JURISDICTION_COVERAGE: Record<string, JurisdictionCoverage> = {
+  ID: {
+    countryCode: "ID",
+    coverage: "limited",
+    summary: "Indonesia has current tax-administration guidance on exports of taxable services and individual freelance-income records, including conditional NPPN use. The exact service classification, PKP/export documentation, company tax treatment and receiving-account arrangements require transaction-specific confirmation. Goods-export DHE rules are not automatically service-receipt rules.",
+    sources: INDONESIA_SOURCES
+  },
   BR: {
     countryCode: "BR",
     coverage: "limited",
@@ -433,6 +468,57 @@ export function assessPaymentLegality(
     ) {
       checks.push("Brazil: Resolution BCB 277 contains specific provisions for qualifying export proceeds credited to certain accounts abroad. Confirm that the precise account holder, institution, transaction and reporting arrangement meet those provisions.");
       missingInformation.push("Brazil: obtain confirmation from the authorised foreign-exchange institution of the legal basis, documentation and reporting treatment for the proposed overseas account or retention arrangement.");
+    }
+  }
+
+  if (recipientCountryCode === "ID") {
+    checks.push("Indonesia: do not automatically apply Bank Indonesia DHE goods-export deadlines or special-account rules to freelance, creator-platform, sponsorship or other service receipts. The cited DHE framework defines export proceeds by reference to exports of goods.");
+    checks.push("Indonesia: confirm the receiving bank or payment provider's current requirements for the payment purpose, source-of-funds evidence, foreign-currency conversion and any funds retained abroad. This assessment does not establish that a particular overseas account or route is permitted.");
+
+    addMissing(
+      missingInformation,
+      !input.idServiceUsedOutsideIndonesia || input.idServiceUsedOutsideIndonesia === "unknown",
+      "Indonesia: establish whether the service result is actually used by the overseas customer outside Indonesia."
+    );
+
+    addMissing(
+      missingInformation,
+      !input.idRecipientIsPkp || input.idRecipientIsPkp === "unknown",
+      "Indonesia: confirm whether the service provider is registered as a Pengusaha Kena Pajak (PKP) for VAT purposes."
+    );
+
+    if (input.idServiceUsedOutsideIndonesia === "yes") {
+      checks.push("Indonesia: use outside Indonesia is a relevant element of the export-of-taxable-services framework in Articles 279-285 of PMK 81/2024. It does not by itself establish zero-rated export treatment: the service must fit the applicable taxable-service category and the PKP must meet the prescribed export-invoice and reporting requirements.");
+      if (input.idRecipientIsPkp === "yes") {
+        checks.push("Indonesia: because PKP status is indicated, obtain tax advice on whether this precise service falls within the current export-of-taxable-services categories and whether the required export notification, invoice and supporting records have been completed.");
+        missingInformation.push("Indonesia: verify the current PMK 81/2024 export-service category and required export documentation for this exact service.");
+      } else if (input.idRecipientIsPkp === "no") {
+        checks.push("Indonesia: the recipient indicates it is not PKP. Do not assume the PKP export-of-taxable-services VAT facility or its zero rate applies to this receipt.");
+        missingInformation.push("Indonesia: confirm the provider's VAT registration position and any other applicable domestic tax obligations.");
+      }
+    } else if (input.idServiceUsedOutsideIndonesia === "no") {
+      checks.push("Indonesia: the stated facts do not establish use of the service result outside Indonesia. Do not assume export-of-taxable-services treatment solely because the payer is overseas.");
+      missingInformation.push("Indonesia: obtain advice on the domestic VAT classification and treatment of the service.");
+    }
+
+    if (input.recipientType === "individual") {
+      checks.push("Indonesia: an individual performing freelance work is generally required to register as a taxpayer and maintain the required income records. DJP guidance permits eligible individuals with annual gross turnover below Rp4.8 billion to use the Net Income Calculation Norms (NPPN), provided the required Coretax notification is submitted within the applicable deadline. Confirm eligibility, current-year deadlines and the correct classification of the work; no tax amount is calculated.");
+      missingInformation.push("Indonesia: confirm individual tax registration, annual gross turnover, whether NPPN is available for this activity and whether the required notification was submitted on time.");
+    } else if (input.recipientType === "company") {
+      checks.push("Indonesia: the individual NPPN freelancer method must not be applied to a company. Identify the company's legal form, applicable corporate income-tax regime, VAT/PKP position and invoicing obligations separately.");
+      missingInformation.push("Indonesia: identify the company's applicable income-tax regime, VAT registration and service classification.");
+    } else {
+      checks.push("Indonesia: an intermediary requires separate identification of the beneficial income recipient, contractual service provider, invoicing party and each party's tax and VAT status.");
+      missingInformation.push("Indonesia: identify the beneficial recipient and the party legally supplying and invoicing the service before applying individual or company tax rules.");
+    }
+
+    if (
+      input.receivingChannel === "foreign_account" ||
+      input.fundsRetainedAbroad === "yes" ||
+      input.fundsRetainedAbroad === "partly"
+    ) {
+      checks.push("Indonesia: the cited DHE goods-export framework does not itself establish the rules for retaining ordinary service receipts in an overseas account. Obtain confirmation from the receiving bank or qualified Indonesian adviser on the specific account holder, account location, transaction and applicable foreign-exchange reporting.");
+      missingInformation.push("Indonesia: obtain transaction-specific confirmation of the legal and reporting treatment for the proposed overseas account or retention arrangement.");
     }
   }
 
