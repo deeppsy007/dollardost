@@ -22,7 +22,7 @@ const coverageLabels = {
   not_yet_covered: "Not yet covered"
 };
 
-const recipientCoverage = ["IN", "PK", "BD", "PH", "NG", "KE", "BR", "ID"].map((code) => ({
+const recipientCoverage = ["IN", "PK", "BD", "PH", "NG", "KE", "BR", "ID", "MX"].map((code) => ({
   ...getJurisdictionCoverage(code),
   name: displayNames.of(code) || code,
   label: coverageLabels[getJurisdictionCoverage(code).coverage]
@@ -92,7 +92,7 @@ const recipientCoverage = ["IN", "PK", "BD", "PH", "NG", "KE", "BR", "ID"].map((
     <p>{description}</p>
     <p>Review incoming cross-border payments for services and creator-related work. The checker identifies recipient-country regulatory questions, documentation gaps and areas that need further review.</p>
     <div class="notice">
-      <strong>Coverage limitation:</strong> India and Bangladesh have researched recipient-country assessments. Pakistan, the Philippines, Nigeria, Kenya, Brazil and Indonesia have limited research coverage and require additional confirmation. Payer-country laws are not yet comprehensively assessed for any country pair. Selecting a payer country does not mean its outbound-payment, sanctions, tax or reporting rules have been checked.
+      <strong>Coverage limitation:</strong> India and Bangladesh have researched recipient-country assessments. Pakistan, the Philippines, Nigeria, Kenya, Brazil, Indonesia and Mexico have limited research coverage and require additional confirmation. Payer-country laws are not yet comprehensively assessed for any country pair. Selecting a payer country does not mean its outbound-payment, sanctions, tax or reporting rules have been checked.
     </div>
     <div class="notice">
       <strong>Important:</strong> A payment method accepting a transfer does not prove that the underlying transaction complies with local law. This tool does not issue legal approval or confirm bank acceptance.
@@ -329,6 +329,66 @@ const recipientCoverage = ["IN", "PK", "BD", "PH", "NG", "KE", "BR", "ID"].map((
           </div>
         </section>
 
+        <section class="country-questions" data-country-questions="MX" hidden>
+          <h3>Mexico: service-export, SAT and income-tax facts</h3>
+          <p class="small">A foreign payer alone does not establish a VAT export. Mexico's 0% export treatment applies only where the service category and statutory conditions are met. General creator content, sponsorships and platform payouts need separate classification.</p>
+
+          <div class="field">
+            <label for="mx-service-category">Which description most closely matches the actual service?</label>
+            <select id="mx-service-category" name="mxServiceCategory">
+              <option value="other_unknown">Not sure / other creator or platform service</option>
+              <option value="advertising">Advertising service</option>
+              <option value="commissions_mediation">Commission or mediation service</option>
+              <option value="technical_assistance">Technical assistance</option>
+              <option value="qualifying_it">Potentially qualifying information-technology service</option>
+              <option value="filming_recording">Filming or audio/video recording service</option>
+              <option value="independent_personal_service">Independent personal service - exact legal category needs confirmation</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="mx-service-use">Is the service actually used or exploited outside Mexico?</label>
+            <select id="mx-service-use" name="mxServiceUsedOutsideMexico">
+              <option value="unknown">Not sure</option><option value="yes">Yes</option><option value="no">No</option>
+            </select>
+            <p class="small">The answer is a relevant fact, not an automatic VAT export determination. The applicable statutory test depends on the service category.</p>
+          </div>
+
+          <div class="field">
+            <label for="mx-foreign-client">Is the contractual foreign customer a non-resident without a relevant establishment in Mexico?</label>
+            <select id="mx-foreign-client" name="mxForeignClientNoMexicanEstablishment">
+              <option value="unknown">Not sure</option><option value="yes">Yes</option><option value="no">No</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="mx-contract-payment">Was the service contracted and paid for by that foreign customer?</label>
+            <select id="mx-contract-payment" name="mxContractedAndPaidByForeignClient">
+              <option value="unknown">Not sure</option><option value="yes">Yes</option><option value="no">No</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="mx-payment-route">Was payment made by qualifying transfer or nominative check, with the required foreign financial-institution source and receipt evidence?</label>
+            <select id="mx-payment-route" name="mxQualifyingPaymentRoute">
+              <option value="unknown">Not sure</option><option value="yes">Yes</option><option value="no">No</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="mx-tax-resident">Is the recipient a Mexican income-tax resident?</label>
+            <select id="mx-tax-resident" name="mxRecipientMexicanTaxResident">
+              <option value="unknown">Not sure</option><option value="yes">Yes</option><option value="no">No</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="mx-sat-cfdi">Does the recipient have the required SAT/RFC registration and issue CFDI/payment evidence where required?</label>
+            <select id="mx-sat-cfdi" name="mxSatRegistrationAndCfdi">
+              <option value="unknown">Not sure</option><option value="yes">Yes</option><option value="no">No</option>
+            </select>
+          </div>
+        </section>
         <section class="country-questions" data-country-questions="ID" hidden>
           <h3>Indonesia: service-export and VAT facts</h3>
           <p class="small">An overseas payer alone does not establish an export of taxable services. The service result must meet the applicable overseas-use test, and PKP registration and formal export requirements must be checked under current rules.</p>
@@ -503,7 +563,14 @@ const recipientCoverage = ["IN", "PK", "BD", "PH", "NG", "KE", "BR", "ID"].map((
         keEtimsInvoice: raw.keEtimsInvoice,
         brServiceResultOutsideBrazil: raw.brServiceResultOutsideBrazil,
         idServiceUsedOutsideIndonesia: raw.idServiceUsedOutsideIndonesia,
-        idRecipientIsPkp: raw.idRecipientIsPkp
+        idRecipientIsPkp: raw.idRecipientIsPkp,
+        mxServiceCategory: raw.mxServiceCategory,
+        mxServiceUsedOutsideMexico: raw.mxServiceUsedOutsideMexico,
+        mxForeignClientNoMexicanEstablishment: raw.mxForeignClientNoMexicanEstablishment,
+        mxContractedAndPaidByForeignClient: raw.mxContractedAndPaidByForeignClient,
+        mxQualifyingPaymentRoute: raw.mxQualifyingPaymentRoute,
+        mxRecipientMexicanTaxResident: raw.mxRecipientMexicanTaxResident,
+        mxSatRegistrationAndCfdi: raw.mxSatRegistrationAndCfdi
       });
 
       document.querySelector("#result-status").textContent = assessment.outcomeLabel;

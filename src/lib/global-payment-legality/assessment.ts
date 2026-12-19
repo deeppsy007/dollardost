@@ -62,6 +62,13 @@ export interface PaymentLegalityInput {
   brServiceResultOutsideBrazil?: "yes" | "no" | "unknown";
   idServiceUsedOutsideIndonesia?: "yes" | "no" | "unknown";
   idRecipientIsPkp?: "yes" | "no" | "unknown";
+  mxServiceCategory?: "advertising" | "commissions_mediation" | "technical_assistance" | "qualifying_it" | "filming_recording" | "independent_personal_service" | "other_unknown";
+  mxServiceUsedOutsideMexico?: "yes" | "no" | "unknown";
+  mxForeignClientNoMexicanEstablishment?: "yes" | "no" | "unknown";
+  mxContractedAndPaidByForeignClient?: "yes" | "no" | "unknown";
+  mxQualifyingPaymentRoute?: "yes" | "no" | "unknown";
+  mxRecipientMexicanTaxResident?: "yes" | "no" | "unknown";
+  mxSatRegistrationAndCfdi?: "yes" | "no" | "unknown";
 }
 
 export interface JurisdictionSource {
@@ -237,6 +244,40 @@ const BRAZIL_SOURCES: JurisdictionSource[] = [
   }
 ];
 
+const MEXICO_SOURCES: JurisdictionSource[] = [
+  {
+    regulator: "Servicio de Administración Tributaria (SAT)",
+    title: "Ley del Impuesto al Valor Agregado - Article 29",
+    url: "https://wwwmat.sat.gob.mx/articulo/80321/articulo-29",
+    publishedOrUpdated: "Official SAT text checked 2026-12-18",
+    effectiveDate: "Current statutory text; verify amendments and applicable rules",
+    scope: "Article 29 provides a 0% VAT rate for legally defined exports, including specified service categories and conditions. A foreign payer or a general creator-service description does not automatically qualify as an export."
+  },
+  {
+    regulator: "Servicio de Administración Tributaria (SAT)",
+    title: "Reglamento de la Ley del Impuesto al Valor Agregado - Articles 58 and 61",
+    url: "https://wwwmat.sat.gob.mx/articulo/87895/articulo-58",
+    publishedOrUpdated: "Official SAT text checked 2026-12-18",
+    effectiveDate: "Current regulatory text; verify amendments and applicable rules",
+    scope: "The rules address foreign use of services and conditions for specified independent personal services, including a foreign customer without a Mexican establishment, contracting and payment by that customer, and qualifying payment evidence and route. The precise service and facts must be reviewed."
+  },
+  {
+    regulator: "Servicio de Administración Tributaria (SAT)",
+    title: "Ley del Impuesto sobre la Renta - Article 113-E (RESICO)",
+    url: "https://wwwmat.sat.gob.mx/articulo/58780/articulo-113-e",
+    publishedOrUpdated: "Official SAT text checked 2026-12-18",
+    effectiveDate: "Applicable tax year and current eligibility rules",
+    scope: "The simplified trust regime is an optional regime for qualifying individuals meeting statutory conditions, including the prior-year income threshold. The threshold alone does not establish eligibility; exclusions and ongoing obligations must be checked. It is not an individual regime for companies."
+  },
+  {
+    regulator: "Cámara de Diputados / Mexican Federal Government",
+    title: "Ley del Impuesto sobre la Renta - Article 1",
+    url: "https://www.diputados.gob.mx/LeyesBiblio/pdf/LISR.pdf",
+    publishedOrUpdated: "Published consolidated text; amendment status must be rechecked",
+    effectiveDate: "Subject to current amendments",
+    scope: "Article 1 provides the baseline rule for Mexican tax residents' income-tax scope, including income regardless of where the source of wealth is located. Confirm the current consolidated law and the recipient's actual tax residence."
+  }
+];
 const INDONESIA_SOURCES: JurisdictionSource[] = [
   {
     regulator: "Directorate General of Taxes, Ministry of Finance",
@@ -265,7 +306,12 @@ const INDONESIA_SOURCES: JurisdictionSource[] = [
 ];
 
 export const JURISDICTION_COVERAGE: Record<string, JurisdictionCoverage> = {
-  ID: {
+  MX: {
+    countryCode: "MX",
+    coverage: "limited",
+    summary: "Mexico has official SAT rules on specified service exports for VAT purposes and individual RESICO eligibility. A foreign payer alone does not establish a qualifying export: service classification, foreign customer status, contracting/payment facts and the prescribed payment route require review. Mexican tax residence, CFDI obligations, recipient type and the applicable income-tax regime also need confirmation.",
+    sources: MEXICO_SOURCES
+  },  ID: {
     countryCode: "ID",
     coverage: "limited",
     summary: "Indonesia has current tax-administration guidance on exports of taxable services and individual freelance-income records, including conditional NPPN use. The exact service classification, PKP/export documentation, company tax treatment and receiving-account arrangements require transaction-specific confirmation. Goods-export DHE rules are not automatically service-receipt rules.",
@@ -471,6 +517,118 @@ export function assessPaymentLegality(
     }
   }
 
+  if (recipientCountryCode === "MX") {
+    checks.push("Mexico: VAT export treatment is limited to services and transactions meeting the statutory categories and conditions. A foreign payer, overseas platform or foreign-currency payment alone does not establish a qualifying export.");
+    checks.push("Mexico: Article 29 of the VAT Law lists specified service categories. Article 58 of the VAT Regulation and related provisions add conditions for foreign use and, for specified independent personal services, the foreign customer's status, contracting/payment and payment evidence.");
+    checks.push("Mexico: confirm the actual receiving bank or payment provider, source of funds, currency conversion, account holder and supporting evidence. This assessment does not establish that a particular payment route or overseas-account arrangement is permitted.");
+
+    addMissing(
+      missingInformation,
+      !input.mxServiceCategory || input.mxServiceCategory === "other_unknown",
+      "Mexico: obtain a precise legal description and classification of the service. General content creation, sponsorships, platform monetization and affiliate income must not automatically be treated as a VAT-qualifying exported service."
+    );
+
+    addMissing(
+      missingInformation,
+      !input.mxServiceUsedOutsideMexico || input.mxServiceUsedOutsideMexico === "unknown",
+      "Mexico: establish where the service is actually used or exploited and obtain evidence supporting any claimed use outside Mexico. The applicable test depends on the statutory service category."
+    );
+
+    if (input.mxServiceUsedOutsideMexico === "yes") {
+      checks.push("Mexico: use or exploitation outside Mexico is a relevant fact for the service-export analysis, but does not by itself establish that the service qualifies for the 0% VAT rate.");
+    } else if (input.mxServiceUsedOutsideMexico === "no") {
+      checks.push("Mexico: the service is indicated as used or exploited in Mexico. Do not assume foreign-use export treatment; obtain advice on the applicable domestic VAT classification.");
+      missingInformation.push("Mexico: confirm the domestic VAT classification, invoicing and reporting treatment where the service is used or exploited in Mexico.");
+    }
+
+    addMissing(
+      missingInformation,
+      !input.mxForeignClientNoMexicanEstablishment || input.mxForeignClientNoMexicanEstablishment === "unknown",
+      "Mexico: confirm whether the contractual foreign customer is a non-resident without an establishment in Mexico relevant to the service."
+    );
+
+    addMissing(
+      missingInformation,
+      !input.mxContractedAndPaidByForeignClient || input.mxContractedAndPaidByForeignClient === "unknown",
+      "Mexico: confirm who legally contracted for and paid for the service, and whether the foreign customer is the contracting and paying party."
+    );
+
+    addMissing(
+      missingInformation,
+      !input.mxQualifyingPaymentRoute || input.mxQualifyingPaymentRoute === "unknown",
+      "Mexico: confirm whether payment evidence meets the applicable statutory route, including the required transfer or nominative-check conditions and the foreign financial-institution source where applicable."
+    );
+
+    addMissing(
+      missingInformation,
+      !input.mxRecipientMexicanTaxResident || input.mxRecipientMexicanTaxResident === "unknown",
+      "Mexico: establish the recipient's actual Mexican income-tax residence and legal status."
+    );
+
+    addMissing(
+      missingInformation,
+      !input.mxSatRegistrationAndCfdi || input.mxSatRegistrationAndCfdi === "unknown",
+      "Mexico: confirm RFC/SAT registration and whether the required CFDI invoice and, where applicable, payment complement have been issued."
+    );
+
+    if (input.mxServiceCategory === "other_unknown") {
+      checks.push("Mexico: the service category is not identified as one of the specified categories selected for this assessment. Do not assume the VAT export rate applies; obtain a service-specific classification.");
+    } else if (input.mxServiceCategory) {
+      checks.push("Mexico: the selected service description may correspond to a category addressed by Article 29, but the exact statutory definition, recipient, use, contract and documentary conditions must be checked before applying any VAT rate.");
+      missingInformation.push("Mexico: obtain professional confirmation that the precise service falls within the selected Article 29 category and satisfies all applicable VAT export conditions.");
+    }
+
+    if (
+      input.mxForeignClientNoMexicanEstablishment === "yes" &&
+      input.mxContractedAndPaidByForeignClient === "yes" &&
+      input.mxQualifyingPaymentRoute === "yes" &&
+      input.mxServiceCategory &&
+      input.mxServiceCategory !== "other_unknown"
+    ) {
+      checks.push("Mexico: the supplied answers may support further review of the statutory service-export conditions. They do not establish zero-rated VAT treatment; the exact service category, foreign use, payment evidence and all legal requirements must still be verified.");
+    } else if (
+      input.mxForeignClientNoMexicanEstablishment === "no" ||
+      input.mxContractedAndPaidByForeignClient === "no" ||
+      input.mxQualifyingPaymentRoute === "no"
+    ) {
+      checks.push("Mexico: at least one selected fact does not establish the described foreign-customer/payment conditions. Do not assume VAT export treatment; determine the correct domestic VAT classification and invoicing treatment.");
+      missingInformation.push("Mexico: obtain advice on the applicable domestic VAT treatment and any registration, invoicing or reporting obligations.");
+    }
+
+    if (input.mxRecipientMexicanTaxResident === "yes") {
+      checks.push("Mexico: Mexican tax residents are generally within the income-tax scope for income regardless of source location. Confirm current law, income classification, deductions, tax residence and applicable obligations; no tax amount or final liability is calculated.");
+
+      if (input.recipientType === "individual") {
+        checks.push("Mexico: an eligible individual may be able to opt for RESICO, subject to the statutory income threshold, exclusions and ongoing requirements. The threshold alone does not establish eligibility, and this tool does not assign the regime.");
+        missingInformation.push("Mexico: confirm whether the individual meets every current RESICO eligibility condition, including the applicable prior-year income threshold, exclusions, registration and filing obligations.");
+      } else if (input.recipientType === "company") {
+        checks.push("Mexico: individual RESICO under Article 113-E must not be applied to a company. Identify the company's legal form, income-tax regime, VAT position and applicable invoicing obligations.");
+        missingInformation.push("Mexico: identify the company's applicable income-tax regime, VAT registration position and current SAT filing and invoicing obligations.");
+      } else {
+        checks.push("Mexico: an intermediary requires separate identification of the beneficial income recipient, contractual service provider, invoicing party and each party's tax status.");
+        missingInformation.push("Mexico: identify the beneficial recipient and the party legally supplying and invoicing the service before applying individual or company tax rules.");
+      }
+    } else if (input.mxRecipientMexicanTaxResident === "no") {
+      checks.push("Mexico: the recipient indicates they are not a Mexican tax resident. Do not apply the resident worldwide-income baseline automatically; determine the recipient's actual status, Mexican-source income exposure and any applicable withholding or permanent-establishment issues.");
+      missingInformation.push("Mexico: establish the non-resident's Mexican-source income, withholding, establishment and filing position.");
+    }
+
+    if (input.mxSatRegistrationAndCfdi === "no") {
+      checks.push("Mexico: the recipient indicates that RFC/SAT registration or required CFDI evidence is not in place. Confirm the exact registration and invoicing obligations before relying on the payment records.");
+      missingInformation.push("Mexico: determine and complete any required SAT registration, CFDI issuance and payment-complement obligations.");
+    } else if (input.mxSatRegistrationAndCfdi === "yes") {
+      checks.push("Mexico: retain the RFC, CFDI, contract, service evidence, payment records and any required payment complement. Confirm that the documents accurately describe the service and comply with current SAT requirements.");
+    }
+
+    if (
+      input.receivingChannel === "foreign_account" ||
+      input.fundsRetainedAbroad === "yes" ||
+      input.fundsRetainedAbroad === "partly"
+    ) {
+      checks.push("Mexico: the sources reviewed here do not establish a blanket permission or prohibition for this recipient to retain these service proceeds in an overseas account. Confirm the precise account, tax residence, reporting and bank requirements.");
+      missingInformation.push("Mexico: obtain transaction-specific confirmation of the legal, tax and reporting treatment for the proposed overseas account or retention arrangement.");
+    }
+  }
   if (recipientCountryCode === "ID") {
     checks.push("Indonesia: do not automatically apply Bank Indonesia DHE goods-export deadlines or special-account rules to freelance, creator-platform, sponsorship or other service receipts. The cited DHE framework defines export proceeds by reference to exports of goods.");
     checks.push("Indonesia: confirm the receiving bank or payment provider's current requirements for the payment purpose, source-of-funds evidence, foreign-currency conversion and any funds retained abroad. This assessment does not establish that a particular overseas account or route is permitted.");

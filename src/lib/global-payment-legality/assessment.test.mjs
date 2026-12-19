@@ -31,6 +31,7 @@ test("country selector dataset contains worldwide ISO alpha-2 codes", () => {
   assert.ok(COUNTRY_CODES.includes("KE"));
   assert.ok(COUNTRY_CODES.includes("BR"));
   assert.ok(COUNTRY_CODES.includes("ID"));
+  assert.ok(COUNTRY_CODES.includes("MX"));
 });
 
 test("Brazil has limited recipient-country coverage and official sources", () => {
@@ -359,4 +360,129 @@ test("Indonesia does not apply goods-export DHE rules automatically to overseas 
 
   assert.ok(result.checks.some((item) => item.includes("does not itself establish the rules for retaining ordinary service receipts")));
   assert.ok(result.missingInformation.some((item) => item.includes("overseas account or retention arrangement")));
+});
+
+test("Mexico has limited recipient-country coverage and official SAT sources", () => {
+  const coverage = getJurisdictionCoverage("MX");
+  assert.equal(coverage.coverage, "limited");
+  assert.equal(coverage.sources.length, 4);
+  assert.ok(coverage.sources.some((source) => source.title.includes("Article 29")));
+  assert.ok(coverage.sources.some((source) => source.title.includes("Articles 58 and 61")));
+  assert.ok(coverage.sources.some((source) => source.title.includes("113-E")));
+});
+
+test("Mexico requires service classification and statutory export facts", () => {
+  const result = assessPaymentLegality(makeInput({
+    recipientCountryCode: "MX"
+  }));
+
+  assert.equal(result.coverage, "limited");
+  assert.ok(result.missingInformation.some((item) => item.includes("precise legal description")));
+  assert.ok(result.missingInformation.some((item) => item.includes("foreign customer")));
+  assert.ok(result.missingInformation.some((item) => item.includes("contracting and paying party")));
+  assert.ok(result.missingInformation.some((item) => item.includes("payment evidence")));
+  assert.ok(result.checks.some((item) => item.includes("foreign payer")));
+  assert.equal(result.legalApproval, false);
+  assert.equal(result.bankAcceptanceConfirmed, false);
+});
+
+test("Mexico does not treat an overseas payer alone as proof of VAT export", () => {
+  const result = assessPaymentLegality(makeInput({
+    recipientCountryCode: "MX",
+    mxServiceCategory: "advertising",
+    mxForeignClientNoMexicanEstablishment: "no",
+    mxContractedAndPaidByForeignClient: "yes",
+    mxQualifyingPaymentRoute: "yes"
+  }));
+
+  assert.ok(result.checks.some((item) => item.includes("Do not assume VAT export treatment")));
+  assert.ok(result.missingInformation.some((item) => item.includes("applicable domestic VAT treatment")));
+});
+
+test("Mexico flags creator and platform services for separate VAT classification", () => {
+  const result = assessPaymentLegality(makeInput({
+    recipientCountryCode: "MX",
+    paymentPurpose: "creator_platform_services",
+    mxServiceCategory: "other_unknown"
+  }));
+
+  assert.ok(result.checks.some((item) => item.includes("service category is not identified")));
+  assert.ok(result.missingInformation.some((item) => item.includes("General content creation")));
+});
+
+test("Mexico qualifying service facts still do not establish zero-rated VAT treatment", () => {
+  const result = assessPaymentLegality(makeInput({
+    recipientCountryCode: "MX",
+    mxServiceCategory: "advertising",
+    mxForeignClientNoMexicanEstablishment: "yes",
+    mxContractedAndPaidByForeignClient: "yes",
+    mxQualifyingPaymentRoute: "yes",
+    mxRecipientMexicanTaxResident: "yes",
+    mxSatRegistrationAndCfdi: "yes"
+  }));
+
+  assert.ok(result.checks.some((item) => item.includes("may support further review")));
+  assert.ok(result.missingInformation.some((item) => item.includes("professional confirmation")));
+  assert.ok(result.checks.some((item) => item.includes("RESICO")));
+  assert.equal(result.coverage, "limited");
+  assert.equal(result.legalApproval, false);
+  assert.equal(result.bankAcceptanceConfirmed, false);
+});
+
+test("Mexico does not apply individual RESICO guidance to company recipients", () => {
+  const result = assessPaymentLegality(makeInput({
+    recipientCountryCode: "MX",
+    recipientType: "company",
+    mxRecipientMexicanTaxResident: "yes"
+  }));
+
+  assert.ok(result.checks.some((item) => item.includes("individual RESICO under Article 113-E must not be applied to a company")));
+  assert.ok(result.missingInformation.some((item) => item.includes("company's applicable income-tax regime")));
+  assert.ok(!result.checks.some((item) => item.includes("an eligible individual may be able to opt for RESICO")));
+});
+
+
+test("Mexico requires evidence of where the service is used or exploited", () => {
+  const result = assessPaymentLegality(makeInput({
+    recipientCountryCode: "MX",
+    mxServiceCategory: "advertising"
+  }));
+
+  assert.ok(result.missingInformation.some((item) => item.includes("where the service is actually used or exploited")));
+});
+
+test("Mexico foreign use is relevant but does not automatically establish zero-rated VAT", () => {
+  const result = assessPaymentLegality(makeInput({
+    recipientCountryCode: "MX",
+    mxServiceCategory: "advertising",
+    mxServiceUsedOutsideMexico: "yes",
+    mxForeignClientNoMexicanEstablishment: "yes",
+    mxContractedAndPaidByForeignClient: "yes",
+    mxQualifyingPaymentRoute: "yes"
+  }));
+
+  assert.ok(result.checks.some((item) => item.includes("does not by itself establish")));
+  assert.ok(result.missingInformation.some((item) => item.includes("professional confirmation")));
+  assert.equal(result.legalApproval, false);
+  assert.equal(result.bankAcceptanceConfirmed, false);
+});
+
+test("Mexico domestic service use triggers domestic VAT classification review", () => {
+  const result = assessPaymentLegality(makeInput({
+    recipientCountryCode: "MX",
+    mxServiceCategory: "advertising",
+    mxServiceUsedOutsideMexico: "no"
+  }));
+
+  assert.ok(result.checks.some((item) => item.includes("used or exploited in Mexico")));
+  assert.ok(result.missingInformation.some((item) => item.includes("domestic VAT classification")));
+});
+test("Mexico flags missing SAT and CFDI evidence", () => {
+  const result = assessPaymentLegality(makeInput({
+    recipientCountryCode: "MX",
+    mxSatRegistrationAndCfdi: "no"
+  }));
+
+  assert.ok(result.checks.some((item) => item.includes("RFC/SAT registration or required CFDI evidence is not in place")));
+  assert.ok(result.missingInformation.some((item) => item.includes("SAT registration, CFDI issuance")));
 });
